@@ -34,7 +34,7 @@ export function AuthLayout({ title, subtitle, badgeText, children }: AuthLayoutP
         <div className="relative z-10 space-y-6 max-w-md">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#C8A45D]/40 px-3.5 py-1.5 text-xs font-semibold text-[#C8A45D]">
             <GraduationCap className="h-4 w-4" />
-            BMS Smart Campus
+            BM SHAH ZILIYA · BMS Smart Campus
           </div>
           <h2 className="text-3xl font-bold leading-tight">
             Bachelor of Rural Studies (B.R.S.)
@@ -45,7 +45,7 @@ export function AuthLayout({ title, subtitle, badgeText, children }: AuthLayoutP
         </div>
 
         <div className="relative z-10 text-xs text-white/60">
-          © {new Date().getFullYear()} BMS College. All rights reserved.
+          © {new Date().getFullYear()} BM SHAH ZILIYA. All rights reserved.
         </div>
       </div>
 

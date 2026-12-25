@@ -166,8 +166,10 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                 <GraduationCap className="h-5 w-5 text-[#C8A45D]" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-[#145A43] truncate">BMS Smart Campus</p>
-                <p className="text-[11px] text-[#52635D] uppercase">{role} Portal</p>
+                <p className="text-sm font-bold text-[#145A43] truncate">BM SHAH ZILIYA</p>
+                <p className="text-[11px] text-[#52635D] uppercase truncate">
+                  BMS Smart Campus · {role} Portal
+                </p>
               </div>
             </Link>
 

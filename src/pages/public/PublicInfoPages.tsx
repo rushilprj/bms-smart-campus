@@ -10,13 +10,13 @@ export function AboutPage() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">About Us</p>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#145A43]">BMS College</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#145A43]">BM SHAH ZILIYA</h1>
       </div>
 
       <section id="history" className="bg-white rounded-2xl border border-[#E5EAE7] p-6 sm:p-8 space-y-3">
         <h2 className="text-lg font-bold text-[#202B27]">College History</h2>
         <p className="text-sm text-[#52635D] leading-relaxed">
-          Established with a vision to strengthen rural higher education, BMS College offers the Bachelor of Rural Studies (B.R.S.) programme combining classroom learning with field-based rural development.
+          Established with a vision to strengthen rural higher education, BM SHAH ZILIYA offers the Bachelor of Rural Studies (B.R.S.) programme combining classroom learning with field-based rural development.
         </p>
       </section>
 
@@ -135,7 +135,7 @@ export function ContactPage() {
         <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-2">
           <MapPin className="h-5 w-5 text-[#145A43]" />
           <h2 className="font-bold text-sm">Address</h2>
-          <p className="text-sm text-[#52635D]">{contact?.address || 'BMS College Campus, Gujarat, India'}</p>
+          <p className="text-sm text-[#52635D]">{contact?.address || 'BM SHAH ZILIYA, Ziliya, Gujarat, India'}</p>
         </div>
         <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-2">
           <Phone className="h-5 w-5 text-[#145A43]" />
@@ -152,7 +152,7 @@ export function ContactPage() {
       {contact?.google_maps_embed_url && (
         <div className="bg-white rounded-2xl border border-[#E5EAE7] overflow-hidden shadow-sm">
           <iframe
-            title="BMS College Google Map"
+            title="BM SHAH ZILIYA Google Map"
             src={contact.google_maps_embed_url}
             className="w-full h-80 border-0"
             loading="lazy"

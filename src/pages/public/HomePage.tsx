@@ -84,13 +84,13 @@ export function HomePage() {
             {/* Mobile Portrait Image (1080x1350 aspect) */}
             <img
               src={currentBanner.mobile_image_url}
-              alt={currentBanner.title || 'BMS College Banner'}
+              alt={currentBanner.title || 'BM SHAH ZILIYA Banner'}
               className="md:hidden w-full aspect-[4/5] max-h-[540px] object-cover opacity-80"
             />
             {/* Desktop Wide Cinematic Image (1920x800 aspect) */}
             <img
               src={currentBanner.desktop_image_url}
-              alt={currentBanner.title || 'BMS College Banner'}
+              alt={currentBanner.title || 'BM SHAH ZILIYA Banner'}
               className="hidden md:block w-full aspect-[12/5] max-h-[520px] object-cover opacity-80"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#083D30]/90 via-[#083D30]/40 to-transparent flex items-end">
@@ -242,7 +242,7 @@ export function HomePage() {
             Rooted in Gandhian Values & Rural Studies
           </h2>
           <p className="text-sm text-[#52635D] leading-relaxed">
-            BMS College focuses on practical rural development, sustainable agriculture, and community leadership — preparing graduates who uplift rural communities across Gujarat.
+            BM SHAH ZILIYA focuses on practical rural development, sustainable agriculture, and community leadership — preparing graduates who uplift rural communities across Gujarat.
           </p>
           <Link
             to="/about"
@@ -428,11 +428,11 @@ export function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">
               Reach Us
             </p>
-            <h2 className="text-xl font-bold text-[#145A43]">Contact BMS College</h2>
+            <h2 className="text-xl font-bold text-[#145A43]">Contact BM SHAH ZILIYA</h2>
             <div className="flex flex-wrap gap-4 text-sm text-[#52635D] pt-1">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-[#145A43]" />
-                {contact?.address || 'BMS College Campus, Gujarat'}
+                {contact?.address || 'BM SHAH ZILIYA, Ziliya, Gujarat, India'}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Phone className="h-4 w-4 text-[#145A43]" />

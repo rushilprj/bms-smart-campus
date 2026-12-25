@@ -144,10 +144,10 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             </div>
             <div className="min-w-0">
               <p className="text-sm sm:text-base font-bold text-[#145A43] truncate leading-tight">
-                BMS Smart Campus
+                BM SHAH ZILIYA
               </p>
               <p className="text-[11px] text-[#52635D] truncate">
-                Bachelor of Rural Studies
+                BMS Smart Campus · Bachelor of Rural Studies
               </p>
             </div>
           </Link>
@@ -244,6 +244,10 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         {/* Mobile Expandable Menu */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-[#E5EAE7] bg-white px-4 py-3 space-y-1 max-h-[75vh] overflow-y-auto">
+            <div className="px-3 pb-2 mb-1 border-b border-[#E5EAE7]">
+              <p className="text-xs font-bold text-[#145A43]">BM SHAH ZILIYA</p>
+              <p className="text-[11px] text-[#52635D]">BMS Smart Campus · Bachelor of Rural Studies</p>
+            </div>
             {NAV_ITEMS.map((item) => (
               <div key={item.label} className="space-y-1">
                 <Link
@@ -283,8 +287,8 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 <GraduationCap className="h-6 w-6 text-[#C8A45D]" />
               </div>
               <div>
-                <p className="font-bold text-base">BMS Smart Campus</p>
-                <p className="text-xs text-white/70">B.R.S. College Portal</p>
+                <p className="font-bold text-base">BM SHAH ZILIYA</p>
+                <p className="text-xs text-white/70">BMS Smart Campus · B.R.S. College Portal</p>
               </div>
             </div>
             <p className="text-sm text-white/75 leading-relaxed">
@@ -324,7 +328,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <ul className="space-y-2.5 text-sm text-white/80">
               <li className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-[#C8A45D] shrink-0 mt-0.5" />
-                <span>{contact?.address || 'BMS College Campus, Gujarat, India'}</span>
+                <span>{contact?.address || 'BM SHAH ZILIYA, Ziliya, Gujarat, India'}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-[#C8A45D] shrink-0" />
@@ -339,7 +343,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         </div>
         <div className="border-t border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/65">
-            <p>© {new Date().getFullYear()} BMS Smart Campus. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} BM SHAH ZILIYA. All rights reserved.</p>
             <p>Light Theme · Mobile-First Portal</p>
           </div>
         </div>
