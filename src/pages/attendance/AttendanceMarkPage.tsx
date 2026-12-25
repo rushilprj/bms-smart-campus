@@ -53,10 +53,10 @@ export function AttendanceMarkPage() {
       })
   }, [courseId])
 
-  const loadAttendance = useCallback(async () => {
+  const loadAttendance = useCallback(async (preserveMsg = false) => {
     if (!courseId || !date) return
     setLoading(true)
-    setMsg(null)
+    if (!preserveMsg) setMsg(null)
 
     const [studRes, attRes, holRes] = await Promise.all([
       supabase
@@ -164,7 +164,7 @@ export function AttendanceMarkPage() {
 
     setBusy(false)
     setMsg('Attendance submitted successfully!')
-    void loadAttendance()
+    void loadAttendance(true)
   }
 
   if (allowedSemesters.length === 0) {

@@ -15,11 +15,23 @@ export function PhotoCropModal({ file, onCancel, onCropped }: PhotoCropModalProp
   const [offsetY, setOffsetY] = useState(0)
 
   useEffect(() => {
-    const url = URL.createObjectURL(file)
-    const image = new Image()
-    image.onload = () => setImg(image)
-    image.src = url
-    return () => URL.revokeObjectURL(url)
+    let cancelled = false
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (cancelled || typeof reader.result !== 'string') return
+      const image = new Image()
+      image.onload = () => {
+        if (!cancelled) setImg(image)
+      }
+      image.src = reader.result
+    }
+    reader.readAsDataURL(file)
+    return () => {
+      cancelled = true
+      if (reader.readyState === FileReader.LOADING) {
+        reader.abort()
+      }
+    }
   }, [file])
 
   useEffect(() => {
