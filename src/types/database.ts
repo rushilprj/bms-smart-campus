@@ -749,25 +749,37 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          email: string | null
+          full_name: string | null
           id: string
           is_active: boolean
+          mobile_number: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at: string
+          username: string | null
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          email?: string | null
+          full_name?: string | null
           id: string
           is_active?: boolean
+          mobile_number?: string | null
           role: Database["public"]["Enums"]["user_role"]
           updated_at?: string
+          username?: string | null
         }
         Update: {
           created_at?: string
+          email?: string | null
+          full_name?: string | null
           id?: string
           is_active?: boolean
+          mobile_number?: string | null
           role?: Database["public"]["Enums"]["user_role"]
           updated_at?: string
+          username?: string | null
         }
         Relationships: []
       }
@@ -1233,6 +1245,10 @@ export type Database = {
         Returns: Database["public"]["Enums"]["user_role"]
       }
       is_semester_teacher_for: { Args: { sem: number }; Returns: boolean }
+      resolve_login_email: {
+        Args: { p_identifier: string; p_login_type: string }
+        Returns: Json
+      }
     }
     Enums: {
       attendance_status: "P" | "A" | "L" | "HD"

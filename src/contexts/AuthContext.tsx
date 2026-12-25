@@ -1,0 +1,254 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from 'react'
+import type { Session, User } from '@supabase/supabase-js'
+import { supabase } from '@/lib/supabase'
+import type { Database } from '@/types/database'
+
+export type UserRole = Database['public']['Enums']['user_role']
+export type ProfileRow = Database['public']['Tables']['profiles']['Row']
+export type FacultyRow = Database['public']['Tables']['faculty']['Row']
+export type StudentRow = Database['public']['Tables']['students']['Row']
+
+interface ResolveLoginResult {
+  ok: boolean
+  auth_email?: string
+  role?: UserRole
+  status?: string
+  error?: string
+}
+
+interface AuthContextValue {
+  session: Session | null
+  user: User | null
+  profile: ProfileRow | null
+  faculty: FacultyRow | null
+  student: StudentRow | null
+  semesterTeacherSemesters: number[]
+  isSemesterTeacher: boolean
+  loading: boolean
+  signInWithIdentifier: (
+    identifier: string,
+    password: string,
+    loginType: 'faculty' | 'student'
+  ) => Promise<{ error: string | null; role?: UserRole }>
+  signOut: () => Promise<void>
+  refreshProfile: () => Promise<void>
+}
+
+const AuthContext = createContext<AuthContextValue | undefined>(undefined)
+
+export function getDashboardPath(role: UserRole): string {
+  switch (role) {
+    case 'hod':
+      return '/hod'
+    case 'faculty':
+      return '/faculty'
+    case 'student':
+      return '/student'
+  }
+}
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session | null>(null)
+  const [user, setUser] = useState<User | null>(null)
+  const [profile, setProfile] = useState<ProfileRow | null>(null)
+  const [faculty, setFaculty] = useState<FacultyRow | null>(null)
+  const [student, setStudent] = useState<StudentRow | null>(null)
+  const [semesterTeacherSemesters, setSemesterTeacherSemesters] = useState<number[]>([])
+  const [loading, setLoading] = useState(true)
+
+  const clearRoleState = useCallback(() => {
+    setProfile(null)
+    setFaculty(null)
+    setStudent(null)
+    setSemesterTeacherSemesters([])
+  }, [])
+
+  const loadRoleData = useCallback(
+    async (authUser: User | null): Promise<ProfileRow | null> => {
+      if (!authUser) {
+        clearRoleState()
+        return null
+      }
+
+      const { data: profileData, error: profileErr } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', authUser.id)
+        .maybeSingle()
+
+      if (profileErr || !profileData) {
+        clearRoleState()
+        return null
+      }
+
+      setProfile(profileData)
+
+      if (profileData.role === 'faculty') {
+        const { data: facultyData } = await supabase
+          .from('faculty')
+          .select('*')
+          .eq('user_id', authUser.id)
+          .maybeSingle()
+
+        setFaculty(facultyData ?? null)
+        setStudent(null)
+
+        if (facultyData) {
+          const { data: semRows } = await supabase
+            .from('semester_teachers')
+            .select('semester_number')
+            .eq('faculty_id', facultyData.id)
+
+          setSemesterTeacherSemesters(
+            (semRows ?? []).map((r) => r.semester_number).sort((a, b) => a - b)
+          )
+        } else {
+          setSemesterTeacherSemesters([])
+        }
+      } else if (profileData.role === 'student') {
+        const { data: studentData } = await supabase
+          .from('students')
+          .select('*')
+          .eq('user_id', authUser.id)
+          .maybeSingle()
+
+        setStudent(studentData ?? null)
+        setFaculty(null)
+        setSemesterTeacherSemesters([])
+      } else {
+        setFaculty(null)
+        setStudent(null)
+        setSemesterTeacherSemesters([])
+      }
+
+      return profileData
+    },
+    [clearRoleState]
+  )
+
+  useEffect(() => {
+    let mounted = true
+
+    supabase.auth.getSession().then(async ({ data: { session: currentSession } }) => {
+      if (!mounted) return
+      setSession(currentSession)
+      setUser(currentSession?.user ?? null)
+      await loadRoleData(currentSession?.user ?? null)
+      if (mounted) setLoading(false)
+    })
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!mounted) return
+      setSession(nextSession)
+      setUser(nextSession?.user ?? null)
+      void loadRoleData(nextSession?.user ?? null).finally(() => {
+        if (mounted) setLoading(false)
+      })
+    })
+
+    return () => {
+      mounted = false
+      subscription.unsubscribe()
+    }
+  }, [loadRoleData])
+
+  const refreshProfile = useCallback(async () => {
+    await loadRoleData(user)
+  }, [loadRoleData, user])
+
+  const signInWithIdentifier = useCallback(
+    async (
+      identifier: string,
+      password: string,
+      loginType: 'faculty' | 'student'
+    ): Promise<{ error: string | null; role?: UserRole }> => {
+      const trimmed = identifier.trim()
+      if (!trimmed || !password) {
+        return { error: 'Please enter both your login ID and password.' }
+      }
+
+      const { data: rpcRaw, error: rpcErr } = await supabase.rpc('resolve_login_email', {
+        p_identifier: trimmed,
+        p_login_type: loginType,
+      })
+
+      if (rpcErr) {
+        return { error: 'Unable to verify account. Please try again.' }
+      }
+
+      const resolved = rpcRaw as unknown as ResolveLoginResult | null
+      if (!resolved?.ok || !resolved.auth_email) {
+        return { error: resolved?.error ?? 'Invalid login credentials.' }
+      }
+
+      const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
+        email: resolved.auth_email,
+        password,
+      })
+
+      if (authErr || !authData.user) {
+        return { error: 'Incorrect password. Please try again.' }
+      }
+
+      const loadedProfile = await loadRoleData(authData.user)
+      if (!loadedProfile || !loadedProfile.is_active) {
+        await supabase.auth.signOut()
+        return { error: 'Your account is not active. Please contact the HOD.' }
+      }
+
+      void supabase.from('activity_logs').insert({
+        actor_id: authData.user.id,
+        actor_role: loadedProfile.role,
+        action: 'user_login',
+        entity_type: 'auth',
+        entity_id: authData.user.id,
+        details: { login_type: loginType },
+      })
+
+      return { error: null, role: loadedProfile.role }
+    },
+    [loadRoleData]
+  )
+
+  const signOut = useCallback(async () => {
+    await supabase.auth.signOut()
+    clearRoleState()
+  }, [clearRoleState])
+
+  return (
+    <AuthContext.Provider
+      value={{
+        session,
+        user,
+        profile,
+        faculty,
+        student,
+        semesterTeacherSemesters,
+        isSemesterTeacher: semesterTeacherSemesters.length > 0,
+        loading,
+        signInWithIdentifier,
+        signOut,
+        refreshProfile,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  )
+}
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext)
+  if (!ctx) {
+    throw new Error('useAuth must be used within an AuthProvider')
+  }
+  return ctx
+}

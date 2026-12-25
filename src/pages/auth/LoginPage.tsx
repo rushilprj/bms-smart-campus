@@ -1,0 +1,170 @@
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Eye, EyeOff, Loader2, LogIn, UserPlus, SearchCheck } from 'lucide-react'
+import { AuthLayout } from '@/components/auth/AuthLayout'
+import { getDashboardPath, useAuth } from '@/contexts/AuthContext'
+
+interface LoginPageProps {
+  mode: 'faculty' | 'student'
+}
+
+export function LoginPage({ mode }: LoginPageProps) {
+  const navigate = useNavigate()
+  const { signInWithIdentifier } = useAuth()
+
+  const [identifier, setIdentifier] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const isStudent = mode === 'student'
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    setSubmitting(true)
+
+    const result = await signInWithIdentifier(identifier, password, mode)
+    setSubmitting(false)
+
+    if (result.error) {
+      setError(result.error)
+      return
+    }
+
+    if (result.role) {
+      navigate(getDashboardPath(result.role), { replace: true })
+    }
+  }
+
+  return (
+    <AuthLayout
+      badgeText={isStudent ? 'Student Portal' : 'Faculty & HOD Portal'}
+      title={isStudent ? 'Student Login' : 'Faculty Login'}
+      subtitle={
+        isStudent
+          ? 'Sign in using your Student ID (BMS000001), Email ID, or Mobile Number.'
+          : 'Sign in using your Username, Email ID, or Mobile Number.'
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && (
+          <div
+            role="alert"
+            className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+          >
+            {error}
+          </div>
+        )}
+
+        <div className="space-y-1.5">
+          <label htmlFor="login-identifier" className="block text-sm font-medium text-[#202B27]">
+            {isStudent ? 'Student ID / Email / Mobile Number' : 'Username / Email / Mobile Number'}
+          </label>
+          <input
+            id="login-identifier"
+            type="text"
+            autoComplete="username"
+            required
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            placeholder={
+              isStudent ? 'e.g. BMS000001 or email or 9876543210' : 'e.g. username or email or 9876543210'
+            }
+            className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] bg-white px-3.5 py-2.5 text-base text-[#202B27] placeholder:text-[#52635D]/60 focus:outline-none focus:ring-2 focus:ring-[#145A43]/25 focus:border-[#145A43]"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between">
+            <label htmlFor="login-password" className="block text-sm font-medium text-[#202B27]">
+              Password
+            </label>
+            <Link
+              to={`/forgot-password?type=${mode}`}
+              className="text-xs font-semibold text-[#145A43] hover:underline py-1"
+            >
+              Forgot Password?
+            </Link>
+          </div>
+          <div className="relative">
+            <input
+              id="login-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] bg-white pl-3.5 pr-12 py-2.5 text-base text-[#202B27] placeholder:text-[#52635D]/60 focus:outline-none focus:ring-2 focus:ring-[#145A43]/25 focus:border-[#145A43]"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[40px] min-w-[40px] flex items-center justify-center text-[#52635D] hover:text-[#202B27] rounded-lg"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full min-h-[48px] rounded-xl bg-[#145A43] hover:bg-[#083D30] disabled:opacity-60 text-white font-semibold text-base flex items-center justify-center gap-2 transition-colors cursor-pointer"
+        >
+          {submitting ? (
+            <>
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Signing in...
+            </>
+          ) : (
+            <>
+              <LogIn className="h-5 w-5" />
+              Login
+            </>
+          )}
+        </button>
+      </form>
+
+      {isStudent && (
+        <div className="pt-4 border-t border-[#E5EAE7] space-y-2.5">
+          <Link
+            to="/register"
+            className="w-full min-h-[44px] rounded-xl border border-[#145A43] text-[#145A43] hover:bg-[#145A43]/5 font-semibold text-sm flex items-center justify-center gap-2 transition-colors"
+          >
+            <UserPlus className="h-4 w-4" />
+            New Student Registration
+          </Link>
+          <Link
+            to="/registration-status"
+            className="w-full min-h-[44px] rounded-xl bg-[#FAF9F5] border border-[#E5EAE7] text-[#202B27] hover:border-[#C8A45D] font-medium text-sm flex items-center justify-center gap-2 transition-colors"
+          >
+            <SearchCheck className="h-4 w-4 text-[#C8A45D]" />
+            Check Application Status
+          </Link>
+        </div>
+      )}
+
+      <div className="pt-2 text-center text-sm text-[#52635D]">
+        {isStudent ? (
+          <>
+            Are you a Faculty member or HOD?{' '}
+            <Link to="/login/faculty" className="font-semibold text-[#145A43] hover:underline">
+              Faculty Login
+            </Link>
+          </>
+        ) : (
+          <>
+            Are you a Student?{' '}
+            <Link to="/login/student" className="font-semibold text-[#145A43] hover:underline">
+              Student Login
+            </Link>
+          </>
+        )}
+      </div>
+    </AuthLayout>
+  )
+}
