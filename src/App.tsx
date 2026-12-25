@@ -18,10 +18,10 @@ import { LoginPage } from '@/pages/auth/LoginPage'
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
 import {
-  FacultyDashboardShell,
-  HodDashboardShell,
-  StudentDashboardShell,
-} from '@/pages/dashboards/DashboardShells'
+  FacultyDashboard,
+  HodDashboard,
+  StudentDashboard,
+} from '@/pages/dashboards/RoleDashboards'
 import { HodCmsPage } from '@/pages/hod/HodCmsPage'
 import { HodStudentsPage } from '@/pages/hod/HodStudentsPage'
 import { HodFacultyPage } from '@/pages/hod/HodFacultyPage'
@@ -81,7 +81,7 @@ export function App() {
             path="/hod"
             element={
               <ProtectedRoute allowedRoles={['hod']}>
-                <HodDashboardShell />
+                <HodDashboard />
               </ProtectedRoute>
             }
           />
@@ -129,7 +129,7 @@ export function App() {
             path="/faculty"
             element={
               <ProtectedRoute allowedRoles={['faculty']}>
-                <FacultyDashboardShell />
+                <FacultyDashboard />
               </ProtectedRoute>
             }
           />
@@ -145,7 +145,7 @@ export function App() {
             path="/student"
             element={
               <ProtectedRoute allowedRoles={['student']}>
-                <StudentDashboardShell />
+                <StudentDashboard />
               </ProtectedRoute>
             }
           />

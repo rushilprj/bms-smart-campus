@@ -1,0 +1,319 @@
+import { useState, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import {
+  Activity,
+  Bell,
+  BookOpen,
+  Calendar,
+  CalendarCheck,
+  CalendarDays,
+  FileText,
+  Globe,
+  GraduationCap,
+  Home,
+  LogOut,
+  MessageSquareWarning,
+  MoreHorizontal,
+  UserCheck,
+  Users,
+  X,
+} from 'lucide-react'
+import { useAuth, type UserRole } from '@/contexts/AuthContext'
+
+interface NavLinkItem {
+  label: string
+  to: string
+  icon: ReactNode
+}
+
+function getGreeting(): string {
+  const hour = new Date().getHours()
+  if (hour < 12) return 'Good Morning'
+  if (hour < 17) return 'Good Afternoon'
+  return 'Good Evening'
+}
+
+export function DashboardLayout({ children }: { children: ReactNode }) {
+  const { profile, faculty, student, isSemesterTeacher, semesterTeacherSemesters, signOut } =
+    useAuth()
+  const location = useLocation()
+  const [moreOpen, setMoreOpen] = useState(false)
+
+  const role: UserRole = profile?.role ?? 'student'
+
+  const displayName =
+    role === 'hod'
+      ? profile?.full_name || 'HOD'
+      : role === 'faculty'
+        ? faculty?.full_name || 'Faculty'
+        : student?.full_name || 'Student'
+
+  const photoUrl =
+    role === 'faculty'
+      ? faculty?.profile_photo_url
+      : role === 'student'
+        ? student?.profile_photo_url
+        : null
+
+  const roleSubtitle =
+    role === 'hod'
+      ? 'Head of Department'
+      : role === 'faculty'
+        ? isSemesterTeacher
+          ? `Semester Teacher (Sem ${semesterTeacherSemesters.join(', ')})`
+          : 'Faculty Member'
+        : student
+          ? `${student.student_id ?? student.application_id} · Sem ${student.current_semester}`
+          : 'B.R.S. Student'
+
+  const initials = displayName
+    .split(' ')
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase()
+
+  const todayFormatted = new Date().toLocaleDateString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+
+  const hodAllLinks: NavLinkItem[] = [
+    { label: 'Home', to: '/hod', icon: <Home className="h-4 w-4" /> },
+    { label: 'Students', to: '/hod/students', icon: <GraduationCap className="h-4 w-4" /> },
+    { label: 'Faculty', to: '/hod/faculty', icon: <Users className="h-4 w-4" /> },
+    { label: 'Attendance', to: '/attendance/mark', icon: <CalendarCheck className="h-4 w-4" /> },
+    { label: 'Timetable', to: '/timetable/manage', icon: <CalendarDays className="h-4 w-4" /> },
+    { label: 'Leaves', to: '/leave', icon: <FileText className="h-4 w-4" /> },
+    { label: 'Notices', to: '/portal/notices', icon: <Bell className="h-4 w-4" /> },
+    { label: 'Calendar', to: '/portal/calendar', icon: <Calendar className="h-4 w-4" /> },
+    { label: 'Complaints', to: '/portal/complaints', icon: <MessageSquareWarning className="h-4 w-4" /> },
+    { label: 'Academics', to: '/hod/academics', icon: <BookOpen className="h-4 w-4" /> },
+    { label: 'Website CMS', to: '/hod/cms', icon: <Globe className="h-4 w-4" /> },
+    { label: 'Activity Logs', to: '/hod/logs', icon: <Activity className="h-4 w-4" /> },
+  ]
+
+  const facultyAllLinks: NavLinkItem[] = [
+    { label: 'Home', to: '/faculty', icon: <Home className="h-4 w-4" /> },
+    ...(isSemesterTeacher
+      ? [
+          {
+            label: 'Mark Attendance',
+            to: '/attendance/mark',
+            icon: <CalendarCheck className="h-4 w-4" />,
+          },
+          {
+            label: 'Manage Timetable',
+            to: '/timetable/manage',
+            icon: <CalendarDays className="h-4 w-4" />,
+          },
+        ]
+      : []),
+    { label: 'Timetable', to: '/timetable', icon: <CalendarDays className="h-4 w-4" /> },
+    { label: 'Leave', to: '/leave', icon: <FileText className="h-4 w-4" /> },
+    { label: 'Notices', to: '/portal/notices', icon: <Bell className="h-4 w-4" /> },
+    { label: 'Calendar', to: '/portal/calendar', icon: <Calendar className="h-4 w-4" /> },
+    { label: 'Complaints', to: '/portal/complaints', icon: <MessageSquareWarning className="h-4 w-4" /> },
+    { label: 'My Profile', to: '/faculty/profile', icon: <UserCheck className="h-4 w-4" /> },
+  ]
+
+  const studentAllLinks: NavLinkItem[] = [
+    { label: 'Home', to: '/student', icon: <Home className="h-4 w-4" /> },
+    { label: 'Attendance', to: '/attendance/my', icon: <CalendarCheck className="h-4 w-4" /> },
+    { label: 'Timetable', to: '/timetable', icon: <CalendarDays className="h-4 w-4" /> },
+    { label: 'Leave', to: '/leave', icon: <FileText className="h-4 w-4" /> },
+    { label: 'Notices', to: '/portal/notices', icon: <Bell className="h-4 w-4" /> },
+    { label: 'Calendar', to: '/portal/calendar', icon: <Calendar className="h-4 w-4" /> },
+    { label: 'Complaints', to: '/portal/complaints', icon: <MessageSquareWarning className="h-4 w-4" /> },
+    { label: 'My Profile', to: '/student/profile', icon: <GraduationCap className="h-4 w-4" /> },
+  ]
+
+  const sidebarLinks =
+    role === 'hod' ? hodAllLinks : role === 'faculty' ? facultyAllLinks : studentAllLinks
+
+  const bottomNavPrimary: NavLinkItem[] =
+    role === 'hod'
+      ? [
+          { label: 'Home', to: '/hod', icon: <Home className="h-5 w-5" /> },
+          { label: 'Students', to: '/hod/students', icon: <GraduationCap className="h-5 w-5" /> },
+          { label: 'Attendance', to: '/attendance/mark', icon: <CalendarCheck className="h-5 w-5" /> },
+          { label: 'Faculty', to: '/hod/faculty', icon: <Users className="h-5 w-5" /> },
+        ]
+      : role === 'faculty'
+        ? [
+            { label: 'Home', to: '/faculty', icon: <Home className="h-5 w-5" /> },
+            { label: 'Timetable', to: '/timetable', icon: <CalendarDays className="h-5 w-5" /> },
+            { label: 'Leave', to: '/leave', icon: <FileText className="h-5 w-5" /> },
+            { label: 'Notices', to: '/portal/notices', icon: <Bell className="h-5 w-5" /> },
+          ]
+        : [
+            { label: 'Home', to: '/student', icon: <Home className="h-5 w-5" /> },
+            { label: 'Attendance', to: '/attendance/my', icon: <CalendarCheck className="h-5 w-5" /> },
+            { label: 'Timetable', to: '/timetable', icon: <CalendarDays className="h-5 w-5" /> },
+            { label: 'Leave', to: '/leave', icon: <FileText className="h-5 w-5" /> },
+          ]
+
+  return (
+    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] flex">
+      {/* Desktop Floating Light Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:p-4 lg:shrink-0">
+        <div className="sticky top-4 bg-white rounded-2xl border border-[#E5EAE7] shadow-sm p-4 flex flex-col justify-between min-h-[calc(100vh-2rem)]">
+          <div className="space-y-4">
+            <Link to="/" className="flex items-center gap-2.5 px-2 py-1">
+              <div className="h-9 w-9 rounded-xl bg-[#145A43] text-white flex items-center justify-center shrink-0">
+                <GraduationCap className="h-5 w-5 text-[#C8A45D]" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-[#145A43] truncate">BMS Smart Campus</p>
+                <p className="text-[11px] text-[#52635D] uppercase">{role} Portal</p>
+              </div>
+            </Link>
+
+            <nav className="space-y-1">
+              {sidebarLinks.map((item) => {
+                const active = location.pathname === item.to
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                      active
+                        ? 'bg-[#145A43] text-white'
+                        : 'text-[#202B27] hover:bg-[#F7F9F8] hover:text-[#145A43]'
+                    }`}
+                  >
+                    {item.icon}
+                    <span className="truncate">{item.label}</span>
+                  </Link>
+                )
+              })}
+            </nav>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="mt-4 w-full min-h-[42px] px-3 rounded-xl border border-[#E5EAE7] hover:border-red-300 hover:bg-red-50 text-sm font-semibold text-[#202B27] hover:text-red-700 flex items-center gap-2 cursor-pointer"
+          >
+            <LogOut className="h-4 w-4" />
+            Logout
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Area */}
+      <div className="flex-1 min-w-0 pb-24 lg:pb-8 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
+        {/* Personalized Welcome Header */}
+        <header className="bg-white rounded-2xl border border-[#E5EAE7] p-4 sm:p-5 shadow-sm flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={displayName}
+                className="h-12 w-12 rounded-xl object-cover border border-[#E5EAE7] shrink-0"
+              />
+            ) : (
+              <div className="h-12 w-12 rounded-xl bg-[#145A43] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                {initials || 'BM'}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#C8A45D] truncate">
+                {todayFormatted}
+              </p>
+              <h1 className="text-base sm:text-xl font-bold text-[#202B27] truncate">
+                {getGreeting()}, {displayName}
+              </h1>
+              <p className="text-xs text-[#52635D] truncate">{roleSubtitle}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            aria-label="Logout"
+            className="lg:hidden min-h-[44px] min-w-[44px] rounded-xl border border-[#E5EAE7] flex items-center justify-center text-[#52635D] hover:text-red-600"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        </header>
+
+        {children}
+      </div>
+
+      {/* Mobile Sticky Bottom Navigation */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5EAE7] px-2 py-1.5 grid grid-cols-5 gap-1">
+        {bottomNavPrimary.map((item) => {
+          const active = location.pathname === item.to
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+                active ? 'text-[#145A43] font-bold' : 'text-[#52635D]'
+              }`}
+            >
+              {item.icon}
+              <span className="truncate max-w-full">{item.label}</span>
+            </Link>
+          )
+        })}
+        <button
+          type="button"
+          onClick={() => setMoreOpen(true)}
+          className="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#52635D]"
+        >
+          <MoreHorizontal className="h-5 w-5" />
+          <span>More</span>
+        </button>
+      </nav>
+
+      {/* Mobile "More" Slide-Up Bottom Sheet */}
+      {moreOpen && (
+        <div
+          onClick={() => setMoreOpen(false)}
+          className="lg:hidden fixed inset-0 z-50 bg-black/50 flex items-end"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white w-full rounded-t-3xl p-5 space-y-4 max-h-[75vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between">
+              <p className="font-bold text-base text-[#145A43]">All Modules</p>
+              <button
+                type="button"
+                onClick={() => setMoreOpen(false)}
+                className="h-9 w-9 rounded-full bg-[#F7F9F8] flex items-center justify-center"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              {sidebarLinks.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setMoreOpen(false)}
+                  className="min-h-[48px] px-3.5 rounded-xl bg-[#F7F9F8] border border-[#E5EAE7] flex items-center gap-2.5 text-sm font-medium text-[#202B27]"
+                >
+                  <span className="text-[#145A43]">{item.icon}</span>
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="w-full min-h-[46px] rounded-xl bg-red-50 border border-red-200 text-red-700 font-semibold text-sm flex items-center justify-center gap-2"
+            >
+              <LogOut className="h-4 w-4" />
+              Logout
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
