@@ -1,0 +1,349 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import {
+  ChevronDown,
+  GraduationCap,
+  LogIn,
+  Mail,
+  MapPin,
+  Menu,
+  Phone,
+  UserCheck,
+  X,
+} from 'lucide-react'
+import { supabase } from '@/lib/supabase'
+import type { Database } from '@/types/database'
+import { LogoLoader } from '@/components/public/LogoLoader'
+
+type ContactInfo = Database['public']['Tables']['cms_contact_info']['Row']
+
+interface NavDropdownItem {
+  label: string
+  to: string
+}
+
+interface NavItem {
+  label: string
+  to?: string
+  children?: NavDropdownItem[]
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { label: 'Home', to: '/' },
+  {
+    label: 'About Us',
+    to: '/about',
+    children: [
+      { label: 'College History', to: '/about#history' },
+      { label: 'Vision & Mission', to: '/about#vision' },
+      { label: "Principal's Message", to: '/about#principal' },
+      { label: 'Management', to: '/about#management' },
+    ],
+  },
+  {
+    label: 'Academics',
+    to: '/academics',
+    children: [
+      { label: 'B.R.S. Course', to: '/academics#brs' },
+      { label: 'Departments', to: '/academics#departments' },
+      { label: 'Faculty Profiles', to: '/faculty-profiles' },
+    ],
+  },
+  {
+    label: 'Campus',
+    to: '/campus',
+    children: [
+      { label: 'Infrastructure', to: '/campus#infrastructure' },
+      { label: 'Facilities', to: '/campus#facilities' },
+      { label: 'Activities', to: '/campus#activities' },
+    ],
+  },
+  {
+    label: 'Notices',
+    to: '/notices',
+    children: [
+      { label: 'General Notices', to: '/notices?category=General+Notice' },
+      { label: 'Events', to: '/notices?category=Event' },
+      { label: 'Recruitment', to: '/notices?category=Recruitment' },
+    ],
+  },
+  { label: 'Gallery', to: '/gallery' },
+  { label: 'Contact Us', to: '/contact' },
+]
+
+export function PublicLayout({ children }: { children: ReactNode }) {
+  const location = useLocation()
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [loginMenuOpen, setLoginMenuOpen] = useState(false)
+  const [openDesktopDropdown, setOpenDesktopDropdown] = useState<string | null>(null)
+  const [contact, setContact] = useState<ContactInfo | null>(null)
+  const loginDropdownRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    setMobileMenuOpen(false)
+    setLoginMenuOpen(false)
+    setOpenDesktopDropdown(null)
+  }, [location.pathname, location.search])
+
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent) {
+      if (loginDropdownRef.current && !loginDropdownRef.current.contains(e.target as Node)) {
+        setLoginMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick)
+    return () => document.removeEventListener('mousedown', handleOutsideClick)
+  }, [])
+
+  useEffect(() => {
+    supabase
+      .from('cms_contact_info')
+      .select('*')
+      .limit(1)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) setContact(data)
+      })
+  }, [])
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F7F9F8] text-[#202B27]">
+      <LogoLoader />
+
+      {/* Top Information Bar (Desktop) */}
+      <div className="hidden md:block bg-[#083D30] text-white/90 text-xs">
+        <div className="max-w-7xl mx-auto px-6 py-2 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-5">
+            <span className="inline-flex items-center gap-1.5">
+              <Phone className="h-3.5 w-3.5 text-[#C8A45D]" />
+              {contact?.phone || '+91 00000 00000'}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Mail className="h-3.5 w-3.5 text-[#C8A45D]" />
+              {contact?.email || 'info@bmscollege.edu.in'}
+            </span>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link to="/notices" className="hover:text-[#C8A45D] transition-colors">
+              Latest Notices
+            </Link>
+            <Link to="/registration-status" className="hover:text-[#C8A45D] transition-colors">
+              Application Status
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Sticky Main Navigation Header */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E5EAE7]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          {/* Logo & College Name */}
+          <Link to="/" className="flex items-center gap-2.5 min-w-0">
+            <div className="h-10 w-10 rounded-xl bg-[#145A43] text-white flex items-center justify-center shrink-0">
+              <GraduationCap className="h-6 w-6 text-[#C8A45D]" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm sm:text-base font-bold text-[#145A43] truncate leading-tight">
+                BMS Smart Campus
+              </p>
+              <p className="text-[11px] text-[#52635D] truncate">
+                Bachelor of Rural Studies
+              </p>
+            </div>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-1">
+            {NAV_ITEMS.map((item) =>
+              item.children ? (
+                <div
+                  key={item.label}
+                  className="relative"
+                  onMouseEnter={() => setOpenDesktopDropdown(item.label)}
+                  onMouseLeave={() => setOpenDesktopDropdown(null)}
+                >
+                  <Link
+                    to={item.to || '/'}
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium text-[#202B27] hover:text-[#145A43] hover:bg-[#F7F9F8] transition-colors"
+                  >
+                    {item.label}
+                    <ChevronDown className="h-3.5 w-3.5 text-[#52635D]" />
+                  </Link>
+                  {openDesktopDropdown === item.label && (
+                    <div className="absolute left-0 top-full pt-1 w-48 z-50">
+                      <div className="bg-white rounded-xl border border-[#E5EAE7] shadow-lg py-1.5">
+                        {item.children.map((sub) => (
+                          <Link
+                            key={sub.label}
+                            to={sub.to}
+                            className="block px-4 py-2 text-sm text-[#202B27] hover:bg-[#F7F9F8] hover:text-[#145A43]"
+                          >
+                            {sub.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <Link
+                  key={item.label}
+                  to={item.to || '/'}
+                  className="px-3 py-2 rounded-lg text-sm font-medium text-[#202B27] hover:text-[#145A43] hover:bg-[#F7F9F8] transition-colors"
+                >
+                  {item.label}
+                </Link>
+              )
+            )}
+          </nav>
+
+          {/* Right Actions: Login Dropdown + Mobile Hamburger */}
+          <div className="flex items-center gap-2">
+            <div className="relative" ref={loginDropdownRef}>
+              <button
+                type="button"
+                onClick={() => setLoginMenuOpen((prev) => !prev)}
+                className="min-h-[44px] px-3.5 sm:px-4 rounded-xl bg-[#145A43] hover:bg-[#083D30] text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <LogIn className="h-4 w-4" />
+                <span>Login</span>
+                <ChevronDown className="h-3.5 w-3.5" />
+              </button>
+
+              {loginMenuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-xl border border-[#E5EAE7] shadow-lg py-1.5 z-50">
+                  <Link
+                    to="/login/faculty"
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-[#202B27] hover:bg-[#F7F9F8] hover:text-[#145A43]"
+                  >
+                    <UserCheck className="h-4 w-4 text-[#145A43]" />
+                    Faculty Login
+                  </Link>
+                  <Link
+                    to="/login/student"
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-[#202B27] hover:bg-[#F7F9F8] hover:text-[#145A43]"
+                  >
+                    <GraduationCap className="h-4 w-4 text-[#C8A45D]" />
+                    Student Login
+                  </Link>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className="lg:hidden min-h-[44px] min-w-[44px] rounded-xl border border-[#E5EAE7] flex items-center justify-center text-[#202B27] hover:bg-[#F7F9F8]"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Expandable Menu */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-[#E5EAE7] bg-white px-4 py-3 space-y-1 max-h-[75vh] overflow-y-auto">
+            {NAV_ITEMS.map((item) => (
+              <div key={item.label} className="space-y-1">
+                <Link
+                  to={item.to || '/'}
+                  className="flex items-center justify-between min-h-[44px] px-3 rounded-xl text-sm font-semibold text-[#202B27] hover:bg-[#F7F9F8] hover:text-[#145A43]"
+                >
+                  {item.label}
+                </Link>
+                {item.children && (
+                  <div className="pl-4 space-y-0.5 border-l-2 border-[#E5EAE7] ml-3">
+                    {item.children.map((sub) => (
+                      <Link
+                        key={sub.label}
+                        to={sub.to}
+                        className="flex items-center min-h-[40px] px-3 rounded-lg text-sm text-[#52635D] hover:text-[#145A43]"
+                      >
+                        {sub.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1">{children}</main>
+
+      {/* Website Footer */}
+      <footer className="bg-[#083D30] text-white mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
+                <GraduationCap className="h-6 w-6 text-[#C8A45D]" />
+              </div>
+              <div>
+                <p className="font-bold text-base">BMS Smart Campus</p>
+                <p className="text-xs text-white/70">B.R.S. College Portal</p>
+              </div>
+            </div>
+            <p className="text-sm text-white/75 leading-relaxed">
+              Dedicated to rural education, community development, and holistic academic growth through the 4-year Bachelor of Rural Studies (B.R.S.) programme.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-[#C8A45D]">
+              Quick Links
+            </h3>
+            <ul className="space-y-2 text-sm text-white/80">
+              <li><Link to="/about" className="hover:text-white">About College</Link></li>
+              <li><Link to="/academics" className="hover:text-white">B.R.S. Course & Departments</Link></li>
+              <li><Link to="/faculty-profiles" className="hover:text-white">Faculty Profiles</Link></li>
+              <li><Link to="/notices" className="hover:text-white">Notices & Events</Link></li>
+              <li><Link to="/gallery" className="hover:text-white">Photo Gallery</Link></li>
+            </ul>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-[#C8A45D]">
+              Student & Faculty
+            </h3>
+            <ul className="space-y-2 text-sm text-white/80">
+              <li><Link to="/login/student" className="hover:text-white">Student Login</Link></li>
+              <li><Link to="/register" className="hover:text-white">New Student Registration</Link></li>
+              <li><Link to="/registration-status" className="hover:text-white">Check Application Status</Link></li>
+              <li><Link to="/login/faculty" className="hover:text-white">Faculty Login</Link></li>
+            </ul>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-[#C8A45D]">
+              Contact Us
+            </h3>
+            <ul className="space-y-2.5 text-sm text-white/80">
+              <li className="flex items-start gap-2">
+                <MapPin className="h-4 w-4 text-[#C8A45D] shrink-0 mt-0.5" />
+                <span>{contact?.address || 'BMS College Campus, Gujarat, India'}</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Phone className="h-4 w-4 text-[#C8A45D] shrink-0" />
+                <span>{contact?.phone || '+91 00000 00000'}</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Mail className="h-4 w-4 text-[#C8A45D] shrink-0" />
+                <span>{contact?.email || 'info@bmscollege.edu.in'}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/65">
+            <p>© {new Date().getFullYear()} BMS Smart Campus. All rights reserved.</p>
+            <p>Light Theme · Mobile-First Portal</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  )
+}

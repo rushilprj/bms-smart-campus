@@ -1,6 +1,17 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { ProtectedRoute, PublicOnlyRoute } from '@/components/auth/ProtectedRoute'
+import { PublicLayout } from '@/components/public/PublicLayout'
+import { HomePage } from '@/pages/public/HomePage'
+import {
+  AboutPage,
+  AcademicsPage,
+  CampusPage,
+  ContactPage,
+} from '@/pages/public/PublicInfoPages'
+import { PublicNoticesPage } from '@/pages/public/PublicNoticesPage'
+import { PublicFacultyPage } from '@/pages/public/PublicFacultyPage'
+import { PublicGalleryPage } from '@/pages/public/PublicGalleryPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
@@ -9,36 +20,7 @@ import {
   HodDashboardShell,
   StudentDashboardShell,
 } from '@/pages/dashboards/DashboardShells'
-
-function HomePlaceholder() {
-  return (
-    <main className="min-h-screen bg-[#F7F9F8] text-[#202B27] flex items-center justify-center p-6">
-      <div className="max-w-lg w-full rounded-2xl bg-white border border-[#E5EAE7] p-8 shadow-sm text-center space-y-5">
-        <div className="inline-flex items-center gap-2 rounded-full bg-[#FAF9F5] border border-[#C8A45D]/40 px-3 py-1 text-xs font-semibold text-[#083D30]">
-          BMS Smart Campus · B.R.S.
-        </div>
-        <h1 className="text-2xl font-bold text-[#145A43]">BMS Smart Campus</h1>
-        <p className="text-sm text-[#52635D]">
-          Authentication & Role-Based Routing active. Choose a login portal below:
-        </p>
-        <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <Link
-            to="/login/student"
-            className="flex-1 min-h-[44px] rounded-xl bg-[#145A43] hover:bg-[#083D30] text-white font-semibold text-sm flex items-center justify-center transition-colors"
-          >
-            Student Login
-          </Link>
-          <Link
-            to="/login/faculty"
-            className="flex-1 min-h-[44px] rounded-xl border border-[#145A43] text-[#145A43] hover:bg-[#145A43]/5 font-semibold text-sm flex items-center justify-center transition-colors"
-          >
-            Faculty / HOD Login
-          </Link>
-        </div>
-      </div>
-    </main>
-  )
-}
+import { HodCmsPage } from '@/pages/hod/HodCmsPage'
 
 function StepFourPlaceholder({ title }: { title: string }) {
   return (
@@ -64,8 +46,17 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<HomePlaceholder />} />
+          {/* Public Website Routes */}
+          <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
+          <Route path="/about" element={<PublicLayout><AboutPage /></PublicLayout>} />
+          <Route path="/academics" element={<PublicLayout><AcademicsPage /></PublicLayout>} />
+          <Route path="/faculty-profiles" element={<PublicLayout><PublicFacultyPage /></PublicLayout>} />
+          <Route path="/campus" element={<PublicLayout><CampusPage /></PublicLayout>} />
+          <Route path="/notices" element={<PublicLayout><PublicNoticesPage /></PublicLayout>} />
+          <Route path="/gallery" element={<PublicLayout><PublicGalleryPage /></PublicLayout>} />
+          <Route path="/contact" element={<PublicLayout><ContactPage /></PublicLayout>} />
 
+          {/* Auth Routes */}
           <Route
             path="/login/faculty"
             element={
@@ -94,11 +85,20 @@ export function App() {
             element={<StepFourPlaceholder title="Check Application Status" />}
           />
 
+          {/* Role Dashboards */}
           <Route
             path="/hod"
             element={
               <ProtectedRoute allowedRoles={['hod']}>
                 <HodDashboardShell />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/hod/cms"
+            element={
+              <ProtectedRoute allowedRoles={['hod']}>
+                <HodCmsPage />
               </ProtectedRoute>
             }
           />

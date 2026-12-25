@@ -1,4 +1,5 @@
-import { LogOut, ShieldCheck, UserCheck, GraduationCap } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Globe, LogOut, ShieldCheck, UserCheck, GraduationCap } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 
 function getGreeting(): string {
@@ -67,12 +68,23 @@ function DashboardPlaceholder({
 export function HodDashboardShell() {
   const { profile } = useAuth()
   return (
-    <DashboardPlaceholder
-      roleTitle="HOD Dashboard"
-      displayName={profile?.full_name || 'HOD'}
-      subtitle="Head of Department — Full Administrative Control"
-      icon={<ShieldCheck className="h-6 w-6" />}
-    />
+    <div className="space-y-4">
+      <DashboardPlaceholder
+        roleTitle="HOD Dashboard"
+        displayName={profile?.full_name || 'HOD'}
+        subtitle="Head of Department — Full Administrative Control"
+        icon={<ShieldCheck className="h-6 w-6" />}
+      />
+      <div className="max-w-4xl mx-auto px-4 sm:px-8 -mt-2 pb-8">
+        <Link
+          to="/hod/cms"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-[#145A43] text-white text-sm font-semibold items-center gap-2"
+        >
+          <Globe className="h-4 w-4" />
+          Manage Website CMS
+        </Link>
+      </div>
+    </div>
   )
 }
 
