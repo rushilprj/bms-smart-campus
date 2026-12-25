@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { ProtectedRoute, PublicOnlyRoute } from '@/components/auth/ProtectedRoute'
 import { PublicLayout } from '@/components/public/PublicLayout'
@@ -12,6 +12,8 @@ import {
 import { PublicNoticesPage } from '@/pages/public/PublicNoticesPage'
 import { PublicFacultyPage } from '@/pages/public/PublicFacultyPage'
 import { PublicGalleryPage } from '@/pages/public/PublicGalleryPage'
+import { StudentRegisterPage } from '@/pages/public/StudentRegisterPage'
+import { RegistrationStatusPage } from '@/pages/public/RegistrationStatusPage'
 import { LoginPage } from '@/pages/auth/LoginPage'
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage'
 import { ResetPasswordPage } from '@/pages/auth/ResetPasswordPage'
@@ -21,25 +23,7 @@ import {
   StudentDashboardShell,
 } from '@/pages/dashboards/DashboardShells'
 import { HodCmsPage } from '@/pages/hod/HodCmsPage'
-
-function StepFourPlaceholder({ title }: { title: string }) {
-  return (
-    <main className="min-h-screen bg-[#F7F9F8] text-[#202B27] flex items-center justify-center p-6">
-      <div className="max-w-md w-full rounded-2xl bg-white border border-[#E5EAE7] p-8 shadow-sm text-center space-y-4">
-        <h1 className="text-xl font-bold text-[#145A43]">{title}</h1>
-        <p className="text-sm text-[#52635D]">
-          This module will be implemented in Step 4 (Student Registration & Status Tracking).
-        </p>
-        <Link
-          to="/login/student"
-          className="inline-flex min-h-[44px] px-5 rounded-xl bg-[#145A43] text-white font-semibold text-sm items-center justify-center"
-        >
-          Back to Student Login
-        </Link>
-      </div>
-    </main>
-  )
-}
+import { HodStudentsPage } from '@/pages/hod/HodStudentsPage'
 
 export function App() {
   return (
@@ -76,14 +60,8 @@ export function App() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-          <Route
-            path="/register"
-            element={<StepFourPlaceholder title="Student Registration (6-Step Form)" />}
-          />
-          <Route
-            path="/registration-status"
-            element={<StepFourPlaceholder title="Check Application Status" />}
-          />
+          <Route path="/register" element={<StudentRegisterPage />} />
+          <Route path="/registration-status" element={<RegistrationStatusPage />} />
 
           {/* Role Dashboards */}
           <Route
@@ -91,6 +69,14 @@ export function App() {
             element={
               <ProtectedRoute allowedRoles={['hod']}>
                 <HodDashboardShell />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/hod/students"
+            element={
+              <ProtectedRoute allowedRoles={['hod']}>
+                <HodStudentsPage />
               </ProtectedRoute>
             }
           />

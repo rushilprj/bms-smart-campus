@@ -1062,7 +1062,7 @@ export type Database = {
           {
             foreignKeyName: "students_user_id_fkey"
             columns: ["user_id"]
-            isOneToOne: true
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -1238,6 +1238,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_student_uniqueness: {
+        Args: { p_email: string; p_enrollment?: string; p_mobile: string }
+        Returns: Json
+      }
       current_faculty_id: { Args: Record<PropertyKey, never>; Returns: string }
       current_student_id: { Args: Record<PropertyKey, never>; Returns: string }
       current_user_role: {

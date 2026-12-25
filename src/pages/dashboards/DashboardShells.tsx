@@ -75,12 +75,19 @@ export function HodDashboardShell() {
         subtitle="Head of Department — Full Administrative Control"
         icon={<ShieldCheck className="h-6 w-6" />}
       />
-      <div className="max-w-4xl mx-auto px-4 sm:px-8 -mt-2 pb-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-8 -mt-2 pb-8 flex flex-wrap gap-3">
         <Link
-          to="/hod/cms"
+          to="/hod/students"
           className="inline-flex min-h-[44px] px-4 rounded-xl bg-[#145A43] text-white text-sm font-semibold items-center gap-2"
         >
-          <Globe className="h-4 w-4" />
+          <GraduationCap className="h-4 w-4" />
+          Student Approvals &amp; Management
+        </Link>
+        <Link
+          to="/hod/cms"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center gap-2"
+        >
+          <Globe className="h-4 w-4 text-[#145A43]" />
           Manage Website CMS
         </Link>
       </div>
