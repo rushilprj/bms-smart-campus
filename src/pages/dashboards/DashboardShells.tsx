@@ -129,6 +129,24 @@ export function HodDashboardShell() {
         >
           Leave Approvals
         </Link>
+        <Link
+          to="/portal/notices"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center gap-2"
+        >
+          Notices
+        </Link>
+        <Link
+          to="/portal/calendar"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center gap-2"
+        >
+          Calendar
+        </Link>
+        <Link
+          to="/portal/complaints"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center gap-2"
+        >
+          Complaints
+        </Link>
       </div>
     </div>
   )
@@ -167,6 +185,24 @@ export function FacultyDashboardShell() {
           className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
         >
           Leave Management
+        </Link>
+        <Link
+          to="/portal/notices"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
+        >
+          Notices
+        </Link>
+        <Link
+          to="/portal/calendar"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
+        >
+          Calendar
+        </Link>
+        <Link
+          to="/portal/complaints"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
+        >
+          Complaints
         </Link>
         {isSemesterTeacher && (
           <>
@@ -228,6 +264,24 @@ export function StudentDashboardShell() {
           className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
         >
           Leave Application
+        </Link>
+        <Link
+          to="/portal/notices"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
+        >
+          Notices
+        </Link>
+        <Link
+          to="/portal/calendar"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
+        >
+          Calendar
+        </Link>
+        <Link
+          to="/portal/complaints"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
+        >
+          Complaints
         </Link>
       </div>
     </div>

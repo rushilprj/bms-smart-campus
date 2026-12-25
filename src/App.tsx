@@ -34,6 +34,9 @@ import { TimetableViewPage } from '@/pages/timetable/TimetableViewPage'
 import { AttendanceMarkPage } from '@/pages/attendance/AttendanceMarkPage'
 import { StudentAttendancePage } from '@/pages/attendance/StudentAttendancePage'
 import { LeaveManagementPage } from '@/pages/leave/LeaveManagementPage'
+import { NoticesPortalPage } from '@/pages/portal/NoticesPortalPage'
+import { AcademicCalendarPage } from '@/pages/portal/AcademicCalendarPage'
+import { ComplaintsPage } from '@/pages/portal/ComplaintsPage'
 
 export function App() {
   return (
@@ -193,6 +196,30 @@ export function App() {
             element={
               <ProtectedRoute allowedRoles={['hod', 'faculty', 'student']}>
                 <LeaveManagementPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/portal/notices"
+            element={
+              <ProtectedRoute allowedRoles={['hod', 'faculty', 'student']}>
+                <NoticesPortalPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/portal/calendar"
+            element={
+              <ProtectedRoute allowedRoles={['hod', 'faculty', 'student']}>
+                <AcademicCalendarPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/portal/complaints"
+            element={
+              <ProtectedRoute allowedRoles={['hod', 'faculty', 'student']}>
+                <ComplaintsPage />
               </ProtectedRoute>
             }
           />
