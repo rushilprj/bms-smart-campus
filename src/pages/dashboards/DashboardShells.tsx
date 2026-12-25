@@ -111,6 +111,24 @@ export function HodDashboardShell() {
           <Globe className="h-4 w-4 text-[#145A43]" />
           Website CMS
         </Link>
+        <Link
+          to="/timetable/manage"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center gap-2"
+        >
+          Timetable
+        </Link>
+        <Link
+          to="/attendance/mark"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center gap-2"
+        >
+          Attendance
+        </Link>
+        <Link
+          to="/leave"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center gap-2"
+        >
+          Leave Approvals
+        </Link>
       </div>
     </div>
   )
@@ -138,6 +156,34 @@ export function FacultyDashboardShell() {
           <UserCheck className="h-4 w-4" />
           My Profile &amp; Password
         </Link>
+        <Link
+          to="/timetable"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
+        >
+          My Timetable
+        </Link>
+        <Link
+          to="/leave"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
+        >
+          Leave Management
+        </Link>
+        {isSemesterTeacher && (
+          <>
+            <Link
+              to="/attendance/mark"
+              className="inline-flex min-h-[44px] px-4 rounded-xl bg-[#C8A45D] text-[#202B27] text-sm font-semibold items-center"
+            >
+              Mark Attendance
+            </Link>
+            <Link
+              to="/timetable/manage"
+              className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
+            >
+              Manage Timetable
+            </Link>
+          </>
+        )}
       </div>
     </div>
   )
@@ -164,6 +210,24 @@ export function StudentDashboardShell() {
         >
           <GraduationCap className="h-4 w-4" />
           My Profile &amp; Password
+        </Link>
+        <Link
+          to="/attendance/my"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
+        >
+          My Attendance
+        </Link>
+        <Link
+          to="/timetable"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
+        >
+          My Timetable
+        </Link>
+        <Link
+          to="/leave"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center"
+        >
+          Leave Application
         </Link>
       </div>
     </div>

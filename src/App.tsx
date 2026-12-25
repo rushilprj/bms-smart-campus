@@ -29,6 +29,11 @@ import { HodAcademicsPage } from '@/pages/hod/HodAcademicsPage'
 import { HodActivityLogsPage } from '@/pages/hod/HodActivityLogsPage'
 import { FacultyProfilePage } from '@/pages/faculty/FacultyProfilePage'
 import { StudentProfilePage } from '@/pages/student/StudentProfilePage'
+import { TimetableManagePage } from '@/pages/timetable/TimetableManagePage'
+import { TimetableViewPage } from '@/pages/timetable/TimetableViewPage'
+import { AttendanceMarkPage } from '@/pages/attendance/AttendanceMarkPage'
+import { StudentAttendancePage } from '@/pages/attendance/StudentAttendancePage'
+import { LeaveManagementPage } from '@/pages/leave/LeaveManagementPage'
 
 export function App() {
   return (
@@ -146,6 +151,48 @@ export function App() {
             element={
               <ProtectedRoute allowedRoles={['student']}>
                 <StudentProfilePage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Timetable, Attendance & Leave Routes */}
+          <Route
+            path="/timetable/manage"
+            element={
+              <ProtectedRoute allowedRoles={['hod', 'faculty']}>
+                <TimetableManagePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/timetable"
+            element={
+              <ProtectedRoute allowedRoles={['hod', 'faculty', 'student']}>
+                <TimetableViewPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/attendance/mark"
+            element={
+              <ProtectedRoute allowedRoles={['hod', 'faculty']}>
+                <AttendanceMarkPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/attendance/my"
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <StudentAttendancePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/leave"
+            element={
+              <ProtectedRoute allowedRoles={['hod', 'faculty', 'student']}>
+                <LeaveManagementPage />
               </ProtectedRoute>
             }
           />
