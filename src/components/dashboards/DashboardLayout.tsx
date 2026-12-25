@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react'
 import { useAuth, type UserRole } from '@/contexts/AuthContext'
+import { PageMeta } from '@/components/seo/PageMeta'
 
 interface NavLinkItem {
   label: string
@@ -40,6 +41,13 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   const [moreOpen, setMoreOpen] = useState(false)
 
   const role: UserRole = profile?.role ?? 'student'
+
+  const portalTitle =
+    role === 'hod'
+      ? 'HOD Portal — BMS Smart Campus | BM SHAH ZILIYA'
+      : role === 'faculty'
+        ? 'Faculty Portal — BMS Smart Campus | BM SHAH ZILIYA'
+        : 'Student Portal — BMS Smart Campus | BM SHAH ZILIYA'
 
   const displayName =
     role === 'hod'
@@ -157,6 +165,11 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] flex">
+      <PageMeta
+        title={portalTitle}
+        description="Private academic portal for BM SHAH ZILIYA students, faculty, and department administration."
+        noindex={true}
+      />
       {/* Desktop Floating Light Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:p-4 lg:shrink-0">
         <div className="sticky top-4 bg-white rounded-2xl border border-[#E5EAE7] shadow-sm p-4 flex flex-col justify-between min-h-[calc(100vh-2rem)]">
@@ -206,7 +219,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main Area */}
-      <div className="flex-1 min-w-0 pb-24 lg:pb-8 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
+      <main className="flex-1 min-w-0 pb-24 lg:pb-8 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
         {/* Personalized Welcome Header */}
         <header className="bg-white rounded-2xl border border-[#E5EAE7] p-4 sm:p-5 shadow-sm flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -243,7 +256,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
         </header>
 
         {children}
-      </div>
+      </main>
 
       {/* Mobile Sticky Bottom Navigation */}
       <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5EAE7] px-2 py-1.5 grid grid-cols-5 gap-1">

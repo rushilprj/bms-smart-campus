@@ -36,9 +36,9 @@ export function AuthLayout({ title, subtitle, badgeText, children }: AuthLayoutP
             <GraduationCap className="h-4 w-4" />
             BM SHAH ZILIYA · BMS Smart Campus
           </div>
-          <h2 className="text-3xl font-bold leading-tight">
+          <p className="text-3xl font-bold leading-tight">
             Bachelor of Rural Studies (B.R.S.)
-          </h2>
+          </p>
           <p className="text-white/80 text-base leading-relaxed">
             Unified academic portal for students, faculty, and department administration — attendance, timetable, leave management, and campus notices in one place.
           </p>
@@ -50,7 +50,7 @@ export function AuthLayout({ title, subtitle, badgeText, children }: AuthLayoutP
       </div>
 
       {/* Right Form Panel (Full-width on Mobile) */}
-      <div className="flex flex-col justify-center min-h-screen lg:min-h-0 px-4 py-8 sm:px-8 lg:px-14 bg-[#F7F9F8] lg:bg-white">
+      <main className="flex flex-col justify-center min-h-screen lg:min-h-0 px-4 py-8 sm:px-8 lg:px-14 bg-[#F7F9F8] lg:bg-white">
         <div className="w-full max-w-md mx-auto space-y-6">
           <div className="flex items-center justify-between lg:hidden">
             <Link
@@ -84,7 +84,7 @@ export function AuthLayout({ title, subtitle, badgeText, children }: AuthLayoutP
             {children}
           </div>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

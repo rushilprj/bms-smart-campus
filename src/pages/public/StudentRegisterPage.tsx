@@ -14,6 +14,7 @@ import {
 import { supabase } from '@/lib/supabase'
 import { uploadPublicFile } from '@/lib/storage'
 import { PhotoCropModal } from '@/components/registration/PhotoCropModal'
+import { PageMeta } from '@/components/seo/PageMeta'
 import type { Database } from '@/types/database'
 
 type CourseRow = Database['public']['Tables']['courses']['Row']
@@ -410,9 +411,17 @@ export function StudentRegisterPage() {
     })
   }
 
+  const pageMeta = (
+    <PageMeta
+      title="New Student Registration (B.R.S.) | BM SHAH ZILIYA"
+      description="Apply online for the Bachelor of Rural Studies (B.R.S.) programme at BM SHAH ZILIYA through the 7-step student registration portal."
+    />
+  )
+
   if (submittedApp) {
     return (
-      <div className="min-h-screen bg-[#F7F9F8] flex items-center justify-center p-4">
+      <main className="min-h-screen bg-[#F7F9F8] flex items-center justify-center p-4">
+        {pageMeta}
         <div className="max-w-md w-full bg-white rounded-2xl border border-[#E5EAE7] p-6 sm:p-8 shadow-sm text-center space-y-5">
           <div className="h-14 w-14 mx-auto rounded-full bg-emerald-50 text-[#145A43] flex items-center justify-center">
             <CheckCircle2 className="h-8 w-8" />
@@ -458,12 +467,13 @@ export function StudentRegisterPage() {
             </Link>
           </div>
         </div>
-      </div>
+      </main>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] py-6 sm:py-10 px-4">
+    <main className="min-h-screen bg-[#F7F9F8] text-[#202B27] py-6 sm:py-10 px-4">
+      {pageMeta}
       {rawPhotoFile && (
         <PhotoCropModal
           file={rawPhotoFile}
@@ -1030,7 +1040,7 @@ export function StudentRegisterPage() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
 

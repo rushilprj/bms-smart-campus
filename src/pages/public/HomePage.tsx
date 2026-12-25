@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
+import { PageMeta } from '@/components/seo/PageMeta'
 
 type Banner = Database['public']['Tables']['cms_banners']['Row']
 type Notice = Database['public']['Tables']['notices']['Row']
@@ -77,6 +78,10 @@ export function HomePage() {
 
   return (
     <div className="space-y-12 sm:space-y-16">
+      <PageMeta
+        title="BM SHAH ZILIYA — B.R.S. College & BMS Smart Campus"
+        description="Official website and BMS Smart Campus portal of BM SHAH ZILIYA, offering the 4-year (8-semester) Bachelor of Rural Studies (B.R.S.) programme in Gujarat."
+      />
       {/* 1. Responsive Hero Banner Slider */}
       <section className="relative bg-[#083D30] text-white overflow-hidden">
         {banners.length > 0 && currentBanner ? (
@@ -95,9 +100,13 @@ export function HomePage() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#083D30]/90 via-[#083D30]/40 to-transparent flex items-end">
               <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 pb-10 sm:pb-14 space-y-3">
-                {currentBanner.title && (
+                {currentBanner.title ? (
                   <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold max-w-2xl leading-tight">
                     {currentBanner.title}
+                  </h1>
+                ) : (
+                  <h1 className="sr-only">
+                    BM SHAH ZILIYA — Bachelor of Rural Studies (B.R.S.)
                   </h1>
                 )}
                 {currentBanner.description && (
@@ -275,6 +284,7 @@ export function HomePage() {
 
       {/* 4. B.R.S. Course & Campus Facilities Preview */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <h2 className="sr-only">Academics &amp; Campus Overview</h2>
         <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 shadow-sm space-y-4">
           <div className="h-11 w-11 rounded-xl bg-[#145A43]/10 text-[#145A43] flex items-center justify-center">
             <BookOpen className="h-5 w-5" />

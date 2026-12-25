@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, Loader2, Mail } from 'lucide-react'
 import { AuthLayout } from '@/components/auth/AuthLayout'
+import { PageMeta } from '@/components/seo/PageMeta'
 import { supabase } from '@/lib/supabase'
 
 export function ForgotPasswordPage() {
@@ -36,6 +37,11 @@ export function ForgotPasswordPage() {
       title="Forgot Password"
       subtitle="Enter your registered Email ID to receive a password reset link."
     >
+      <PageMeta
+        title="Forgot Password — Account Recovery | BM SHAH ZILIYA"
+        description="Request a password reset link for your registered BM SHAH ZILIYA Student or Faculty Smart Campus account."
+        canonicalPath="/forgot-password"
+      />
       {sent ? (
         <div className="space-y-4">
           <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-start gap-3">

@@ -1,0 +1,45 @@
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/hod
+  X-Robots-Tag: noindex, nofollow
+
+/hod/*
+  X-Robots-Tag: noindex, nofollow
+
+/faculty
+  X-Robots-Tag: noindex, nofollow
+
+/faculty/*
+  X-Robots-Tag: noindex, nofollow
+
+/student
+  X-Robots-Tag: noindex, nofollow
+
+/student/*
+  X-Robots-Tag: noindex, nofollow
+
+/portal
+  X-Robots-Tag: noindex, nofollow
+
+/portal/*
+  X-Robots-Tag: noindex, nofollow
+
+/timetable
+  X-Robots-Tag: noindex, nofollow
+
+/timetable/*
+  X-Robots-Tag: noindex, nofollow
+
+/attendance/*
+  X-Robots-Tag: noindex, nofollow
+
+/leave
+  X-Robots-Tag: noindex, nofollow
+
+/reset-password
+  X-Robots-Tag: noindex, nofollow

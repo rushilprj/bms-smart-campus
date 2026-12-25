@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, LogIn, UserPlus, SearchCheck } from 'lucide-react'
 import { AuthLayout } from '@/components/auth/AuthLayout'
+import { PageMeta } from '@/components/seo/PageMeta'
 import { getDashboardPath, useAuth } from '@/contexts/AuthContext'
 
 interface LoginPageProps {
@@ -48,6 +49,18 @@ export function LoginPage({ mode }: LoginPageProps) {
           : 'Sign in using your Username, Email ID, or Mobile Number.'
       }
     >
+      <PageMeta
+        title={
+          isStudent
+            ? 'Student Login — BMS Smart Campus | BM SHAH ZILIYA'
+            : 'Faculty & HOD Login — BMS Smart Campus | BM SHAH ZILIYA'
+        }
+        description={
+          isStudent
+            ? 'Sign in to the BM SHAH ZILIYA Student Portal using your Student ID, email, or mobile number to access attendance, timetable, leaves, and notices.'
+            : 'Sign in to the BM SHAH ZILIYA Faculty and HOD Portal using your username, email, or mobile number.'
+        }
+      />
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
           <div

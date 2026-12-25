@@ -297,9 +297,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-[#C8A45D]">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[#C8A45D]">
               Quick Links
-            </h3>
+            </h2>
             <ul className="space-y-2 text-sm text-white/80">
               <li><Link to="/about" className="hover:text-white">About College</Link></li>
               <li><Link to="/academics" className="hover:text-white">B.R.S. Course & Departments</Link></li>
@@ -310,9 +310,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-[#C8A45D]">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[#C8A45D]">
               Student & Faculty
-            </h3>
+            </h2>
             <ul className="space-y-2 text-sm text-white/80">
               <li><Link to="/login/student" className="hover:text-white">Student Login</Link></li>
               <li><Link to="/register" className="hover:text-white">New Student Registration</Link></li>
@@ -322,9 +322,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-[#C8A45D]">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-[#C8A45D]">
               Contact Us
-            </h3>
+            </h2>
             <ul className="space-y-2.5 text-sm text-white/80">
               <li className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-[#C8A45D] shrink-0 mt-0.5" />

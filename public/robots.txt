@@ -1,0 +1,25 @@
+User-agent: *
+Allow: /
+Allow: /about
+Allow: /academics
+Allow: /faculty-profiles
+Allow: /campus
+Allow: /notices
+Allow: /gallery
+Allow: /contact
+Allow: /register
+Allow: /registration-status
+Allow: /login/faculty
+Allow: /login/student
+Allow: /forgot-password
+
+Disallow: /hod
+Disallow: /faculty
+Disallow: /student
+Disallow: /portal
+Disallow: /timetable
+Disallow: /attendance
+Disallow: /leave
+Disallow: /reset-password
+
+Sitemap: https://bm-shah-ziliya.pages.dev/sitemap.xml

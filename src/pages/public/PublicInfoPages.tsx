@@ -2,12 +2,17 @@ import { useEffect, useState } from 'react'
 import { Mail, MapPin, Phone } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
+import { PageMeta } from '@/components/seo/PageMeta'
 
 type ContactInfo = Database['public']['Tables']['cms_contact_info']['Row']
 
 export function AboutPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <PageMeta
+        title="About Us — History, Vision & Principal's Message | BM SHAH ZILIYA"
+        description="Learn about BM SHAH ZILIYA's college history, Gandhian values, vision and mission, Principal's message, and management guiding the B.R.S. programme."
+      />
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">About Us</p>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#145A43]">BM SHAH ZILIYA</h1>
@@ -54,6 +59,10 @@ export function AcademicsPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <PageMeta
+        title="Academics & B.R.S. Course (4 Years / 8 Semesters) | BM SHAH ZILIYA"
+        description="Explore the 4-year, 8-semester Bachelor of Rural Studies (B.R.S.) curriculum at BM SHAH ZILIYA covering Agriculture, Animal Husbandry, Rural Economics, and Rural Development."
+      />
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">Academics</p>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#145A43]">
@@ -93,6 +102,10 @@ export function CampusPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <PageMeta
+        title="Campus, Infrastructure & Student Facilities | BM SHAH ZILIYA"
+        description="Discover academic infrastructure, library, hostel facilities, NSS camps, sports, and agricultural fieldwork at BM SHAH ZILIYA."
+      />
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">Campus Life</p>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#145A43]">Infrastructure & Facilities</h1>
@@ -126,6 +139,10 @@ export function ContactPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <PageMeta
+        title="Contact Us & Campus Location | BM SHAH ZILIYA"
+        description="Find the campus address, phone number, email, and Google Maps location for BM SHAH ZILIYA in Ziliya, Gujarat."
+      />
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">Contact Us</p>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#145A43]">College Contact & Location</h1>

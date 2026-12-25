@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Bell, Calendar, ExternalLink, FileText } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
+import { PageMeta } from '@/components/seo/PageMeta'
 
 type Notice = Database['public']['Tables']['notices']['Row']
 
@@ -34,6 +35,15 @@ export function PublicNoticesPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <PageMeta
+        title={
+          activeCat !== 'All'
+            ? `${activeCat} — Notices & Events | BM SHAH ZILIYA`
+            : 'Notices, Events & Announcements | BM SHAH ZILIYA'
+        }
+        description="View official college notices, upcoming events, announcements, and recruitment updates published by BM SHAH ZILIYA."
+        canonicalPath="/notices"
+      />
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">Notice Board</p>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#145A43]">Notices & Events</h1>

@@ -10,6 +10,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { PageMeta } from '@/components/seo/PageMeta'
 
 interface ApplicationRecord {
   id: string
@@ -124,7 +125,11 @@ export function RegistrationStatusPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] py-8 px-4">
+    <main className="min-h-screen bg-[#F7F9F8] text-[#202B27] py-8 px-4">
+      <PageMeta
+        title="Check Student Application Status | BM SHAH ZILIYA"
+        description="Track your B.R.S. admission registration status, view HOD review updates, or resubmit requested corrections at BM SHAH ZILIYA."
+      />
       <div className="max-w-lg mx-auto space-y-5">
         <Link
           to="/login/student"
@@ -299,6 +304,6 @@ export function RegistrationStatusPage() {
           )}
         </div>
       </div>
-    </div>
+    </main>
   )
 }

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2 } from 'lucide-react'
 import { AuthLayout } from '@/components/auth/AuthLayout'
+import { PageMeta } from '@/components/seo/PageMeta'
 import { supabase } from '@/lib/supabase'
 
 export function ResetPasswordPage() {
@@ -47,6 +48,11 @@ export function ResetPasswordPage() {
       title="Set New Password"
       subtitle="Create a strong password with at least 8 characters."
     >
+      <PageMeta
+        title="Set New Password — Account Recovery | BM SHAH ZILIYA"
+        description="Create a new password for your BM SHAH ZILIYA Smart Campus account."
+        noindex={true}
+      />
       {updated ? (
         <div className="space-y-4">
           <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-start gap-3">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Users } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
+import { PageMeta } from '@/components/seo/PageMeta'
 
 type PublicFaculty = Database['public']['Tables']['cms_public_faculty']['Row']
 
@@ -22,6 +23,10 @@ export function PublicFacultyPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <PageMeta
+        title="Teaching Faculty Profiles | BM SHAH ZILIYA"
+        description="Meet the teaching faculty and academic mentors of the Bachelor of Rural Studies (B.R.S.) department at BM SHAH ZILIYA."
+      />
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">Faculty</p>
         <h1 className="text-2xl sm:text-3xl font-bold text-[#145A43]">Our Teaching Faculty</h1>

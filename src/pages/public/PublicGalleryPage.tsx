@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Calendar, Images, X } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
+import { PageMeta } from '@/components/seo/PageMeta'
 
 type Album = Database['public']['Tables']['cms_gallery_albums']['Row']
 type Photo = Database['public']['Tables']['cms_gallery_photos']['Row']
@@ -44,6 +45,15 @@ export function PublicGalleryPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <PageMeta
+        title={
+          selectedAlbum
+            ? `${selectedAlbum.title} — Photo Gallery | BM SHAH ZILIYA`
+            : 'Campus Photo Gallery & Event Albums | BM SHAH ZILIYA'
+        }
+        description="Browse campus photo albums, academic events, NSS camps, and student activities at BM SHAH ZILIYA."
+        canonicalPath="/gallery"
+      />
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">
           Photo Gallery
