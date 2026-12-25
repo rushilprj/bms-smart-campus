@@ -24,6 +24,11 @@ import {
 } from '@/pages/dashboards/DashboardShells'
 import { HodCmsPage } from '@/pages/hod/HodCmsPage'
 import { HodStudentsPage } from '@/pages/hod/HodStudentsPage'
+import { HodFacultyPage } from '@/pages/hod/HodFacultyPage'
+import { HodAcademicsPage } from '@/pages/hod/HodAcademicsPage'
+import { HodActivityLogsPage } from '@/pages/hod/HodActivityLogsPage'
+import { FacultyProfilePage } from '@/pages/faculty/FacultyProfilePage'
+import { StudentProfilePage } from '@/pages/student/StudentProfilePage'
 
 export function App() {
   return (
@@ -89,6 +94,30 @@ export function App() {
             }
           />
           <Route
+            path="/hod/faculty"
+            element={
+              <ProtectedRoute allowedRoles={['hod']}>
+                <HodFacultyPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/hod/academics"
+            element={
+              <ProtectedRoute allowedRoles={['hod']}>
+                <HodAcademicsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/hod/logs"
+            element={
+              <ProtectedRoute allowedRoles={['hod']}>
+                <HodActivityLogsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/faculty"
             element={
               <ProtectedRoute allowedRoles={['faculty']}>
@@ -97,10 +126,26 @@ export function App() {
             }
           />
           <Route
+            path="/faculty/profile"
+            element={
+              <ProtectedRoute allowedRoles={['faculty']}>
+                <FacultyProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
             path="/student"
             element={
               <ProtectedRoute allowedRoles={['student']}>
                 <StudentDashboardShell />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/student/profile"
+            element={
+              <ProtectedRoute allowedRoles={['student']}>
+                <StudentProfilePage />
               </ProtectedRoute>
             }
           />

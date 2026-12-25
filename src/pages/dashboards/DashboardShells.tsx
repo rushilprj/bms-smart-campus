@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Globe, LogOut, ShieldCheck, UserCheck, GraduationCap } from 'lucide-react'
+import { Activity, BookOpen, Globe, LogOut, ShieldCheck, UserCheck, Users, GraduationCap } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 
 function getGreeting(): string {
@@ -81,14 +81,35 @@ export function HodDashboardShell() {
           className="inline-flex min-h-[44px] px-4 rounded-xl bg-[#145A43] text-white text-sm font-semibold items-center gap-2"
         >
           <GraduationCap className="h-4 w-4" />
-          Student Approvals &amp; Management
+          Student Approvals
+        </Link>
+        <Link
+          to="/hod/faculty"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center gap-2"
+        >
+          <Users className="h-4 w-4 text-[#145A43]" />
+          Faculty &amp; Allocations
+        </Link>
+        <Link
+          to="/hod/academics"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center gap-2"
+        >
+          <BookOpen className="h-4 w-4 text-[#145A43]" />
+          Academics Config
+        </Link>
+        <Link
+          to="/hod/logs"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center gap-2"
+        >
+          <Activity className="h-4 w-4 text-[#145A43]" />
+          Activity Logs
         </Link>
         <Link
           to="/hod/cms"
           className="inline-flex min-h-[44px] px-4 rounded-xl bg-white border border-[#E5EAE7] text-[#202B27] text-sm font-semibold items-center gap-2"
         >
           <Globe className="h-4 w-4 text-[#145A43]" />
-          Manage Website CMS
+          Website CMS
         </Link>
       </div>
     </div>
@@ -102,27 +123,49 @@ export function FacultyDashboardShell() {
     : 'Faculty Member'
 
   return (
-    <DashboardPlaceholder
-      roleTitle="Faculty Dashboard"
-      displayName={faculty?.full_name || 'Faculty'}
-      subtitle={semText}
-      icon={<UserCheck className="h-6 w-6" />}
-    />
+    <div className="space-y-4">
+      <DashboardPlaceholder
+        roleTitle="Faculty Dashboard"
+        displayName={faculty?.full_name || 'Faculty'}
+        subtitle={semText}
+        icon={<UserCheck className="h-6 w-6" />}
+      />
+      <div className="max-w-4xl mx-auto px-4 sm:px-8 -mt-2 pb-8 flex flex-wrap gap-3">
+        <Link
+          to="/faculty/profile"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-[#145A43] text-white text-sm font-semibold items-center gap-2"
+        >
+          <UserCheck className="h-4 w-4" />
+          My Profile &amp; Password
+        </Link>
+      </div>
+    </div>
   )
 }
 
 export function StudentDashboardShell() {
   const { student } = useAuth()
   return (
-    <DashboardPlaceholder
-      roleTitle="Student Dashboard"
-      displayName={student?.full_name || 'Student'}
-      subtitle={
-        student
-          ? `${student.student_id ?? student.application_id} · Semester ${student.current_semester}`
-          : 'B.R.S. Student'
-      }
-      icon={<GraduationCap className="h-6 w-6" />}
-    />
+    <div className="space-y-4">
+      <DashboardPlaceholder
+        roleTitle="Student Dashboard"
+        displayName={student?.full_name || 'Student'}
+        subtitle={
+          student
+            ? `${student.student_id ?? student.application_id} · Semester ${student.current_semester}`
+            : 'B.R.S. Student'
+        }
+        icon={<GraduationCap className="h-6 w-6" />}
+      />
+      <div className="max-w-4xl mx-auto px-4 sm:px-8 -mt-2 pb-8 flex flex-wrap gap-3">
+        <Link
+          to="/student/profile"
+          className="inline-flex min-h-[44px] px-4 rounded-xl bg-[#145A43] text-white text-sm font-semibold items-center gap-2"
+        >
+          <GraduationCap className="h-4 w-4" />
+          My Profile &amp; Password
+        </Link>
+      </div>
+    </div>
   )
 }
