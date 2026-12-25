@@ -1249,6 +1249,15 @@ export type Database = {
         Returns: Database["public"]["Enums"]["user_role"]
       }
       is_semester_teacher_for: { Args: { sem: number }; Returns: boolean }
+      publish_timetable: {
+        Args: {
+          p_break_end: string
+          p_break_start: string
+          p_course_id: string
+          p_semester: number
+        }
+        Returns: undefined
+      }
       resolve_login_email: {
         Args: { p_identifier: string; p_login_type: string }
         Returns: Json

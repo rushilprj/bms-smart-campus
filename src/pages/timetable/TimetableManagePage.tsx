@@ -158,48 +158,18 @@ export function TimetableManagePage() {
     setBusy(true)
     setMsg(null)
 
-    // Remove previous published entries for this semester & copy draft entries as published
-    await supabase
-      .from('timetable_entries')
-      .delete()
-      .eq('course_id', courseId)
-      .eq('semester_number', semester)
-      .eq('is_draft', false)
+    const { error } = await supabase.rpc('publish_timetable', {
+      p_course_id: courseId,
+      p_semester: semester,
+      p_break_start: breakStart,
+      p_break_end: breakEnd,
+    })
 
-    if (draftEntries.length > 0) {
-      const publishedRows = draftEntries.map((d) => ({
-        course_id: d.course_id,
-        semester_number: d.semester_number,
-        day_of_week: d.day_of_week,
-        slot_order: d.slot_order,
-        start_time: d.start_time,
-        end_time: d.end_time,
-        subject_id: d.subject_id,
-        faculty_id: d.faculty_id,
-        lecture_type: d.lecture_type,
-        is_draft: false,
-      }))
-      const { error } = await supabase.from('timetable_entries').insert(publishedRows)
-      if (error) {
-        setBusy(false)
-        setMsg(error.message)
-        return
-      }
+    if (error) {
+      setBusy(false)
+      setMsg(error.message)
+      return
     }
-
-    await supabase.from('timetable_settings').upsert(
-      {
-        course_id: courseId,
-        semester_number: semester,
-        break_start: breakStart,
-        break_end: breakEnd,
-        is_published: true,
-        published_at: new Date().toISOString(),
-        updated_by: user?.id ?? null,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'course_id,semester_number' }
-    )
 
     await supabase.from('activity_logs').insert({
       actor_id: user?.id ?? null,

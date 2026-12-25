@@ -105,15 +105,27 @@ export function HomePage() {
                     {currentBanner.description}
                   </p>
                 )}
-                {currentBanner.button_text && currentBanner.button_link && (
-                  <a
-                    href={currentBanner.button_link}
-                    className="inline-flex min-h-[44px] px-5 rounded-xl bg-[#C8A45D] hover:bg-[#b5924d] text-[#202B27] font-semibold text-sm items-center gap-2 transition-colors"
-                  >
-                    {currentBanner.button_text}
-                    <ArrowRight className="h-4 w-4" />
-                  </a>
-                )}
+                {currentBanner.button_text &&
+                  currentBanner.button_link &&
+                  (currentBanner.button_link.startsWith('/') ? (
+                    <Link
+                      to={currentBanner.button_link}
+                      className="inline-flex min-h-[44px] px-5 rounded-xl bg-[#C8A45D] hover:bg-[#b5924d] text-[#202B27] font-semibold text-sm items-center gap-2 transition-colors"
+                    >
+                      {currentBanner.button_text}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  ) : (
+                    <a
+                      href={currentBanner.button_link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[44px] px-5 rounded-xl bg-[#C8A45D] hover:bg-[#b5924d] text-[#202B27] font-semibold text-sm items-center gap-2 transition-colors"
+                    >
+                      {currentBanner.button_text}
+                      <ArrowRight className="h-4 w-4" />
+                    </a>
+                  ))}
               </div>
             </div>
 

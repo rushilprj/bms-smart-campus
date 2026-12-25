@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Loader2, MessageSquareWarning, Send } from 'lucide-react'
+import { ArrowLeft, FileText, Loader2, MessageSquareWarning, Send } from 'lucide-react'
 import { getDashboardPath, useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
+import { openPrivateAttachment } from '@/lib/storage'
 import type { Database } from '@/types/database'
 
 type ComplaintRow = Database['public']['Tables']['complaints']['Row'] & {
@@ -173,6 +174,18 @@ export function ComplaintsPage() {
                   </p>
                 )}
                 <p className="text-sm text-[#52635D] whitespace-pre-line">{c.description}</p>
+                {c.attachment_url && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void openPrivateAttachment('complaint-attachments', c.attachment_url!)
+                    }
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#145A43] hover:underline cursor-pointer pt-1"
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    View Attachment
+                  </button>
+                )}
               </div>
             ))
           )}

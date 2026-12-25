@@ -18,7 +18,9 @@ const STATUS_DISPLAY: Record<AttRow['status'], { label: string; cls: string }> =
 export function StudentAttendancePage() {
   const { student } = useAuth()
   const [view, setView] = useState<'list' | 'calendar'>('list')
-  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7))
+  const [month, setMonth] = useState(() =>
+    new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }).slice(0, 7)
+  )
   const [records, setRecords] = useState<AttRow[]>([])
   const [holidays, setHolidays] = useState<CalRow[]>([])
   const [loading, setLoading] = useState(true)
@@ -28,7 +30,8 @@ export function StudentAttendancePage() {
     setLoading(true)
     const startDate = `${month}-01`
     const [y, m] = month.split('-').map(Number)
-    const endDate = new Date(y, m, 0).toISOString().slice(0, 10)
+    const lastDay = new Date(y, m, 0).getDate()
+    const endDate = `${month}-${String(lastDay).padStart(2, '0')}`
 
     Promise.all([
       supabase

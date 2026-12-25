@@ -47,15 +47,15 @@ export function PhotoCropModal({ file, onCancel, onCropped }: PhotoCropModalProp
 
   function handleSave() {
     if (!canvasRef.current) return
+    const dataUrl = canvasRef.current.toDataURL('image/jpeg', 0.85)
     canvasRef.current.toBlob(
       (blob) => {
         if (!blob) return
         const croppedFile = new File([blob], 'profile-photo.jpg', { type: 'image/jpeg' })
-        const previewUrl = URL.createObjectURL(blob)
-        onCropped(croppedFile, previewUrl)
+        onCropped(croppedFile, dataUrl)
       },
       'image/jpeg',
-      0.92
+      0.85
     )
   }
 

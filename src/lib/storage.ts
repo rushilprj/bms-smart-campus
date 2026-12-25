@@ -20,3 +20,15 @@ export async function uploadPublicFile(
   const { data } = supabase.storage.from(bucket).getPublicUrl(safeName)
   return { url: data.publicUrl, error: null }
 }
+
+export async function openPrivateAttachment(
+  bucket: 'leave-attachments' | 'complaint-attachments',
+  path: string
+): Promise<string | null> {
+  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 300)
+  if (error || !data?.signedUrl) {
+    return error?.message ?? 'Unable to open attachment.'
+  }
+  window.open(data.signedUrl, '_blank', 'noopener,noreferrer')
+  return null
+}

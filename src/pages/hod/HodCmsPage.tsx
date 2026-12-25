@@ -242,9 +242,28 @@ export function HodCmsPage() {
 
   async function handleSaveContact(e: FormEvent) {
     e.preventDefault()
-    if (!contact) return
     setBusy(true)
     setMsg(null)
+    if (!contact) {
+      const { data, error } = await supabase
+        .from('cms_contact_info')
+        .insert({
+          address: cAddress,
+          phone: cPhone,
+          email: cEmail,
+          google_maps_embed_url: cMapUrl || null,
+        })
+        .select()
+        .single()
+      setBusy(false)
+      if (error) {
+        setMsg(error.message)
+        return
+      }
+      setContact(data)
+      setMsg('Contact information saved.')
+      return
+    }
     const { error } = await supabase
       .from('cms_contact_info')
       .update({

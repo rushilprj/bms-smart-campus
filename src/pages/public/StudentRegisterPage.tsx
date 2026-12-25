@@ -47,6 +47,7 @@ interface RegistrationDraft {
   guardian_name: string
   guardian_relationship: string
   guardian_mobile: string
+  photo_data_url?: string
 }
 
 const INITIAL_DRAFT: RegistrationDraft = {
@@ -132,7 +133,22 @@ export function StudentRegisterPage() {
   const [semesters, setSemesters] = useState<SemesterRow[]>([])
   const [rawPhotoFile, setRawPhotoFile] = useState<File | null>(null)
   const [croppedPhotoFile, setCroppedPhotoFile] = useState<File | null>(null)
-  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(null)
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(
+    () => form.photo_data_url || null
+  )
+
+  useEffect(() => {
+    if (form.photo_data_url && !croppedPhotoFile) {
+      fetch(form.photo_data_url)
+        .then((res) => res.blob())
+        .then((blob) => {
+          setCroppedPhotoFile(new File([blob], 'profile-photo.jpg', { type: 'image/jpeg' }))
+        })
+        .catch(() => {
+          // ignore invalid saved data URL
+        })
+    }
+  }, [form.photo_data_url, croppedPhotoFile])
 
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -268,12 +284,16 @@ export function StudentRegisterPage() {
       }
 
       setSubmitting(true)
-      const { data: dupRaw } = await supabase.rpc('check_student_uniqueness', {
+      const { data: dupRaw, error: dupErr } = await supabase.rpc('check_student_uniqueness', {
         p_email: form.email.trim(),
         p_mobile: form.mobile_number.trim(),
         p_enrollment: form.enrollment_number.trim() || undefined,
       })
       setSubmitting(false)
+      if (dupErr) {
+        setError('Unable to verify uniqueness right now. Please try again.')
+        return
+      }
       const dup = dupRaw as unknown as { ok: boolean; error?: string } | null
       if (dup && !dup.ok) {
         setError(dup.error || 'Email, Mobile, or Enrollment Number already exists.')
@@ -451,6 +471,7 @@ export function StudentRegisterPage() {
           onCropped={(file, url) => {
             setCroppedPhotoFile(file)
             setPhotoPreviewUrl(url)
+            updateField('photo_data_url', url)
             setRawPhotoFile(null)
           }}
         />

@@ -182,6 +182,14 @@ export function StudentProfilePage() {
               placeholder="Village / City"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 disabled:bg-[#F7F9F8]"
             />
+            <textarea
+              disabled={isGraduated}
+              rows={2}
+              value={form.address}
+              onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
+              placeholder="Residential Address"
+              className="rounded-xl border border-[#E5EAE7] p-3 sm:col-span-3 disabled:bg-[#F7F9F8]"
+            />
             <input
               disabled={isGraduated}
               value={form.guardian_name}

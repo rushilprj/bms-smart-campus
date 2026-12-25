@@ -37,9 +37,7 @@ export function ProtectedRoute({
 
   if (
     profile.role === 'student' &&
-    student &&
-    student.status !== 'active' &&
-    student.status !== 'graduated'
+    (!student || (student.status !== 'active' && student.status !== 'graduated'))
   ) {
     return <Navigate to="/registration-status" replace />
   }
