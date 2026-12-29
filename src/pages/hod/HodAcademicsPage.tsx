@@ -54,8 +54,22 @@ export function HodAcademicsPage() {
   }
 
   async function handleSetCurrentYear(id: string) {
-    await supabase.from('academic_years').update({ is_current: false }).neq('id', id)
-    await supabase.from('academic_years').update({ is_current: true }).eq('id', id)
+    const { error: resetErr } = await supabase
+      .from('academic_years')
+      .update({ is_current: false })
+      .neq('id', id)
+    if (resetErr) {
+      setMsg(resetErr.message)
+      return
+    }
+    const { error } = await supabase
+      .from('academic_years')
+      .update({ is_current: true })
+      .eq('id', id)
+    if (error) {
+      setMsg(error.message)
+      return
+    }
     setMsg('Current academic year updated.')
     void loadAll()
   }
@@ -109,7 +123,12 @@ export function HodAcademicsPage() {
   }
 
   async function handleDeleteSubject(id: string) {
-    await supabase.from('subjects').delete().eq('id', id)
+    const { error } = await supabase.from('subjects').delete().eq('id', id)
+    if (error) {
+      setMsg(error.message)
+      return
+    }
+    setMsg('Subject deleted.')
     void loadAll()
   }
 
@@ -217,7 +236,7 @@ export function HodAcademicsPage() {
             <BookOpen className="h-5 w-5 text-[#145A43]" />
             Subjects (Semester 1–8)
           </h2>
-          <form onSubmit={handleAddSubject} className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <form onSubmit={handleAddSubject} className="grid grid-cols-1 sm:grid-cols-5 gap-3">
             <select
               value={subCourseId}
               onChange={(e) => setSubCourseId(e.target.value)}
@@ -241,6 +260,12 @@ export function HodAcademicsPage() {
               placeholder="Subject Name (e.g. Agriculture)"
               value={subName}
               onChange={(e) => setSubName(e.target.value)}
+              className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
+            />
+            <input
+              placeholder="Subject Code (Optional)"
+              value={subCode}
+              onChange={(e) => setSubCode(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
             />
             <button

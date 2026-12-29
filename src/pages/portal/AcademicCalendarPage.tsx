@@ -19,10 +19,14 @@ export function AcademicCalendarPage() {
   const [msg, setMsg] = useState<string | null>(null)
 
   const loadCalendar = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('academic_calendar')
       .select('*')
       .order('entry_date', { ascending: true })
+    if (error) {
+      setMsg(error.message)
+      return
+    }
     setEntries(data ?? [])
   }, [])
 
@@ -52,7 +56,12 @@ export function AcademicCalendarPage() {
   }
 
   async function handleDelete(id: string) {
-    await supabase.from('academic_calendar').delete().eq('id', id)
+    const { error } = await supabase.from('academic_calendar').delete().eq('id', id)
+    if (error) {
+      setMsg(error.message)
+      return
+    }
+    setMsg('Calendar entry deleted.')
     void loadCalendar()
   }
 

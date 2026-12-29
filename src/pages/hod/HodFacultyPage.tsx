@@ -68,6 +68,7 @@ export function HodFacultyPage() {
   const [assignFacId, setAssignFacId] = useState('')
   const [assignSem, setAssignSem] = useState('1')
   const [assignSubId, setAssignSubId] = useState('')
+  const [selectedCourseId, setSelectedCourseId] = useState('')
 
   const loadAll = useCallback(async () => {
     const [fRes, cRes, sRes, stRes, aRes] = await Promise.all([
@@ -77,6 +78,11 @@ export function HodFacultyPage() {
       supabase.from('semester_teachers').select('*').order('semester_number'),
       supabase.from('faculty_subject_assignments').select('*').order('semester_number'),
     ])
+    const err = fRes.error || cRes.error || sRes.error || stRes.error || aRes.error
+    if (err) {
+      setMsg(err.message)
+      return
+    }
     setFacultyList(fRes.data ?? [])
     setCourses(cRes.data ?? [])
     setSubjects(sRes.data ?? [])
@@ -260,11 +266,16 @@ export function HodFacultyPage() {
   }
 
   async function handleRemoveAssignment(id: string) {
-    await supabase.from('faculty_subject_assignments').delete().eq('id', id)
+    const { error } = await supabase.from('faculty_subject_assignments').delete().eq('id', id)
+    if (error) {
+      setMsg(error.message)
+      return
+    }
+    setMsg('Subject assignment removed.')
     void loadAll()
   }
 
-  const defaultCourse = courses[0]
+  const selectedCourse = courses.find((c) => c.id === selectedCourseId) ?? courses[0]
   const activeFaculty = facultyList.filter((f) => f.status === 'active')
   const semSubjects = subjects.filter((s) => String(s.semester_number) === assignSem)
 
@@ -421,15 +432,29 @@ export function HodFacultyPage() {
           </div>
         )}
 
-        {tab === 'semester_teachers' && defaultCourse && (
+        {tab === 'semester_teachers' && selectedCourse && (
           <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4">
-            <h2 className="font-bold text-lg text-[#145A43]">
-              Semester Teacher Allocation ({defaultCourse.code})
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-bold text-lg text-[#145A43]">
+                Semester Teacher Allocation ({selectedCourse.code})
+              </h2>
+              <select
+                aria-label="Select Course"
+                value={selectedCourse.id}
+                onChange={(e) => setSelectedCourseId(e.target.value)}
+                className="min-h-[40px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
+              >
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.code} — {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => {
                 const current = semTeachers.find(
-                  (st) => st.course_id === defaultCourse.id && st.semester_number === sem
+                  (st) => st.course_id === selectedCourse.id && st.semester_number === sem
                 )
                 return (
                   <div
@@ -440,7 +465,7 @@ export function HodFacultyPage() {
                     <select
                       value={current?.faculty_id || ''}
                       onChange={(e) =>
-                        void handleAssignSemesterTeacher(defaultCourse.id, sem, e.target.value)
+                        void handleAssignSemesterTeacher(selectedCourse.id, sem, e.target.value)
                       }
                       className="min-h-[40px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white max-w-[220px]"
                     >

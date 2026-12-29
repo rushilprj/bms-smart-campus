@@ -27,7 +27,7 @@ const STATUS_BADGE: Record<LeaveRow['status'], string> = {
 }
 
 export function LeaveManagementPage() {
-  const { profile, student, faculty, isSemesterTeacher, user } = useAuth()
+  const { profile, student, faculty, isSemesterTeacher, semesterTeacherSemesters, user } = useAuth()
   const isHod = profile?.role === 'hod'
   const isGraduated = student?.status === 'graduated'
   const canApply = (profile?.role === 'student' && !isGraduated) || profile?.role === 'faculty'
@@ -60,36 +60,57 @@ export function LeaveManagementPage() {
     if (!profile) return
 
     if (profile.role === 'student' && student) {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('leave_applications')
         .select('*')
         .eq('student_id', student.id)
         .order('created_at', { ascending: false })
-      setMyLeaves(data ?? [])
+      if (error) {
+        setMsg(error.message)
+      } else {
+        setMyLeaves(data ?? [])
+      }
     } else if (profile.role === 'faculty' && faculty) {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('leave_applications')
         .select('*')
         .eq('faculty_id', faculty.id)
         .order('created_at', { ascending: false })
-      setMyLeaves(data ?? [])
+      if (error) {
+        setMsg(error.message)
+      } else {
+        setMyLeaves(data ?? [])
+      }
     }
 
     if (isHod) {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('leave_applications')
         .select('*, students(full_name, current_semester), faculty(full_name)')
         .order('created_at', { ascending: false })
-      setReviewLeaves((data as typeof reviewLeaves) ?? [])
+      if (error) {
+        setMsg(error.message)
+      } else {
+        setReviewLeaves((data as typeof reviewLeaves) ?? [])
+      }
     } else if (isSemesterTeacher) {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('leave_applications')
         .select('*, students(full_name, current_semester)')
         .eq('applicant_role', 'student')
         .order('created_at', { ascending: false })
-      setReviewLeaves((data as typeof reviewLeaves) ?? [])
+      if (error) {
+        setMsg(error.message)
+      } else {
+        const list = (data as typeof reviewLeaves) ?? []
+        setReviewLeaves(
+          list.filter((l) =>
+            semesterTeacherSemesters.includes(l.students?.current_semester ?? -1)
+          )
+        )
+      }
     }
-  }, [profile, student, faculty, isHod, isSemesterTeacher])
+  }, [profile, student, faculty, isHod, isSemesterTeacher, semesterTeacherSemesters])
 
   useEffect(() => {
     void loadLeaves()
@@ -166,7 +187,17 @@ export function LeaveManagementPage() {
   }
 
   async function handleCancelLeave(id: string) {
-    await supabase.from('leave_applications').update({ status: 'cancelled' }).eq('id', id)
+    setBusy(true)
+    setMsg(null)
+    const { error } = await supabase
+      .from('leave_applications')
+      .update({ status: 'cancelled' })
+      .eq('id', id)
+    setBusy(false)
+    if (error) {
+      setMsg(error.message)
+      return
+    }
     setMsg('Leave application cancelled.')
     void loadLeaves()
   }

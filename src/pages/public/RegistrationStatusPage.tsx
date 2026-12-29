@@ -9,7 +9,7 @@ import {
   SearchCheck,
   XCircle,
 } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
+import { extractEdgeFunctionError, supabase } from '@/lib/supabase'
 import { PageMeta } from '@/components/seo/PageMeta'
 
 interface ApplicationRecord {
@@ -81,7 +81,7 @@ export function RegistrationStatusPage() {
 
     setLoading(false)
     if (fnErr || !data?.ok) {
-      setError(data?.error || fnErr?.message || 'Unable to check status.')
+      setError(await extractEdgeFunctionError(data, fnErr, 'Unable to check status.'))
       setApp(null)
       return
     }
@@ -116,7 +116,7 @@ export function RegistrationStatusPage() {
 
     setResubmitting(false)
     if (fnErr || !data?.ok) {
-      setError(data?.error || fnErr?.message || 'Unable to resubmit corrections.')
+      setError(await extractEdgeFunctionError(data, fnErr, 'Unable to resubmit corrections.'))
       return
     }
 

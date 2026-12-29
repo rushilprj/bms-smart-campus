@@ -76,6 +76,10 @@ export function NoticesPortalPage() {
       setMsg('Event Date is required for Event notices (auto-syncs to Academic Calendar).')
       return
     }
+    if (audience === 'Selected Semesters' && targetSems.length === 0) {
+      setMsg('Please select at least one semester for Selected Semesters audience.')
+      return
+    }
 
     setBusy(true)
     setMsg(null)
@@ -133,7 +137,12 @@ export function NoticesPortalPage() {
   }
 
   async function handleDelete(id: string) {
-    await supabase.from('notices').delete().eq('id', id)
+    const { error } = await supabase.from('notices').delete().eq('id', id)
+    if (error) {
+      setMsg(error.message)
+      return
+    }
+    setMsg('Notice deleted.')
     void loadNotices()
   }
 
@@ -313,6 +322,13 @@ export function NoticesPortalPage() {
                   </div>
                   <h3 className="font-bold text-base">{n.title}</h3>
                   <p className="text-sm text-[#52635D] whitespace-pre-line">{n.description}</p>
+                  {n.image_url && (
+                    <img
+                      src={n.image_url}
+                      alt={n.title}
+                      className="w-full max-h-80 object-cover rounded-xl border border-[#E5EAE7]"
+                    />
+                  )}
                   <div className="flex flex-wrap gap-3 text-xs font-semibold text-[#145A43]">
                     {n.pdf_url && (
                       <a href={n.pdf_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">

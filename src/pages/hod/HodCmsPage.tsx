@@ -127,7 +127,12 @@ export function HodCmsPage() {
   }
 
   async function handleDeleteBanner(id: string) {
-    await supabase.from('cms_banners').delete().eq('id', id)
+    const { error } = await supabase.from('cms_banners').delete().eq('id', id)
+    if (error) {
+      setMsg(error.message)
+      return
+    }
+    setMsg('Banner deleted.')
     void loadAll()
   }
 
@@ -165,7 +170,12 @@ export function HodCmsPage() {
   }
 
   async function handleDeleteFaculty(id: string) {
-    await supabase.from('cms_public_faculty').delete().eq('id', id)
+    const { error } = await supabase.from('cms_public_faculty').delete().eq('id', id)
+    if (error) {
+      setMsg(error.message)
+      return
+    }
+    setMsg('Public faculty profile deleted.')
     void loadAll()
   }
 
@@ -212,32 +222,56 @@ export function HodCmsPage() {
     setMsg(null)
     for (const file of Array.from(files)) {
       const up = await uploadPublicFile('cms-media', `gallery/${selectedAlbumId}`, file)
+      if (up.error) {
+        setMsg(up.error)
+        setBusy(false)
+        return
+      }
       if (up.url) {
-        await supabase.from('cms_gallery_photos').insert({
+        const { error: insErr } = await supabase.from('cms_gallery_photos').insert({
           album_id: selectedAlbumId,
           photo_url: up.url,
         })
+        if (insErr) {
+          setMsg(insErr.message)
+          setBusy(false)
+          return
+        }
       }
     }
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('cms_gallery_photos')
       .select('*')
       .eq('album_id', selectedAlbumId)
       .order('created_at', { ascending: true })
-    setAlbumPhotos(data ?? [])
+    if (error) {
+      setMsg(error.message)
+    } else {
+      setAlbumPhotos(data ?? [])
+      setMsg('Photos uploaded to album.')
+    }
     setBusy(false)
-    setMsg('Photos uploaded to album.')
   }
 
   async function handleDeleteAlbum(id: string) {
-    await supabase.from('cms_gallery_albums').delete().eq('id', id)
+    const { error } = await supabase.from('cms_gallery_albums').delete().eq('id', id)
+    if (error) {
+      setMsg(error.message)
+      return
+    }
     if (selectedAlbumId === id) setSelectedAlbumId(null)
+    setMsg('Gallery album deleted.')
     void loadAll()
   }
 
   async function handleDeletePhoto(id: string) {
-    await supabase.from('cms_gallery_photos').delete().eq('id', id)
+    const { error } = await supabase.from('cms_gallery_photos').delete().eq('id', id)
+    if (error) {
+      setMsg(error.message)
+      return
+    }
     setAlbumPhotos((prev) => prev.filter((p) => p.id !== id))
+    setMsg('Photo deleted.')
   }
 
   async function handleSaveContact(e: FormEvent) {

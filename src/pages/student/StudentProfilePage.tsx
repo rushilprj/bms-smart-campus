@@ -30,8 +30,33 @@ export function StudentProfilePage() {
   async function handleSave(e: FormEvent) {
     e.preventDefault()
     if (!student || isGraduated) return
-    setBusy(true)
     setMsg(null)
+
+    if (
+      !form.surname.trim() ||
+      !form.student_name.trim() ||
+      !form.father_name.trim() ||
+      !form.address.trim() ||
+      !form.village_city.trim() ||
+      !form.guardian_name.trim()
+    ) {
+      setMsg('Please fill all required profile fields (name, address, village/city, and guardian name).')
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      setMsg('Please enter a valid Email ID.')
+      return
+    }
+    if (!/^[0-9]{10}$/.test(form.mobile_number.trim())) {
+      setMsg('Mobile Number must be exactly 10 digits.')
+      return
+    }
+    if (!/^[0-9]{10}$/.test(form.guardian_mobile.trim())) {
+      setMsg('Guardian Mobile Number must be exactly 10 digits.')
+      return
+    }
+
+    setBusy(true)
     const { error } = await supabase
       .from('students')
       .update({

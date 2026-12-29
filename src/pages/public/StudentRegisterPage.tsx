@@ -11,7 +11,7 @@ import {
   RotateCcw,
   Upload,
 } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
+import { extractEdgeFunctionError, supabase } from '@/lib/supabase'
 import { uploadPublicFile } from '@/lib/storage'
 import { PhotoCropModal } from '@/components/registration/PhotoCropModal'
 import { PageMeta } from '@/components/seo/PageMeta'
@@ -418,7 +418,13 @@ export function StudentRegisterPage() {
     setSubmitting(false)
 
     if (fnErr || !data?.ok || !data?.student?.application_id) {
-      setError(data?.error || fnErr?.message || 'Registration failed. Please check your details.')
+      setError(
+        await extractEdgeFunctionError(
+          data,
+          fnErr,
+          'Registration failed. Please check your details.'
+        )
+      )
       return
     }
 

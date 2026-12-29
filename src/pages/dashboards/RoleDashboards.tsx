@@ -157,11 +157,13 @@ export function FacultyDashboard() {
   const [myLeaves, setMyLeaves] = useState<LeaveRow[]>([])
   const [notices, setNotices] = useState<NoticeRow[]>([])
   const [calendar, setCalendar] = useState<CalRow[]>([])
+  const [queryError, setQueryError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!faculty) return
     const todayDow = getTodayDayOfWeek()
     const todayIso = getTodayIST()
+    setQueryError(null)
 
     Promise.all([
       supabase
@@ -189,28 +191,49 @@ export function FacultyDashboard() {
         .gte('entry_date', todayIso)
         .order('entry_date')
         .limit(4),
-    ]).then(([tRes, aRes, lRes, nRes, cRes]) => {
-      setTodayLectures((tRes.data as unknown as TodayLecture[]) ?? [])
-      setAssignedSubjects(
-        (aRes.data as unknown as { semester_number: number; subjects: { name: string } | null }[]) ?? []
-      )
-      setMyLeaves(lRes.data ?? [])
-      setNotices(nRes.data ?? [])
-      setCalendar(cRes.data ?? [])
-    })
+    ])
+      .then(([tRes, aRes, lRes, nRes, cRes]) => {
+        const firstError = [tRes, aRes, lRes, nRes, cRes].find((r) => r.error)?.error
+        if (firstError) {
+          setQueryError(firstError.message)
+        }
+        setTodayLectures((tRes.data as unknown as TodayLecture[]) ?? [])
+        setAssignedSubjects(
+          (aRes.data as unknown as { semester_number: number; subjects: { name: string } | null }[]) ?? []
+        )
+        setMyLeaves(lRes.data ?? [])
+        setNotices(nRes.data ?? [])
+        setCalendar(cRes.data ?? [])
+      })
+      .catch(() => setQueryError('Unable to load dashboard data.'))
 
-    if (isSemesterTeacher) {
+    if (isSemesterTeacher && semesterTeacherSemesters.length > 0) {
       supabase
         .from('leave_applications')
-        .select('id', { count: 'exact', head: true })
+        .select('id, students!inner(current_semester)', { count: 'exact', head: true })
         .eq('applicant_role', 'student')
         .eq('status', 'pending')
-        .then(({ count }) => setPendingStudentLeaves(count ?? 0))
+        .in('students.current_semester', semesterTeacherSemesters)
+        .then(({ count, error }) => {
+          if (error) {
+            setQueryError((prev) => prev ?? error.message)
+            return
+          }
+          setPendingStudentLeaves(count ?? 0)
+        })
     }
-  }, [faculty, isSemesterTeacher])
+  }, [faculty, isSemesterTeacher, semesterTeacherSemesters])
 
   return (
     <DashboardLayout>
+      {queryError && (
+        <div
+          role="alert"
+          className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+        >
+          {queryError}
+        </div>
+      )}
       {isSemesterTeacher && (
         <div className="bg-[#083D30] text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-sm">
           <div>
@@ -304,11 +327,13 @@ export function StudentDashboard() {
   const [myLeaves, setMyLeaves] = useState<LeaveRow[]>([])
   const [notices, setNotices] = useState<NoticeRow[]>([])
   const [calendar, setCalendar] = useState<CalRow[]>([])
+  const [queryError, setQueryError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!student) return
     const todayDow = getTodayDayOfWeek()
     const todayIso = getTodayIST()
+    setQueryError(null)
 
     Promise.all([
       supabase
@@ -338,17 +363,31 @@ export function StudentDashboard() {
         .gte('entry_date', todayIso)
         .order('entry_date')
         .limit(4),
-    ]).then(([attRes, tRes, lRes, nRes, cRes]) => {
-      setTodayAtt(attRes.data?.status ?? null)
-      setTodayLectures((tRes.data as unknown as TodayLecture[]) ?? [])
-      setMyLeaves(lRes.data ?? [])
-      setNotices(nRes.data ?? [])
-      setCalendar(cRes.data ?? [])
-    })
+    ])
+      .then(([attRes, tRes, lRes, nRes, cRes]) => {
+        const firstError = [attRes, tRes, lRes, nRes, cRes].find((r) => r.error)?.error
+        if (firstError) {
+          setQueryError(firstError.message)
+        }
+        setTodayAtt(attRes.data?.status ?? null)
+        setTodayLectures((tRes.data as unknown as TodayLecture[]) ?? [])
+        setMyLeaves(lRes.data ?? [])
+        setNotices(nRes.data ?? [])
+        setCalendar(cRes.data ?? [])
+      })
+      .catch(() => setQueryError('Unable to load dashboard data.'))
   }, [student])
 
   return (
     <DashboardLayout>
+      {queryError && (
+        <div
+          role="alert"
+          className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
+        >
+          {queryError}
+        </div>
+      )}
       {/* Profile Summary + Today's Attendance */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E5EAE7] p-5 shadow-sm flex items-center gap-4">

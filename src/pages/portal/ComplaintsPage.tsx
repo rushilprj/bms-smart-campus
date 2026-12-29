@@ -25,10 +25,14 @@ export function ComplaintsPage() {
   const [msg, setMsg] = useState<string | null>(null)
 
   const loadComplaints = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('complaints')
       .select('*, students(full_name, student_id), faculty(full_name)')
       .order('created_at', { ascending: false })
+    if (error) {
+      setMsg(error.message)
+      return
+    }
     setComplaints((data as unknown as ComplaintRow[]) ?? [])
   }, [])
 

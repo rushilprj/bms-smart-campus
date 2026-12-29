@@ -188,7 +188,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
 
             <nav className="space-y-1">
               {sidebarLinks.map((item) => {
-                const active = location.pathname === item.to
+                const active = location.pathname + location.search === item.to
                 return (
                   <Link
                     key={item.to}
@@ -261,7 +261,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       {/* Mobile Sticky Bottom Navigation */}
       <nav aria-label="Portal navigation" className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5EAE7] px-2 py-1.5 grid grid-cols-5 gap-1">
         {bottomNavPrimary.map((item) => {
-          const active = location.pathname === item.to
+          const active = location.pathname + location.search === item.to
           return (
             <Link
               key={item.to}

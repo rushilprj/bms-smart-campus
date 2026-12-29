@@ -29,11 +29,19 @@ export function FacultyProfilePage() {
   async function handlePhotoChange(file: File | undefined) {
     if (!file || !faculty) return
     setBusy(true)
+    setMsg(null)
     const up = await uploadPublicFile('faculty-photos', 'profiles', file)
     if (up.url) {
-      await supabase.from('faculty').update({ profile_photo_url: up.url }).eq('id', faculty.id)
-      await refreshProfile()
-      setMsg('Profile photo updated.')
+      const { error } = await supabase
+        .from('faculty')
+        .update({ profile_photo_url: up.url })
+        .eq('id', faculty.id)
+      if (error) {
+        setMsg(error.message)
+      } else {
+        await refreshProfile()
+        setMsg('Profile photo updated.')
+      }
     } else if (up.error) {
       setMsg(up.error)
     }
@@ -43,8 +51,18 @@ export function FacultyProfilePage() {
   async function handleSave(e: FormEvent) {
     e.preventDefault()
     if (!faculty) return
-    setBusy(true)
     setMsg(null)
+
+    if (!form.surname.trim() || !form.first_name.trim() || !form.middle_name.trim()) {
+      setMsg('Surname, First Name, and Middle Name are required.')
+      return
+    }
+    if (!/^[0-9]{10}$/.test(form.mobile_number.trim())) {
+      setMsg('Mobile Number must be exactly 10 digits.')
+      return
+    }
+
+    setBusy(true)
     const { error } = await supabase
       .from('faculty')
       .update({
@@ -169,6 +187,21 @@ export function FacultyProfilePage() {
               onChange={(e) => setForm((p) => ({ ...p, middle_name: e.target.value }))}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
             />
+            <select
+              required
+              aria-label="Gender"
+              value={form.gender}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, gender: e.target.value as typeof faculty.gender }))
+              }
+              className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 bg-white"
+            >
+              {(['Male', 'Female', 'Other', 'Prefer not to say'] as const).map((g) => (
+                <option key={g} value={g}>
+                  {g}
+                </option>
+              ))}
+            </select>
             <input
               required
               maxLength={10}

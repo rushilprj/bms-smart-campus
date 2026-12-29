@@ -24,10 +24,12 @@ export function StudentAttendancePage() {
   const [records, setRecords] = useState<AttRow[]>([])
   const [holidays, setHolidays] = useState<CalRow[]>([])
   const [loading, setLoading] = useState(true)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   useEffect(() => {
     if (!student) return
     setLoading(true)
+    setErrorMsg(null)
     const startDate = `${month}-01`
     const [y, m] = month.split('-').map(Number)
     const lastDay = new Date(y, m, 0).getDate()
@@ -48,6 +50,9 @@ export function StudentAttendancePage() {
         .gte('entry_date', startDate)
         .lte('entry_date', endDate),
     ]).then(([aRes, hRes]) => {
+      if (aRes.error || hRes.error) {
+        setErrorMsg(aRes.error?.message || hRes.error?.message || 'Failed to load attendance.')
+      }
       setRecords(aRes.data ?? [])
       setHolidays(hRes.data ?? [])
       setLoading(false)
@@ -100,6 +105,12 @@ export function StudentAttendancePage() {
             </button>
           </div>
         </div>
+
+        {errorMsg && (
+          <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+            {errorMsg}
+          </div>
+        )}
 
         {loading ? (
           <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">

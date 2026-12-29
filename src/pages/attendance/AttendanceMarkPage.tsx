@@ -8,7 +8,6 @@ import type { Database } from '@/types/database'
 type StudentRow = Database['public']['Tables']['students']['Row']
 type CourseRow = Database['public']['Tables']['courses']['Row']
 type AttStatus = Database['public']['Enums']['attendance_status']
-type AttRow = Database['public']['Tables']['attendance_records']['Row']
 
 function getTodayIST(): string {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
@@ -32,7 +31,6 @@ export function AttendanceMarkPage() {
   const [date, setDate] = useState<string>(getTodayIST)
 
   const [students, setStudents] = useState<StudentRow[]>([])
-  const [existingRecords, setExistingRecords] = useState<Record<string, AttRow>>({})
   const [marks, setMarks] = useState<Record<string, AttStatus | undefined>>({})
   const [holidayTitle, setHolidayTitle] = useState<string | null>(null)
   const [isLocked, setIsLocked] = useState(false)
@@ -81,16 +79,25 @@ export function AttendanceMarkPage() {
         .maybeSingle(),
     ])
 
+    if (studRes.error || attRes.error || holRes.error) {
+      setMsg(
+        studRes.error?.message ||
+          attRes.error?.message ||
+          holRes.error?.message ||
+          'Failed to load attendance data.'
+      )
+      setLoading(false)
+      return
+    }
+
     const studList = studRes.data ?? []
     const attList = attRes.data ?? []
 
-    const byStudent: Record<string, AttRow> = {}
     const initialMarks: Record<string, AttStatus | undefined> = {}
     let locked = false
     const todayIst = getTodayIST()
 
     for (const r of attList) {
-      byStudent[r.student_id] = r
       initialMarks[r.student_id] = r.status
       if (r.is_locked || r.attendance_date < todayIst) {
         locked = true
@@ -98,7 +105,6 @@ export function AttendanceMarkPage() {
     }
 
     setStudents(studList)
-    setExistingRecords(byStudent)
     setMarks(initialMarks)
     setHolidayTitle(holRes.data?.title ?? null)
     setIsLocked(locked)
@@ -130,39 +136,25 @@ export function AttendanceMarkPage() {
     setBusy(true)
     setMsg(null)
 
-    for (const s of students) {
-      const status = marks[s.id]!
-      const existing = existingRecords[s.id]
-      if (existing) {
-        if (existing.status !== status) {
-          const { error } = await supabase
-            .from('attendance_records')
-            .update({ status, marked_by: user?.id ?? null })
-            .eq('id', existing.id)
-          if (error) {
-            setBusy(false)
-            setMsg(error.message)
-            return
-          }
-        }
-      } else {
-        const { error } = await supabase.from('attendance_records').insert({
-          student_id: s.id,
-          course_id: courseId,
-          semester_number: semester,
-          attendance_date: date,
-          status,
-          marked_by: user?.id ?? null,
-        })
-        if (error) {
-          setBusy(false)
-          setMsg(error.message)
-          return
-        }
-      }
-    }
+    const rows = students.map((s) => ({
+      student_id: s.id,
+      course_id: courseId,
+      semester_number: semester,
+      attendance_date: date,
+      status: marks[s.id]!,
+      marked_by: user?.id ?? null,
+    }))
+
+    const { error } = await supabase
+      .from('attendance_records')
+      .upsert(rows, { onConflict: 'student_id,attendance_date' })
 
     setBusy(false)
+    if (error) {
+      setMsg(error.message)
+      return
+    }
+
     setMsg('Attendance submitted successfully!')
     void loadAttendance(true)
   }

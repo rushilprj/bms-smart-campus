@@ -261,15 +261,34 @@ export function HodStudentsPage() {
 
   async function handleSaveEdit() {
     if (!selected || selected.status === 'graduated') return
+    const surname = (editForm.surname ?? '').trim()
+    const studentName = (editForm.student_name ?? '').trim()
+    const fatherName = (editForm.father_name ?? '').trim()
+    const email = (editForm.email ?? '').trim()
+    const mobile = (editForm.mobile_number ?? '').trim()
+
+    if (!surname || !studentName || !fatherName) {
+      setActionMsg("Surname, Student Name, and Father's Name are required.")
+      return
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setActionMsg('Please enter a valid email address.')
+      return
+    }
+    if (!/^[0-9]{10}$/.test(mobile)) {
+      setActionMsg('Mobile Number must be exactly 10 digits.')
+      return
+    }
+
     setBusy(true)
     const { data, error } = await supabase
       .from('students')
       .update({
-        surname: editForm.surname,
-        student_name: editForm.student_name,
-        father_name: editForm.father_name,
-        email: editForm.email,
-        mobile_number: editForm.mobile_number,
+        surname,
+        student_name: studentName,
+        father_name: fatherName,
+        email,
+        mobile_number: mobile,
         current_semester: Number(editForm.current_semester),
         enrollment_number: editForm.enrollment_number || null,
         roll_number: editForm.roll_number || null,
@@ -310,6 +329,7 @@ export function HodStudentsPage() {
       setActionMsg(data?.error || error?.message || 'Failed to reset password.')
       return
     }
+    await logHodAction('hod_password_reset', selected.id)
     setModalMode('view')
     setNewPassword('')
     setActionMsg('Student password updated directly by HOD.')
@@ -769,6 +789,22 @@ export function HodStudentsPage() {
                     placeholder="Roll Number"
                     value={editForm.roll_number || ''}
                     onChange={(e) => setEditForm((p) => ({ ...p, roll_number: e.target.value }))}
+                    className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
+                  />
+                  <input
+                    type="email"
+                    required
+                    placeholder="Email"
+                    value={editForm.email || ''}
+                    onChange={(e) => setEditForm((p) => ({ ...p, email: e.target.value }))}
+                    className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
+                  />
+                  <input
+                    type="tel"
+                    required
+                    placeholder="Mobile Number (10 digits)"
+                    value={editForm.mobile_number || ''}
+                    onChange={(e) => setEditForm((p) => ({ ...p, mobile_number: e.target.value }))}
                     className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
                   />
                   <select

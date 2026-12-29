@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CheckCircle2, Eye, Loader2, Plus, Send, Trash2 } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, Eye, Loader2, Plus, Send, Trash2 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
@@ -34,6 +34,17 @@ export function TimetableManagePage() {
   const [previewMode, setPreviewMode] = useState(false)
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
+  const [isError, setIsError] = useState(false)
+
+  function showMsg(text: string, error = false) {
+    setMsg(text)
+    setIsError(error)
+  }
+
+  function clearMsg() {
+    setMsg(null)
+    setIsError(false)
+  }
 
   const [breakStart, setBreakStart] = useState('11:00')
   const [breakEnd, setBreakEnd] = useState('11:30')
@@ -100,15 +111,19 @@ export function TimetableManagePage() {
   async function handleAddDraftEntry(e: FormEvent) {
     e.preventDefault()
     if (!courseId || !newEntry.subject_id || !newEntry.faculty_id) {
-      setMsg('Please select Subject and Faculty.')
+      showMsg('Please select Subject and Faculty.', true)
+      return
+    }
+    if (newEntry.end_time <= newEntry.start_time) {
+      showMsg('End Time must be after Start Time.', true)
       return
     }
     if (newEntry.start_time < breakEnd && newEntry.end_time > breakStart) {
-      setMsg('Lecture cannot overlap with the Semester Break Time.')
+      showMsg('Lecture cannot overlap with the Semester Break Time.', true)
       return
     }
     setBusy(true)
-    setMsg(null)
+    clearMsg()
     const { error } = await supabase.from('timetable_entries').insert({
       course_id: courseId,
       semester_number: semester,
@@ -123,22 +138,32 @@ export function TimetableManagePage() {
     })
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      showMsg(error.message, true)
       return
     }
-    setMsg('Lecture added to draft.')
+    showMsg('Lecture added to draft.', false)
     void loadSemesterData()
   }
 
   async function handleDeleteDraft(id: string) {
-    await supabase.from('timetable_entries').delete().eq('id', id)
+    clearMsg()
+    const { error } = await supabase.from('timetable_entries').delete().eq('id', id)
+    if (error) {
+      showMsg(error.message, true)
+      return
+    }
     void loadSemesterData()
   }
 
   async function handleSaveBreak() {
     if (!courseId) return
+    if (breakEnd <= breakStart) {
+      showMsg('Break End Time must be after Break Start Time.', true)
+      return
+    }
     setBusy(true)
-    await supabase.from('timetable_settings').upsert(
+    clearMsg()
+    const { error } = await supabase.from('timetable_settings').upsert(
       {
         course_id: courseId,
         semester_number: semester,
@@ -150,13 +175,17 @@ export function TimetableManagePage() {
       { onConflict: 'course_id,semester_number' }
     )
     setBusy(false)
-    setMsg('Break time saved.')
+    if (error) {
+      showMsg(error.message, true)
+      return
+    }
+    showMsg('Break time saved.', false)
   }
 
   async function handlePublish() {
     if (!courseId) return
     setBusy(true)
-    setMsg(null)
+    clearMsg()
 
     const { error } = await supabase.rpc('publish_timetable', {
       p_course_id: courseId,
@@ -167,7 +196,7 @@ export function TimetableManagePage() {
 
     if (error) {
       setBusy(false)
-      setMsg(error.message)
+      showMsg(error.message, true)
       return
     }
 
@@ -181,7 +210,7 @@ export function TimetableManagePage() {
 
     setBusy(false)
     setPreviewMode(false)
-    setMsg(`Semester ${semester} timetable published successfully!`)
+    showMsg(`Semester ${semester} timetable published successfully!`, false)
   }
 
   if (allowedSemesters.length === 0) {
@@ -239,8 +268,18 @@ export function TimetableManagePage() {
         </div>
 
         {msg && (
-          <div className="rounded-xl bg-[#FAF9F5] border border-[#C8A45D] px-4 py-3 text-sm text-[#083D30] flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-[#145A43] shrink-0" />
+          <div
+            className={`rounded-xl border px-4 py-3 text-sm flex items-center gap-2 ${
+              isError
+                ? 'bg-red-50 border-red-200 text-red-700'
+                : 'bg-[#FAF9F5] border-[#C8A45D] text-[#083D30]'
+            }`}
+          >
+            {isError ? (
+              <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
+            ) : (
+              <CheckCircle2 className="h-4 w-4 text-[#145A43] shrink-0" />
+            )}
             {msg}
           </div>
         )}
@@ -305,28 +344,37 @@ export function TimetableManagePage() {
             className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4"
           >
             <h2 className="font-bold text-base text-[#145A43]">Add Lecture to Draft</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-              <select
-                value={newEntry.day_of_week}
-                onChange={(e) => setNewEntry((p) => ({ ...p, day_of_week: e.target.value }))}
-                className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 bg-white"
-              >
-                {DAYS.map((d) => (
-                  <option key={d.num} value={String(d.num)}>{d.label}</option>
-                ))}
-              </select>
-              <input
-                type="time"
-                value={newEntry.start_time}
-                onChange={(e) => setNewEntry((p) => ({ ...p, start_time: e.target.value }))}
-                className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
-                type="time"
-                value={newEntry.end_time}
-                onChange={(e) => setNewEntry((p) => ({ ...p, end_time: e.target.value }))}
-                className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm items-end">
+              <label className="text-xs space-y-1">
+                <span className="font-semibold text-[#52635D]">Day</span>
+                <select
+                  value={newEntry.day_of_week}
+                  onChange={(e) => setNewEntry((p) => ({ ...p, day_of_week: e.target.value }))}
+                  className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
+                >
+                  {DAYS.map((d) => (
+                    <option key={d.num} value={String(d.num)}>{d.label}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-xs space-y-1">
+                <span className="font-semibold text-[#52635D]">Start Time</span>
+                <input
+                  type="time"
+                  value={newEntry.start_time}
+                  onChange={(e) => setNewEntry((p) => ({ ...p, start_time: e.target.value }))}
+                  className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm"
+                />
+              </label>
+              <label className="text-xs space-y-1">
+                <span className="font-semibold text-[#52635D]">End Time</span>
+                <input
+                  type="time"
+                  value={newEntry.end_time}
+                  onChange={(e) => setNewEntry((p) => ({ ...p, end_time: e.target.value }))}
+                  className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm"
+                />
+              </label>
               <select
                 required
                 value={newEntry.subject_id}
