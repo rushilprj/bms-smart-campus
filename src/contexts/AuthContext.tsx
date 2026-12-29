@@ -196,7 +196,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
 
       if (authErr || !authData.user) {
-        return { error: 'Incorrect password. Please try again.' }
+        return { error: authErr?.status === 400
+          ? 'Please check your login details and try again.'
+          : 'Sign-in is unavailable right now. Please try again later.' }
       }
 
       const loadedProfile = await loadRoleData(authData.user)

@@ -38,7 +38,7 @@ export function PublicFacultyPage() {
         </div>
       ) : faculty.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
-          No public faculty profiles added yet.
+          For faculty information, please <a href="/contact" className="underline">contact the college office</a>.
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">

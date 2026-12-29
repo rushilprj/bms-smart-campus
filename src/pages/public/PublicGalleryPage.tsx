@@ -103,7 +103,7 @@ export function PublicGalleryPage() {
         </div>
       ) : albums.length === 0 ? (
         <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
-          No photo albums added yet.
+          <h2 className="font-semibold text-lg">Campus archive</h2><div className="grid grid-cols-2 gap-3 mt-4">{["gate","campus","field","spinning"].map(name=><button key={name} onClick={()=>setLightboxUrl("/"+name+".jpg")}><img className="w-full rounded-xl aspect-[3/2] object-cover" alt={"Ziliya · "+name} src={"/"+name+".jpg"}/></button>)}</div>
         </div>
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">

@@ -26,16 +26,15 @@ export function LoginPage({ mode }: LoginPageProps) {
     setError(null)
     setSubmitting(true)
 
-    const result = await signInWithIdentifier(identifier, password, mode)
-    setSubmitting(false)
-
-    if (result.error) {
-      setError(result.error)
-      return
-    }
-
-    if (result.role) {
-      navigate(getDashboardPath(result.role), { replace: true })
+    try {
+      const result = await signInWithIdentifier(identifier, password, mode)
+      if (result.error) setError(result.error)
+      else if (result.role) navigate(getDashboardPath(result.role), { replace: true })
+      else setError('Your portal could not be opened. Contact the HOD.')
+    } catch {
+      setError('Could not reach the sign-in service. Check your connection and try again.')
+    } finally {
+      setSubmitting(false)
     }
   }
 
@@ -83,7 +82,7 @@ export function LoginPage({ mode }: LoginPageProps) {
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
             placeholder={
-              isStudent ? 'e.g. BMS000001 or email or 9876543210' : 'e.g. username or email or 9876543210'
+              isStudent ? 'e.g. BMS000001' : 'Enter username or ID'
             }
             className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] bg-white px-3.5 py-2.5 text-base text-[#202B27] placeholder:text-[#52635D]/60 focus:outline-none focus:ring-2 focus:ring-[#145A43]/25 focus:border-[#145A43]"
           />

@@ -1,8 +1,9 @@
+import { studentPages } from '@/lib/studentPages'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
-  Bell,
+  Bell, BookOpen,
   Calendar,
   CalendarCheck,
   Clock,
@@ -18,6 +19,7 @@ type NoticeRow = Database['public']['Tables']['notices']['Row']
 type CalRow = Database['public']['Tables']['academic_calendar']['Row']
 type LeaveRow = Database['public']['Tables']['leave_applications']['Row']
 type AttStatus = Database['public']['Enums']['attendance_status']
+type StudentSummary = Pick<Database['public']['Tables']['students']['Row'], 'status' | 'current_semester'>
 
 interface TodayLecture {
   id: string
@@ -30,7 +32,7 @@ interface TodayLecture {
 }
 
 function getTodayDayOfWeek(): number {
-  return new Date().getDay()
+  return new Date(getTodayIST()+'T00:00:00Z').getUTCDay()
 }
 
 function getTodayIST(): string {
@@ -38,6 +40,7 @@ function getTodayIST(): string {
 }
 
 export function HodDashboard() {
+  const [loadState,setLoadState] = useState('loading')
   const [stats, setStats] = useState({
     activeStudents: 0,
     activeFaculty: 0,
@@ -54,7 +57,7 @@ export function HodDashboard() {
     const todayIso = getTodayIST()
 
     Promise.all([
-      supabase.from('students').select('status, current_semester'),
+      studentPages<StudentSummary>((from, to) => supabase.from('students').select('status, current_semester', { count: 'exact' }).order('id').range(from, to)),
       supabase.from('faculty').select('id', { count: 'exact', head: true }).eq('status', 'active'),
       supabase
         .from('leave_applications')
@@ -76,6 +79,8 @@ export function HodDashboard() {
         .order('entry_date')
         .limit(4),
     ]).then(([sRes, fRes, lRes, tRes, nRes, cRes]) => {
+      if ([sRes,fRes,lRes,tRes,nRes,cRes].some(r=>r.error)){setLoadState('error');return}
+      setLoadState('ready')
       const sList = sRes.data ?? []
       const active = sList.filter((s) => s.status === 'active')
       const pending = sList.filter((s) => s.status === 'pending')
@@ -93,9 +98,10 @@ export function HodDashboard() {
       setTodayLectures((tRes.data as unknown as TodayLecture[]) ?? [])
       setNotices(nRes.data ?? [])
       setCalendar(cRes.data ?? [])
-    })
+    }).catch(()=>setLoadState("error"))
   }, [])
 
+  if(loadState!=='ready') return <DashboardLayout><p role="status">{loadState==='error'?<>Dashboard unavailable. <button className="underline" onClick={()=>window.location.reload()}>Retry</button></>:'Loading your dashboard…'}</p></DashboardLayout>
   return (
     <DashboardLayout>
       {/* 1. Statistics Cards */}
@@ -106,7 +112,7 @@ export function HodDashboard() {
           label="Pending Registrations"
           value={stats.pendingStudents}
           accent="text-amber-700"
-          to="/hod/students"
+          to="/hod/students?status=pending"
         />
         <StatCard
           label="Pending Faculty Leaves"
@@ -123,7 +129,7 @@ export function HodDashboard() {
           {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
             <div
               key={sem}
-              className="rounded-xl bg-[#F7F9F8] border border-[#E5EAE7] p-2.5 text-center"
+              className="b-sem rounded-xl bg-[#F7F9F8] border border-[#E5EAE7] text-center"
             >
               <p className="text-[11px] text-[#52635D] font-medium">Sem {sem}</p>
               <p className="text-lg font-bold text-[#145A43]">{semCounts[sem] || 0}</p>
@@ -133,7 +139,7 @@ export function HodDashboard() {
       </section>
 
       {/* 3. Today's Timetable & Calendar / Notices */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="b-panels">
         <TodayTimetableCard lectures={todayLectures} showSemester linkTo="/timetable/manage" />
         <CalendarAndNoticesCard calendar={calendar} notices={notices} />
       </div>
@@ -257,7 +263,7 @@ export function FacultyDashboard() {
           )}
 
           <div className="pt-3 border-t border-[#E5EAE7] space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
               <h3 className="font-bold text-sm text-[#202B27]">My Recent Leaves</h3>
               <Link to="/leave" className="text-xs font-semibold text-[#145A43] hover:underline">
                 View All
@@ -395,7 +401,7 @@ export function StudentDashboard() {
         <TodayTimetableCard lectures={todayLectures} linkTo="/timetable" />
 
         <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-3 shadow-sm">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
             <h2 className="font-bold text-base text-[#145A43] flex items-center gap-2">
               <FileText className="h-4 w-4" />
               My Leave Status
@@ -443,8 +449,9 @@ function StatCard({
   return (
     <Link
       to={to}
-      className="bg-white rounded-2xl border border-[#E5EAE7] p-4 shadow-sm hover:border-[#145A43]/40 transition-colors"
+      className="b-stat bg-white rounded-2xl border border-[#E5EAE7] p-4 shadow-sm hover:border-[#145A43]/40 transition-colors"
     >
+      {label==='Active Students'?<GraduationCap/>:label==='Active Faculty'?<BookOpen/>:label==='Pending Registrations'?<FileText/>:<CalendarCheck/>}
       <p className="text-xs text-[#52635D]">{label}</p>
       <p className={`text-2xl font-bold mt-1 ${accent}`}>{value}</p>
     </Link>
@@ -462,7 +469,7 @@ function TodayTimetableCard({
 }) {
   return (
     <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-3 shadow-sm">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <h2 className="font-bold text-base text-[#145A43]">Today&apos;s Timetable</h2>
         <Link to={linkTo} className="text-xs font-semibold text-[#145A43] hover:underline">
           Full Schedule
@@ -505,9 +512,9 @@ function CalendarAndNoticesCard({
   notices: NoticeRow[]
 }) {
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <div className="b-panels">
       <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-3 shadow-sm">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="font-bold text-base text-[#145A43] flex items-center gap-2">
             <Bell className="h-4 w-4" />
             Latest Notices
@@ -533,7 +540,7 @@ function CalendarAndNoticesCard({
       </div>
 
       <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-3 shadow-sm">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="font-bold text-base text-[#145A43] flex items-center gap-2">
             <Calendar className="h-4 w-4" />
             Upcoming Calendar

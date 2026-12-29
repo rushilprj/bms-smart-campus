@@ -28,7 +28,7 @@ interface NavLinkItem {
 }
 
 function getGreeting(): string {
-  const hour = new Date().getHours()
+  const hour = Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',hourCycle:'h23'}).format(new Date()))
   if (hour < 12) return 'Good Morning'
   if (hour < 17) return 'Good Afternoon'
   return 'Good Evening'
@@ -82,7 +82,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
     .toUpperCase()
 
   const todayFormatted = new Date().toLocaleDateString('en-IN', {
-    weekday: 'short',
+    timeZone:'Asia/Kolkata', weekday: 'short',
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -146,7 +146,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       ? [
           { label: 'Home', to: '/hod', icon: <Home className="h-5 w-5" /> },
           { label: 'Students', to: '/hod/students', icon: <GraduationCap className="h-5 w-5" /> },
-          { label: 'Attendance', to: '/attendance/mark', icon: <CalendarCheck className="h-5 w-5" /> },
+          { label: 'Approvals', to: '/hod/students?status=pending', icon: <FileText className="h-5 w-5" /> },
           { label: 'Faculty', to: '/hod/faculty', icon: <Users className="h-5 w-5" /> },
         ]
       : role === 'faculty'
@@ -164,7 +164,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           ]
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] flex">
+    <div className="b-dash min-h-screen bg-[#F7F9F8] text-[#202B27] flex">
       <PageMeta
         title={portalTitle}
         description="Private academic portal for BM SHAH ZILIYA students, faculty, and department administration."
@@ -179,9 +179,9 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                 <GraduationCap className="h-5 w-5 text-[#C8A45D]" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-bold text-[#145A43] truncate">BM SHAH ZILIYA</p>
-                <p className="text-[11px] text-[#52635D] uppercase truncate">
-                  BMS Smart Campus · {role} Portal
+                <p className="text-sm font-bold text-[#145A43]">BM SHAH ZILIYA</p>
+                <p className="text-[11px] text-[#52635D] uppercase">
+                  {role} Portal
                 </p>
               </div>
             </Link>
@@ -235,13 +235,13 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               </div>
             )}
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#C8A45D] truncate">
+              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">
                 {todayFormatted}
               </p>
-              <h1 className="text-base sm:text-xl font-bold text-[#202B27] truncate">
+              <h1 className="text-base sm:text-xl font-bold text-[#202B27]">
                 {getGreeting()}, {displayName}
               </h1>
-              <p className="text-xs text-[#52635D] truncate">{roleSubtitle}</p>
+              <p className="text-xs text-[#52635D]">{roleSubtitle}</p>
             </div>
           </div>
 
@@ -259,7 +259,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       </main>
 
       {/* Mobile Sticky Bottom Navigation */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5EAE7] px-2 py-1.5 grid grid-cols-5 gap-1">
+      <nav aria-label="Portal navigation" className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5EAE7] px-2 py-1.5 grid grid-cols-5 gap-1">
         {bottomNavPrimary.map((item) => {
           const active = location.pathname === item.to
           return (

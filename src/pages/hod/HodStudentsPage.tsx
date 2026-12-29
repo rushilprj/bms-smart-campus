@@ -1,5 +1,6 @@
+import { studentPages } from '@/lib/studentPages'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
@@ -40,14 +41,14 @@ const CORRECTION_FIELD_OPTIONS: { key: string; label: string }[] = [
 ]
 
 const STATUS_BADGE: Record<StudentRow['status'], { label: string; cls: string }> = {
-  pending: { label: '🟡 Pending', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
-  active: { label: '🟢 Active', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
-  rejected: { label: '🔴 Rejected', cls: 'bg-red-50 text-red-800 border-red-200' },
+  pending: { label: 'Pending', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+  active: { label: 'Active', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  rejected: { label: 'Rejected', cls: 'bg-red-50 text-red-800 border-red-200' },
   correction_required: {
-    label: '🟠 Correction',
+    label: 'Correction',
     cls: 'bg-orange-50 text-orange-800 border-orange-200',
   },
-  graduated: { label: '🎓 Graduated', cls: 'bg-slate-100 text-slate-800 border-slate-300' },
+  graduated: { label: 'Graduated', cls: 'bg-slate-100 text-slate-800 border-slate-300' },
 }
 
 export function HodStudentsPage() {
@@ -57,7 +58,15 @@ export function HodStudentsPage() {
   const [loading, setLoading] = useState(true)
 
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<string>('all')
+  const [params, setParams] = useSearchParams()
+  const statusFilter = params.get('status') || 'all'
+  function setStatusFilter(status: string) {
+    const next = new URLSearchParams(params)
+    if (status === 'all') next.delete('status')
+    else next.set('status', status)
+    setParams(next, { replace: true })
+  }
+  const [loadFailed, setLoadFailed] = useState(false)
   const [semFilter, setSemFilter] = useState<string>('all')
   const [courseFilter, setCourseFilter] = useState<string>('all')
 
@@ -75,13 +84,22 @@ export function HodStudentsPage() {
 
   const loadData = useCallback(async () => {
     setLoading(true)
-    const [sRes, cRes] = await Promise.all([
-      supabase.from('students').select('*').order('created_at', { ascending: false }),
-      supabase.from('courses').select('*').order('code'),
-    ])
-    setStudents(sRes.data ?? [])
-    setCourses(cRes.data ?? [])
-    setLoading(false)
+    setLoadFailed(false)
+    try {
+      const [sRes, cRes] = await Promise.all([
+        studentPages<StudentRow>((from, to) => supabase.from('students')
+          .select('*', { count: 'exact' }).order('created_at', { ascending: false })
+          .order('id').range(from, to)),
+        supabase.from('courses').select('*').order('code'),
+      ])
+      if (cRes.error) throw cRes.error
+      setStudents(sRes.data)
+      setCourses(cRes.data ?? [])
+    } catch {
+      setLoadFailed(true)
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
   useEffect(() => {
@@ -242,7 +260,7 @@ export function HodStudentsPage() {
   }
 
   async function handleSaveEdit() {
-    if (!selected) return
+    if (!selected || selected.status === 'graduated') return
     setBusy(true)
     const { data, error } = await supabase
       .from('students')
@@ -274,6 +292,7 @@ export function HodStudentsPage() {
   }
 
   async function handleResetPassword() {
+    if (selected?.status === 'graduated') return
     if (!selected?.user_id || newPassword.length < 8) {
       setActionMsg('Password must be at least 8 characters.')
       return
@@ -349,6 +368,8 @@ export function HodStudentsPage() {
     a.click()
     URL.revokeObjectURL(url)
   }
+
+  if (loadFailed) return <div className="p-6" role="alert">Student records could not load. <button className="underline" onClick={() => void loadData()}>Retry</button> · <Link to="/hod">Dashboard</Link></div>
 
   return (
     <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
@@ -461,7 +482,7 @@ export function HodStudentsPage() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <img
-                      src={s.profile_photo_url}
+                      src={s.profile_photo_url || "/seal.webp"}
                       alt={s.full_name || s.student_name}
                       className="h-12 w-12 rounded-xl object-cover border border-[#E5EAE7] shrink-0"
                     />
@@ -515,7 +536,7 @@ export function HodStudentsPage() {
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <img
-                  src={selected.profile_photo_url}
+                  src={selected.profile_photo_url || "/seal.webp"}
                   alt={selected.full_name || 'Student'}
                   className="h-14 w-14 rounded-xl object-cover border border-[#E5EAE7]"
                 />
@@ -594,6 +615,7 @@ export function HodStudentsPage() {
                       </button>
                     </>
                   )}
+                  {selected.status !== 'graduated' && <>
                   <button
                     type="button"
                     onClick={() => setModalMode('edit')}
@@ -610,6 +632,7 @@ export function HodStudentsPage() {
                     <KeyRound className="h-4 w-4" />
                     Reset Password
                   </button>
+                  </>}
                   {selected.status === 'active' && selected.current_semester === 8 && (
                     <button
                       type="button"

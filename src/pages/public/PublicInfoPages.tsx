@@ -10,18 +10,18 @@ export function AboutPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <PageMeta
-        title="About Us — History, Vision & Principal's Message | BM SHAH ZILIYA"
-        description="Learn about BM SHAH ZILIYA's college history, Gandhian values, vision and mission, Principal's message, and management guiding the B.R.S. programme."
+        title="About Us — History, Vision & Principal's Message | B. M. Shah Mahavidyalaya, Ziliya"
+        description="Learn about B. M. Shah Mahavidyalaya, Ziliya's college history, Gandhian values, vision and mission, Principal's message, and management guiding the B.R.S. programme."
       />
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">About Us</p>
-        <h1 className="text-2xl sm:text-3xl font-bold text-[#145A43]">BM SHAH ZILIYA</h1>
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#145A43]">B. M. Shah Mahavidyalaya, Ziliya</h1>
       </div>
 
       <section id="history" className="bg-white rounded-2xl border border-[#E5EAE7] p-6 sm:p-8 space-y-3">
         <h2 className="text-lg font-bold text-[#202B27]">College History</h2>
         <p className="text-sm text-[#52635D] leading-relaxed">
-          Established with a vision to strengthen rural higher education, BM SHAH ZILIYA offers the Bachelor of Rural Studies (B.R.S.) programme combining classroom learning with field-based rural development.
+          Established with a vision to strengthen rural higher education, B. M. Shah Mahavidyalaya, Ziliya offers the Bachelor of Rural Studies (B.R.S.) programme combining classroom learning with field-based rural development.
         </p>
       </section>
 
@@ -60,8 +60,8 @@ export function AcademicsPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <PageMeta
-        title="Academics & B.R.S. Course (4 Years / 8 Semesters) | BM SHAH ZILIYA"
-        description="Explore the 4-year, 8-semester Bachelor of Rural Studies (B.R.S.) curriculum at BM SHAH ZILIYA covering Agriculture, Animal Husbandry, Rural Economics, and Rural Development."
+        title="Academics & B.R.S. Course (4 Years / 8 Semesters) | B. M. Shah Mahavidyalaya, Ziliya"
+        description="Explore the 4-year, 8-semester Bachelor of Rural Studies (B.R.S.) curriculum at B. M. Shah Mahavidyalaya, Ziliya covering Agriculture, Animal Husbandry, Rural Economics, and Rural Development."
       />
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">Academics</p>
@@ -103,8 +103,8 @@ export function CampusPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <PageMeta
-        title="Campus, Infrastructure & Student Facilities | BM SHAH ZILIYA"
-        description="Discover academic infrastructure, library, hostel facilities, NSS camps, sports, and agricultural fieldwork at BM SHAH ZILIYA."
+        title="Campus, Infrastructure & Student Facilities | B. M. Shah Mahavidyalaya, Ziliya"
+        description="Discover academic infrastructure, library, hostel facilities, NSS camps, sports, and agricultural fieldwork at B. M. Shah Mahavidyalaya, Ziliya."
       />
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">Campus Life</p>
@@ -140,8 +140,8 @@ export function ContactPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
       <PageMeta
-        title="Contact Us & Campus Location | BM SHAH ZILIYA"
-        description="Find the campus address, phone number, email, and Google Maps location for BM SHAH ZILIYA in Ziliya, Gujarat."
+        title="Contact Us & Campus Location | B. M. Shah Mahavidyalaya, Ziliya"
+        description="Find the campus address, phone number, email, and Google Maps location for B. M. Shah Mahavidyalaya, Ziliya in Ziliya, Gujarat."
       />
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">Contact Us</p>
@@ -152,24 +152,25 @@ export function ContactPage() {
         <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-2">
           <MapPin className="h-5 w-5 text-[#145A43]" />
           <h2 className="font-bold text-sm">Address</h2>
-          <p className="text-sm text-[#52635D]">{contact?.address || 'BM SHAH ZILIYA, Ziliya, Gujarat, India'}</p>
+          <p className="text-sm text-[#52635D]">{contact?.address || 'B. M. Shah Mahavidyalaya, Ziliya, Ziliya, Gujarat, India'}</p>
         </div>
         <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-2">
           <Phone className="h-5 w-5 text-[#145A43]" />
           <h2 className="font-bold text-sm">Phone</h2>
-          <p className="text-sm text-[#52635D]">{contact?.phone || '+91 00000 00000'}</p>
+          <p className="text-sm text-[#52635D]">{contact?.phone || '02734 288347'}</p>
         </div>
         <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-2">
           <Mail className="h-5 w-5 text-[#145A43]" />
           <h2 className="font-bold text-sm">Email</h2>
-          <p className="text-sm text-[#52635D]">{contact?.email || 'info@bmscollege.edu.in'}</p>
+          <p className="text-sm text-[#52635D]">{contact?.email || 'bmmvzilia@yahoo.com'}</p>
         </div>
       </div>
 
+      <a className="underline" target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(contact?.address || "B M Shah Mahavidyalaya Ziliya Chanasma Patan Gujarat")}>Open Google Maps</a>
       {contact?.google_maps_embed_url && (
         <div className="bg-white rounded-2xl border border-[#E5EAE7] overflow-hidden shadow-sm">
           <iframe
-            title="BM SHAH ZILIYA Google Map"
+            title="B. M. Shah Mahavidyalaya, Ziliya Google Map"
             src={contact.google_maps_embed_url}
             className="w-full h-80 border-0"
             loading="lazy"

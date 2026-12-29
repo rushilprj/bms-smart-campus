@@ -13,7 +13,7 @@ export function AuthLayout({ title, subtitle, badgeText, children }: AuthLayoutP
   return (
     <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] lg:grid lg:grid-cols-2">
       {/* Desktop Left Campus Branding Panel */}
-      <div className="hidden lg:flex flex-col justify-between bg-[#083D30] text-white p-12 relative overflow-hidden">
+      <div className="b-login hidden lg:flex flex-col justify-between bg-[#083D30] text-white p-12 relative overflow-hidden">
         <div
           className="absolute inset-0 opacity-15 pointer-events-none"
           style={{
@@ -34,7 +34,7 @@ export function AuthLayout({ title, subtitle, badgeText, children }: AuthLayoutP
         <div className="relative z-10 space-y-6 max-w-md">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#C8A45D]/40 px-3.5 py-1.5 text-xs font-semibold text-[#C8A45D]">
             <GraduationCap className="h-4 w-4" />
-            BM SHAH ZILIYA · BMS Smart Campus
+            B. M. Shah Mahavidyalaya, Ziliya · BMS Smart Campus
           </div>
           <p className="text-3xl font-bold leading-tight">
             Bachelor of Rural Studies (B.R.S.)
@@ -45,7 +45,7 @@ export function AuthLayout({ title, subtitle, badgeText, children }: AuthLayoutP
         </div>
 
         <div className="relative z-10 text-xs text-white/60">
-          © {new Date().getFullYear()} BM SHAH ZILIYA. All rights reserved.
+          © {new Date().getFullYear()} B. M. Shah Mahavidyalaya, Ziliya. All rights reserved.
         </div>
       </div>
 
@@ -65,7 +65,7 @@ export function AuthLayout({ title, subtitle, badgeText, children }: AuthLayoutP
             </span>
           </div>
 
-          <div className="bg-white lg:bg-transparent rounded-2xl border border-[#E5EAE7] lg:border-0 p-6 sm:p-8 lg:p-0 shadow-sm lg:shadow-none space-y-6">
+          <div className="b-panel bg-white lg:bg-transparent rounded-2xl border border-[#E5EAE7] lg:border-0 p-6 sm:p-8 lg:p-0 shadow-sm lg:shadow-none space-y-6">
             <div className="space-y-2">
               <div className="flex items-center gap-3">
                 <div className="h-11 w-11 rounded-xl bg-[#145A43] text-white flex items-center justify-center shrink-0">

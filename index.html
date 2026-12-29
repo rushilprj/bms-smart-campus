@@ -2,7 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      if (location.protocol === 'file:') {
+        location.replace(new URL('../index.html', location.href).href)
+      }
+    </script>
+    <link rel="icon" type="image/webp" href="/seal.webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BM SHAH ZILIYA — BMS Smart Campus</title>
     <meta
@@ -60,7 +65,6 @@
               "@type": "EducationalOccupationalProgram",
               "name": "Bachelor of Rural Studies (B.R.S.)",
               "timeToComplete": "P4Y",
-              "numberOfCredits": 8,
               "educationalProgramMode": "full-time",
               "description": "Four-year, eight-semester undergraduate degree focusing on Agriculture & Crop Science, Animal Husbandry & Dairy, Rural Economics & Cooperation, and Rural Development & Extension."
             }
@@ -77,7 +81,24 @@
     />
   </head>
   <body class="bg-[#F7F9F8] text-[#202B27] antialiased">
-    <div id="root"></div>
+    <div id="root">
+      <section style="margin:12vh auto;padding:1.5rem;max-width:35rem;font:16px/1.6 system-ui;color:#103f32">
+        <h1>B. M. Shah Mahavidyalaya</h1>
+        <p>Opening the Ziliya campus portal…</p>
+        <p id="offline-help" hidden>For an offline review, <a href="../index.html">open the preview</a> in the extracted folder.</p>
+        <noscript>Enable JavaScript for the online portal. For the downloaded project, <a href="../index.html">open the offline preview</a>.</noscript>
+      </section>
+    </div>
+    <script>
+      if (location.protocol === 'file:') document.getElementById('offline-help').hidden = false
+      else setTimeout(function () {
+        const status = document.querySelector('#root #offline-help')
+        if (status) {
+          status.hidden = false
+          status.textContent = 'The portal is taking longer than expected. Check your connection and reload the page.'
+        }
+      }, 12000)
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

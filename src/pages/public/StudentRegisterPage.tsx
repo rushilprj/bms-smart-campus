@@ -132,6 +132,8 @@ export function StudentRegisterPage() {
 
   const [courses, setCourses] = useState<CourseRow[]>([])
   const [semesters, setSemesters] = useState<SemesterRow[]>([])
+  const [catalogMessage, setCatalogMessage] = useState('')
+  const [catalogVersion, setCatalogVersion] = useState(0)
   const [rawPhotoFile, setRawPhotoFile] = useState<File | null>(null)
   const [croppedPhotoFile, setCroppedPhotoFile] = useState<File | null>(null)
   const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | null>(
@@ -163,32 +165,51 @@ export function StudentRegisterPage() {
   } | null>(null)
 
   useEffect(() => {
+    let cancelled = false
+    setCatalogMessage('')
     supabase
       .from('courses')
       .select('*')
       .eq('is_active', true)
       .order('code')
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (cancelled) return
         const list = data ?? []
         setCourses(list)
-        if (list.length > 0 && !form.course_id) {
-          setForm((prev) => ({ ...prev, course_id: list[0].id }))
+        if (error || !list.length) {
+          setCatalogMessage(error ? 'Could not load courses. Check your connection.' : 'No active courses are available. Contact the college.')
+        } else {
+          setForm(prev => list.some(course => course.id === prev.course_id)
+            ? prev : { ...prev, course_id: list[0].id, current_semester: '' })
         }
       })
-  }, [form.course_id])
+    return () => { cancelled = true }
+  }, [catalogVersion])
 
   useEffect(() => {
-    if (!form.course_id) return
+    let cancelled = false
+    setSemesters([])
+    if (!courses.some(c => c.id === form.course_id)) return
+    setCatalogMessage('')
     supabase
       .from('semesters')
       .select('*')
       .eq('course_id', form.course_id)
       .eq('is_active', true)
       .order('semester_number')
-      .then(({ data }) => {
-        setSemesters(data ?? [])
+      .then(({ data, error }) => {
+        if (cancelled) return
+        const available = data ?? []
+        setSemesters(available)
+        if (error || !available.length) {
+          setCatalogMessage(error ? 'Could not load semesters. Check your connection.' : 'This course has no active semesters. Contact the college.')
+        } else {
+          setForm(prev => prev.course_id !== form.course_id || available.some(s => String(s.semester_number) === prev.current_semester)
+            ? prev : { ...prev, current_semester: String(available[0].semester_number) })
+        }
       })
-  }, [form.course_id])
+    return () => { cancelled = true }
+  }, [courses, form.course_id])
 
   // Auto-save draft (never saves password!)
   useEffect(() => {
@@ -206,6 +227,8 @@ export function StudentRegisterPage() {
   )
 
   const selectedCourse = courses.find((c) => c.id === form.course_id)
+  const validSemester = selectedCourse && semesters.some(sem =>
+    sem.course_id === selectedCourse.id && String(sem.semester_number) === form.current_semester)
   const strength = getPasswordStrength(password)
 
   function updateField<K extends keyof RegistrationDraft>(key: K, value: RegistrationDraft[K]) {
@@ -263,12 +286,8 @@ export function StudentRegisterPage() {
         setError('Please fill all required personal information fields.')
         return
       }
-      if (!croppedPhotoFile) {
-        setError('Please upload and crop your Profile Photo.')
-        return
-      }
     } else if (s === 2) {
-      if (!form.course_id || !form.admission_year || !form.current_semester) {
+      if (!validSemester || !form.admission_year) {
         setError('Please select Course, Admission Year, and Current Semester.')
         return
       }
@@ -296,8 +315,8 @@ export function StudentRegisterPage() {
         return
       }
       const dup = dupRaw as unknown as { ok: boolean; error?: string } | null
-      if (dup && !dup.ok) {
-        setError(dup.error || 'Email, Mobile, or Enrollment Number already exists.')
+      if (!dup?.ok) {
+        setError(dup?.error || 'Could not confirm that your details are available. Check your email, mobile and enrollment number.')
         return
       }
     } else if (s === 4) {
@@ -340,8 +359,8 @@ export function StudentRegisterPage() {
   }
 
   async function handleSubmitRegistration() {
-    if (!croppedPhotoFile) {
-      setError('Profile Photo is required. Please go back to Step 1.')
+    if (!validSemester) {
+      setError('Check that your course and semester are available in Step 2.')
       return
     }
     if (password.length < 8 || password !== confirmPassword) {
@@ -352,12 +371,16 @@ export function StudentRegisterPage() {
     setSubmitting(true)
     setError(null)
 
-    // 1. Upload profile photo
-    const photoUp = await uploadPublicFile('student-photos', 'registrations', croppedPhotoFile)
-    if (!photoUp.url) {
-      setSubmitting(false)
-      setError(photoUp.error || 'Failed to upload profile photo.')
-      return
+    // The existing student record uses a non-null text column.
+    let photoUrl = ''
+    if (croppedPhotoFile) {
+      const photoUp = await uploadPublicFile('student-photos', 'registrations', croppedPhotoFile)
+      if (!photoUp.url) {
+        setSubmitting(false)
+        setError(photoUp.error || 'Failed to upload profile photo.')
+        return
+      }
+      photoUrl = photoUp.url
     }
 
     // 2. Call register-student Edge Function
@@ -371,7 +394,7 @@ export function StudentRegisterPage() {
         category: form.category,
         blood_group: form.blood_group || null,
         pwd: form.pwd === 'Yes' ? true : form.pwd === 'No' ? false : null,
-        profile_photo_url: photoUp.url,
+        profile_photo_url: photoUrl,
         course_id: form.course_id,
         admission_year: Number(form.admission_year),
         current_semester: Number(form.current_semester),
@@ -394,7 +417,7 @@ export function StudentRegisterPage() {
 
     setSubmitting(false)
 
-    if (fnErr || !data?.ok) {
+    if (fnErr || !data?.ok || !data?.student?.application_id) {
       setError(data?.error || fnErr?.message || 'Registration failed. Please check your details.')
       return
     }
@@ -472,7 +495,7 @@ export function StudentRegisterPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F7F9F8] text-[#202B27] py-6 sm:py-10 px-4">
+    <main className="b-form min-h-screen bg-[#F7F9F8] text-[#202B27] py-6 sm:py-10 px-4">
       {pageMeta}
       {rawPhotoFile && (
         <PhotoCropModal
@@ -536,6 +559,12 @@ export function StudentRegisterPage() {
             </div>
           </div>
 
+          {catalogMessage && (
+            <div role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+              {catalogMessage}{' '}
+              <button type="button" className="underline" onClick={() => setCatalogVersion(v => v + 1)}>Retry</button>
+            </div>
+          )}
           {error && (
             <div
               role="alert"
@@ -654,7 +683,7 @@ export function StudentRegisterPage() {
 
               <div className="space-y-2 text-sm">
                 <span className="font-medium block">
-                  09. Profile Photo * (JPG, JPEG, PNG, WebP · Max 2 MB)
+                  09. Profile Photo (optional) (JPG, JPEG, PNG, WebP · Max 2 MB)
                 </span>
                 <div className="flex flex-wrap items-center gap-4">
                   {photoPreviewUrl && (
@@ -686,7 +715,10 @@ export function StudentRegisterPage() {
                 <span className="font-medium">10. Course *</span>
                 <select
                   value={form.course_id}
-                  onChange={(e) => updateField('course_id', e.target.value)}
+                  onChange={(e) => {
+                    const course_id = e.target.value
+                    setForm(prev => ({ ...prev, course_id, current_semester: '' }))
+                  }}
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base bg-white"
                 >
                   {courses.map((c) => (
@@ -1002,7 +1034,10 @@ export function StudentRegisterPage() {
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => void validateAndNext()}
+                onClick={() => void validateAndNext().catch(() => {
+                  setSubmitting(false)
+                  setError('Could not verify your details. Check your connection and try again.')
+                })}
                 className="min-h-[44px] px-5 rounded-xl bg-[#145A43] hover:bg-[#083D30] text-white text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {submitting ? (
@@ -1021,7 +1056,10 @@ export function StudentRegisterPage() {
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => void handleSubmitRegistration()}
+                onClick={() => void handleSubmitRegistration().catch(() => {
+                  setSubmitting(false)
+                  setError('Submission could not be confirmed. Check your application status before trying again.')
+                })}
                 className="min-h-[44px] px-6 rounded-xl bg-[#145A43] hover:bg-[#083D30] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
                 {submitting ? (

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  ArrowRight,
+  ArrowRight, Play, Pause,
   Bell,
   BookOpen,
   Building2,
@@ -27,7 +27,7 @@ type ContactInfo = Database['public']['Tables']['cms_contact_info']['Row']
 
 export function HomePage() {
   const [banners, setBanners] = useState<Banner[]>([])
-  const [activeSlide, setActiveSlide] = useState(0)
+  const [state,setState]=useState('loading')
   const [notices, setNotices] = useState<Notice[]>([])
   const [faculty, setFaculty] = useState<PublicFaculty[]>([])
   const [albums, setAlbums] = useState<GalleryAlbum[]>([])
@@ -58,142 +58,25 @@ export function HomePage() {
         .limit(4),
       supabase.from('cms_contact_info').select('*').limit(1).maybeSingle(),
     ]).then(([bRes, nRes, fRes, gRes, cRes]) => {
+      setState([bRes,nRes,fRes,gRes,cRes].some(r=>r.error)?'error':'ready')
       if (bRes.data) setBanners(bRes.data)
       if (nRes.data) setNotices(nRes.data)
       if (fRes.data) setFaculty(fRes.data)
       if (gRes.data) setAlbums(gRes.data)
       if (cRes.data) setContact(cRes.data)
-    })
+    }).catch(()=>setState('error'))
   }, [])
 
-  useEffect(() => {
-    if (banners.length <= 1) return
-    const timer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % banners.length)
-    }, 5000)
-    return () => clearInterval(timer)
-  }, [banners.length])
 
-  const currentBanner = banners[activeSlide]
 
   return (
-    <div className="space-y-12 sm:space-y-16">
+    <div className="b-home">
       <PageMeta
         title="BM SHAH ZILIYA — B.R.S. College & BMS Smart Campus"
         description="Official website and BMS Smart Campus portal of BM SHAH ZILIYA, offering the 4-year (8-semester) Bachelor of Rural Studies (B.R.S.) programme in Gujarat."
       />
-      {/* 1. Responsive Hero Banner Slider */}
-      <section className="relative bg-[#083D30] text-white overflow-hidden">
-        {banners.length > 0 && currentBanner ? (
-          <div className="relative w-full">
-            {/* Mobile Portrait Image (1080x1350 aspect) */}
-            <img
-              src={currentBanner.mobile_image_url}
-              alt={currentBanner.title || 'BM SHAH ZILIYA Banner'}
-              className="md:hidden w-full aspect-[4/5] max-h-[540px] object-cover opacity-80"
-            />
-            {/* Desktop Wide Cinematic Image (1920x800 aspect) */}
-            <img
-              src={currentBanner.desktop_image_url}
-              alt={currentBanner.title || 'BM SHAH ZILIYA Banner'}
-              className="hidden md:block w-full aspect-[12/5] max-h-[520px] object-cover opacity-80"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#083D30]/90 via-[#083D30]/40 to-transparent flex items-end">
-              <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 pb-10 sm:pb-14 space-y-3">
-                {currentBanner.title ? (
-                  <h1 className="text-2xl sm:text-4xl lg:text-5xl font-bold max-w-2xl leading-tight">
-                    {currentBanner.title}
-                  </h1>
-                ) : (
-                  <h1 className="sr-only">
-                    BM SHAH ZILIYA — Bachelor of Rural Studies (B.R.S.)
-                  </h1>
-                )}
-                {currentBanner.description && (
-                  <p className="text-sm sm:text-base text-white/90 max-w-xl">
-                    {currentBanner.description}
-                  </p>
-                )}
-                {currentBanner.button_text &&
-                  currentBanner.button_link &&
-                  (currentBanner.button_link.startsWith('/') ? (
-                    <Link
-                      to={currentBanner.button_link}
-                      className="inline-flex min-h-[44px] px-5 rounded-xl bg-[#C8A45D] hover:bg-[#b5924d] text-[#202B27] font-semibold text-sm items-center gap-2 transition-colors"
-                    >
-                      {currentBanner.button_text}
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                  ) : (
-                    <a
-                      href={currentBanner.button_link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex min-h-[44px] px-5 rounded-xl bg-[#C8A45D] hover:bg-[#b5924d] text-[#202B27] font-semibold text-sm items-center gap-2 transition-colors"
-                    >
-                      {currentBanner.button_text}
-                      <ArrowRight className="h-4 w-4" />
-                    </a>
-                  ))}
-              </div>
-            </div>
-
-            {banners.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  aria-label="Previous banner"
-                  onClick={() =>
-                    setActiveSlide((prev) => (prev - 1 + banners.length) % banners.length)
-                  }
-                  className="absolute left-3 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur flex items-center justify-center text-white"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next banner"
-                  onClick={() => setActiveSlide((prev) => (prev + 1) % banners.length)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 h-11 w-11 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur flex items-center justify-center text-white"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              </>
-            )}
-          </div>
-        ) : (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 relative">
-            <div className="max-w-2xl space-y-5">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#C8A45D]/40 px-3.5 py-1 text-xs font-semibold text-[#C8A45D]">
-                <GraduationCap className="h-4 w-4" />
-                Bachelor of Rural Studies (B.R.S.)
-              </span>
-              <h1 className="text-3xl sm:text-5xl font-bold leading-tight">
-                Empowering Rural Leadership & Academic Excellence
-              </h1>
-              <p className="text-white/85 text-sm sm:text-base leading-relaxed">
-                4-Year (8 Semesters) Undergraduate Programme — uniting academic knowledge, agricultural science, and community development.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <Link
-                  to="/register"
-                  className="min-h-[44px] px-5 rounded-xl bg-[#C8A45D] hover:bg-[#b5924d] text-[#202B27] font-semibold text-sm inline-flex items-center gap-2"
-                >
-                  Student Registration
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  to="/academics"
-                  className="min-h-[44px] px-5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm inline-flex items-center"
-                >
-                  Explore B.R.S. Course
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-      </section>
-
+<Hero key={banners.map(b=>b.id).join()} banners={banners}/>
+      {state==="error"&&<p className="load-error" role="alert">Some updates could not load. <button onClick={()=>window.location.reload()}>Try again</button></p>}
       {/* 2. Latest Notice Board Preview */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
         <div className="flex items-center justify-between gap-4">
@@ -214,7 +97,7 @@ export function HomePage() {
 
         {notices.length === 0 ? (
           <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
-            No public notices published yet. Check back soon for campus updates.
+{state==="loading"?"Checking for updates…":state==="error"?"Notice board unavailable.":"No new public notices."} <Link to="/registration-status" className="underline">Check application status</Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -248,10 +131,10 @@ export function HomePage() {
             About College
           </p>
           <h2 className="text-xl sm:text-2xl font-bold text-[#145A43]">
-            Rooted in Gandhian Values & Rural Studies
+            Learning through service
           </h2>
           <p className="text-sm text-[#52635D] leading-relaxed">
-            BM SHAH ZILIYA focuses on practical rural development, sustainable agriculture, and community leadership — preparing graduates who uplift rural communities across Gujarat.
+            At Ziliya, the classroom extends to the farm and the village. Our students connect agricultural practice with rural economics and community service.
           </p>
           <Link
             to="/about"
@@ -270,7 +153,7 @@ export function HomePage() {
             Building Character Through Education
           </h2>
           <p className="text-sm text-[#52635D] leading-relaxed">
-            &ldquo;Our mission is to combine academic rigor with hands-on rural fieldwork so every student becomes a capable, compassionate contributor to society.&rdquo;
+Read the Principal’s welcome to students and families joining our community in Ziliya.
           </p>
           <Link
             to="/about#principal"
@@ -322,7 +205,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 5. Faculty Profiles Preview */}
+{faculty.length>0&&(
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -343,7 +226,7 @@ export function HomePage() {
         {faculty.length === 0 ? (
           <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D] flex items-center gap-3">
             <Users className="h-5 w-5 text-[#145A43]" />
-            Faculty profiles managed by HOD will appear here.
+            
           </div>
         ) : (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -371,9 +254,8 @@ export function HomePage() {
             ))}
           </div>
         )}
-      </section>
+</section>)}
 
-      {/* 6. Photo Gallery Preview */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -392,10 +274,7 @@ export function HomePage() {
         </div>
 
         {albums.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D] flex items-center gap-3">
-            <Images className="h-5 w-5 text-[#145A43]" />
-            Campus photo albums will appear here once uploaded by HOD.
-          </div>
+<div className="archive">{slides.map(s=><Link to="/gallery" key={s.image}><img loading="lazy" src={s.image} alt={s.title}/></Link>)}</div>
         ) : (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {albums.map((album) => (
@@ -438,19 +317,19 @@ export function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">
               Reach Us
             </p>
-            <h2 className="text-xl font-bold text-[#145A43]">Contact BM SHAH ZILIYA</h2>
+            <h2 className="text-xl font-bold text-[#145A43]">Visit B. M. Shah Mahavidyalaya</h2>
             <div className="flex flex-wrap gap-4 text-sm text-[#52635D] pt-1">
               <span className="inline-flex items-center gap-1.5">
                 <MapPin className="h-4 w-4 text-[#145A43]" />
-                {contact?.address || 'BM SHAH ZILIYA, Ziliya, Gujarat, India'}
+                {contact?.address || 'Ziliya, Chanasma, Patan, Gujarat, India'}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Phone className="h-4 w-4 text-[#145A43]" />
-                {contact?.phone || '+91 00000 00000'}
+                {contact?.phone || '02734 288347'}
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Mail className="h-4 w-4 text-[#145A43]" />
-                {contact?.email || 'info@bmscollege.edu.in'}
+                {contact?.email || 'bmmvzilia@yahoo.com'}
               </span>
             </div>
           </div>
@@ -465,4 +344,69 @@ export function HomePage() {
       </section>
     </div>
   )
+}
+
+const slides=[
+  {image:'/campus.jpg',title:'Rural studies',accent:'in the field.',body:'Study agriculture, animal husbandry and community development at B. M. Shah Mahavidyalaya, Ziliya.',link:'/academics',button:'Explore B.R.S.'},
+  {image:'/field.jpg',title:'Beyond the',accent:'classroom.',body:'Explore practical rural education through fieldwork, campus activities and community life.',link:'/campus',button:'Visit campus'},
+  {image:'/gate.jpg',title:'Our roots',accent:'in Ziliya.',body:'Explore the Gandhian values behind our approach to education, service and self-reliance.',link:'/about',button:'Our story'}
+]
+function Hero({banners}:{banners:Banner[]}){
+  const [index,setIndex]=useState(0)
+  const [paused,setPaused]=useState(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const touch=useRef<number|null>(null)
+  const total=banners.length||slides.length
+  const active=index%total
+  const custom=banners[active]
+  const slide=slides[active%slides.length]
+  function move(d:number){setIndex(i=>(i+total+d)%total)}
+  useEffect(()=>{
+    if(paused||total<2)return
+    const timer=setInterval(()=>setIndex(i=>(i+1)%total),8000)
+    return ()=>clearInterval(timer)
+  },[total,paused])
+  const url=custom?.button_link||slide.link
+  return <>
+    <section className="hero" aria-label="College highlights">
+      <div className="hero-in">
+        <div className="intro">
+          <div className="kicker">Ziliya · Patan · Gujarat</div>
+          <h1 className={custom?'custom':''}>{custom?.title||<>{slide.title} <em>{slide.accent}</em></>}</h1>
+          <p>{custom?.description||slide.body}</p>
+          <div className="hero-links">
+            {/^(https?:\/\/|\/(?!\/))/i.test(url)&&<a href={url}>{custom?.button_text||(custom?.button_link?'Learn more':slide.button)} <ArrowRight size={16}/></a>}
+            <Link to="/register">Student registration</Link>
+          </div>
+        </div>
+        <div className="hero-art" onTouchStart={e=>touch.current=e.touches[0].clientX} onTouchEnd={e=>{
+          if(touch.current===null)return
+          const d=e.changedTouches[0].clientX-touch.current
+          if(Math.abs(d)>54)move(d>0?-1:1)
+          touch.current=null
+        }}>
+          <picture key={custom?.id||slide.image}>
+            {custom?.mobile_image_url&&<source media="(max-width:700px)" srcSet={custom.mobile_image_url}/>}
+            <img src={custom?.desktop_image_url||slide.image} alt={custom?.title||slide.title+' '+slide.accent} fetchPriority="high" onError={e=>{
+              const im=e.currentTarget
+              if(im.getAttribute('src')==='/gate.jpg')return
+              im.parentElement?.querySelector('source')?.removeAttribute('srcset')
+              im.src='/gate.jpg'
+            }}/>
+          </picture>
+          {total>1&&<div className="controls">
+            <button aria-label="Previous slide" onClick={()=>move(-1)}><ChevronLeft size={17}/></button>
+            <span>{String(active+1).padStart(2,'0')} / {String(total).padStart(2,'0')}</span>
+            <button aria-label="Next slide" onClick={()=>move(1)}><ChevronRight size={17}/></button>
+            <button aria-label={paused?'Play slideshow':'Pause slideshow'} onClick={()=>setPaused(!paused)}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>
+          </div>}
+        </div>
+      </div>
+    </section>
+    <nav className="quick" aria-label="Quick links">
+      <Link to="/academics"><BookOpen/>4 years · 8 semesters</Link>
+      <Link to="/notices"><Calendar/>Notice board</Link>
+      <Link to="/login/student"><GraduationCap/>Student portal</Link>
+      <Link to="/contact"><MapPin/>Visit campus</Link>
+    </nav>
+  </>
 }

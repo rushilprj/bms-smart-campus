@@ -80,10 +80,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   const loginDropdownRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if(location.hash) requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())
+    else window.scrollTo(0,0)
     setMobileMenuOpen(false)
     setLoginMenuOpen(false)
     setOpenDesktopDropdown(null)
-  }, [location.pathname, location.search])
+  }, [location.pathname, location.search, location.hash])
 
   useEffect(() => {
     function handleOutsideClick(e: MouseEvent) {
@@ -116,11 +118,11 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <div className="flex items-center gap-5">
             <span className="inline-flex items-center gap-1.5">
               <Phone className="h-3.5 w-3.5 text-[#C8A45D]" />
-              {contact?.phone || '+91 00000 00000'}
+              {contact?.phone || '02734 288347'}
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Mail className="h-3.5 w-3.5 text-[#C8A45D]" />
-              {contact?.email || 'info@bmscollege.edu.in'}
+              {contact?.email || 'bmmvzilia@yahoo.com'}
             </span>
           </div>
           <div className="flex items-center gap-4">
@@ -135,31 +137,19 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       </div>
 
       {/* Sticky Main Navigation Header */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E5EAE7]">
+      <header className="b-top sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E5EAE7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Logo & College Name */}
-          <Link to="/" className="flex items-center gap-2.5 min-w-0">
-            <div className="h-10 w-10 rounded-xl bg-[#145A43] text-white flex items-center justify-center shrink-0">
-              <GraduationCap className="h-6 w-6 text-[#C8A45D]" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm sm:text-base font-bold text-[#145A43] truncate leading-tight">
-                BM SHAH ZILIYA
-              </p>
-              <p className="text-[11px] text-[#52635D] truncate">
-                BMS Smart Campus · Bachelor of Rural Studies
-              </p>
-            </div>
-          </Link>
+<Link to="/" className="brand"><img src="/seal.webp" alt=""/><span><b>B. M. Shah Mahavidyalaya</b><small>Ziliya · Gujarat</small></span></Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1">
             {NAV_ITEMS.map((item) =>
               item.children ? (
                 <div
                   key={item.label}
                   className="relative"
-                  onMouseEnter={() => setOpenDesktopDropdown(item.label)}
+                  onFocus={()=>setOpenDesktopDropdown(item.label)} onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setOpenDesktopDropdown(null)}} onMouseEnter={() => setOpenDesktopDropdown(item.label)}
                   onMouseLeave={() => setOpenDesktopDropdown(null)}
                 >
                   <Link
@@ -202,7 +192,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <div className="relative" ref={loginDropdownRef}>
               <button
                 type="button"
-                onClick={() => setLoginMenuOpen((prev) => !prev)}
+                aria-expanded={loginMenuOpen} onClick={() => {setMobileMenuOpen(false);setLoginMenuOpen(!loginMenuOpen)}}
                 className="min-h-[44px] px-3.5 sm:px-4 rounded-xl bg-[#145A43] hover:bg-[#083D30] text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <LogIn className="h-4 w-4" />
@@ -232,9 +222,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
             <button
               type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-expanded={mobileMenuOpen} onClick={() => {setLoginMenuOpen(false);setMobileMenuOpen(!mobileMenuOpen)}}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="lg:hidden min-h-[44px] min-w-[44px] rounded-xl border border-[#E5EAE7] flex items-center justify-center text-[#202B27] hover:bg-[#F7F9F8]"
+              className="xl:hidden min-h-[44px] min-w-[44px] rounded-xl border border-[#E5EAE7] flex items-center justify-center text-[#202B27] hover:bg-[#F7F9F8]"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -243,9 +233,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
         {/* Mobile Expandable Menu */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#E5EAE7] bg-white px-4 py-3 space-y-1 max-h-[75vh] overflow-y-auto">
+          <div className="xl:hidden border-t border-[#E5EAE7] bg-white px-4 py-3 space-y-1 max-h-[75vh] overflow-y-auto">
             <div className="px-3 pb-2 mb-1 border-b border-[#E5EAE7]">
-              <p className="text-xs font-bold text-[#145A43]">BM SHAH ZILIYA</p>
+              <p className="text-xs font-bold text-[#145A43]">B. M. Shah Mahavidyalaya, Ziliya</p>
               <p className="text-[11px] text-[#52635D]">BMS Smart Campus · Bachelor of Rural Studies</p>
             </div>
             {NAV_ITEMS.map((item) => (
@@ -262,7 +252,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                       <Link
                         key={sub.label}
                         to={sub.to}
-                        className="flex items-center min-h-[40px] px-3 rounded-lg text-sm text-[#52635D] hover:text-[#145A43]"
+                        className="flex items-center min-h-[44px] px-3 rounded-lg text-sm text-[#52635D] hover:text-[#145A43]"
                       >
                         {sub.label}
                       </Link>
@@ -284,10 +274,10 @@ export function PublicLayout({ children }: { children: ReactNode }) {
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
               <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center">
-                <GraduationCap className="h-6 w-6 text-[#C8A45D]" />
+                <img src="/seal.webp" alt="" className="rounded-lg bg-white p-1"/>
               </div>
               <div>
-                <p className="font-bold text-base">BM SHAH ZILIYA</p>
+                <p className="font-bold text-base">B. M. Shah Mahavidyalaya, Ziliya</p>
                 <p className="text-xs text-white/70">BMS Smart Campus · B.R.S. College Portal</p>
               </div>
             </div>
@@ -328,23 +318,23 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             <ul className="space-y-2.5 text-sm text-white/80">
               <li className="flex items-start gap-2">
                 <MapPin className="h-4 w-4 text-[#C8A45D] shrink-0 mt-0.5" />
-                <span>{contact?.address || 'BM SHAH ZILIYA, Ziliya, Gujarat, India'}</span>
+                <span>{contact?.address || 'B. M. Shah Mahavidyalaya, Ziliya, Ziliya, Gujarat, India'}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-[#C8A45D] shrink-0" />
-                <span>{contact?.phone || '+91 00000 00000'}</span>
+                <span>{contact?.phone || '02734 288347'}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-[#C8A45D] shrink-0" />
-                <span>{contact?.email || 'info@bmscollege.edu.in'}</span>
+                <span>{contact?.email || 'bmmvzilia@yahoo.com'}</span>
               </li>
             </ul>
           </div>
         </div>
         <div className="border-t border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/65">
-            <p>© {new Date().getFullYear()} BM SHAH ZILIYA. All rights reserved.</p>
-            <p>Light Theme · Mobile-First Portal</p>
+            <p>© {new Date().getFullYear()} B. M. Shah Mahavidyalaya, Ziliya. All rights reserved.</p>
+            <p>B. M. Shah Mahavidyalaya · Ziliya</p>
           </div>
         </div>
       </footer>
