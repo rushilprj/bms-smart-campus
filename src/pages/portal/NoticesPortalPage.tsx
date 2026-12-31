@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -43,7 +44,7 @@ export function NoticesPortalPage() {
   const [notices, setNotices] = useState<NoticeRow[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
+  const { clear, report, feedback } = useActionFeedback()
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -73,16 +74,16 @@ export function NoticesPortalPage() {
     e.preventDefault()
     if (!canPublish || !title.trim() || !description.trim()) return
     if (category === 'Event' && !eventDate) {
-      setMsg('Event Date is required for Event notices (auto-syncs to Academic Calendar).')
+      report('notice', 'Event Date is required for Event notices (auto-syncs to Academic Calendar).')
       return
     }
     if (audience === 'Selected Semesters' && targetSems.length === 0) {
-      setMsg('Please select at least one semester for Selected Semesters audience.')
+      report('notice', 'Please select at least one semester for Selected Semesters audience.')
       return
     }
 
     setBusy(true)
-    setMsg(null)
+    clear()
 
     let pdfUrl: string | null = null
     let imgUrl: string | null = null
@@ -91,7 +92,7 @@ export function NoticesPortalPage() {
       const up = await uploadPublicFile('notice-attachments', 'pdfs', pdfFile)
       if (up.error) {
         setBusy(false)
-        setMsg(up.error)
+        report('notice', up.error)
         return
       }
       pdfUrl = up.url
@@ -101,7 +102,7 @@ export function NoticesPortalPage() {
       const up = await uploadPublicFile('notice-attachments', 'images', imgFile)
       if (up.error) {
         setBusy(false)
-        setMsg(up.error)
+        report('notice', up.error)
         return
       }
       imgUrl = up.url
@@ -122,7 +123,7 @@ export function NoticesPortalPage() {
 
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      report('notice', error.message)
       return
     }
 
@@ -132,44 +133,38 @@ export function NoticesPortalPage() {
     setExternalLink('')
     setPdfFile(null)
     setImgFile(null)
-    setMsg('Notice published immediately!')
+    report('notice', 'Notice published immediately!', true)
     void loadNotices()
   }
 
   async function handleDelete(id: string) {
     const { error } = await supabase.from('notices').delete().eq('id', id)
     if (error) {
-      setMsg(error.message)
+      report('list', error.message)
       return
     }
-    setMsg('Notice deleted.')
+    report('list', 'Notice deleted.', true)
     void loadNotices()
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-5xl mx-auto space-y-6">
         <div>
           <Link
             to={profile ? getDashboardPath(profile.role) : '/'}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+            className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Dashboard
+            Dashboard
           </Link>
           <h1 className="text-2xl font-bold text-[#145A43]">Notices &amp; Announcements</h1>
         </div>
 
-        {msg && (
-          <div className="rounded-xl bg-[#FAF9F5] border border-[#C8A45D] px-4 py-3 text-sm text-[#083D30]">
-            {msg}
-          </div>
-        )}
-
         {canPublish && (
-          <form
+          <ActionForm onClear={clear}
             onSubmit={handlePublish}
-            className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4"
+            className="flow-block space-y-4"
           >
             <h2 className="font-bold text-lg text-[#145A43]">Publish New Notice</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
@@ -268,6 +263,7 @@ export function NoticesPortalPage() {
                 />
               </label>
             </div>
+            <ActionFeedback {...feedback('notice')} />
             <button
               type="submit"
               disabled={busy}
@@ -276,16 +272,17 @@ export function NoticesPortalPage() {
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
               Publish Immediately
             </button>
-          </form>
+          </ActionForm>
         )}
+<ActionFeedback {...feedback('list')} />
 
         <div className="space-y-3">
           {loading ? (
-            <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+            <div className="flow-block quiet text-sm text-[#52635D]">
               Loading notices...
             </div>
           ) : notices.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+            <div className="flow-block quiet text-sm text-[#52635D]">
               No notices available.
             </div>
           ) : (
@@ -294,7 +291,7 @@ export function NoticesPortalPage() {
               return (
                 <article
                   key={n.id}
-                  className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-2.5"
+                  className="flow-block space-y-2.5"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">

@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback } from '@/components/ActionForm'
 import { studentPages } from '@/lib/studentPages'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -392,16 +393,16 @@ export function HodStudentsPage() {
   if (loadFailed) return <div className="p-6" role="alert">Student records could not load. <button className="underline" onClick={() => void loadData()}>Retry</button> · <Link to="/hod">Dashboard</Link></div>
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link
               to="/hod"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+              className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to HOD Dashboard
+              Dashboard
             </Link>
             <h1 className="text-2xl font-bold text-[#145A43]">
               Student Registration &amp; Management
@@ -428,7 +429,7 @@ export function HodStudentsPage() {
         </div>
 
         {/* Summary Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="summary-strip grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
           <SummaryCard label="Total Applications" value={counts.total} />
           <SummaryCard label="Pending Approval" value={counts.pending} accent="text-amber-700" />
           <SummaryCard label="Approved Students" value={counts.approved} accent="text-[#145A43]" />
@@ -437,7 +438,7 @@ export function HodStudentsPage() {
         </div>
 
         {/* Search & Filters */}
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="flow-block field-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="relative">
             <Search className="h-4 w-4 text-[#52635D] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -484,11 +485,11 @@ export function HodStudentsPage() {
 
         {/* List */}
         {loading ? (
-          <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+          <div className="flow-block quiet text-sm text-[#52635D]">
             Loading students...
           </div>
         ) : filtered.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+          <div className="flow-block quiet text-sm text-[#52635D]">
             No student records match the current filters.
           </div>
         ) : (
@@ -498,7 +499,7 @@ export function HodStudentsPage() {
               return (
                 <div
                   key={s.id}
-                  className="bg-white rounded-2xl border border-[#E5EAE7] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                  className="flow-block record-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <img
@@ -534,7 +535,8 @@ export function HodStudentsPage() {
                     {s.status === 'pending' && (
                       <button
                         type="button"
-                        onClick={() => void handleApprove(s)}
+                        disabled={busy}
+                        onClick={() => { openStudent(s); void handleApprove(s) }}
                         className="min-h-[40px] px-3 rounded-xl bg-[#145A43] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
@@ -576,12 +578,6 @@ export function HodStudentsPage() {
               </button>
             </div>
 
-            {actionMsg && (
-              <div className="rounded-xl bg-[#FAF9F5] border border-[#C8A45D] px-4 py-2.5 text-sm text-[#083D30]">
-                {actionMsg}
-              </div>
-            )}
-
             {modalMode === 'view' && (
               <div className="space-y-4 text-sm">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#F7F9F8] rounded-xl p-4">
@@ -603,6 +599,7 @@ export function HodStudentsPage() {
                   </p>
                 </div>
 
+                <ActionFeedback message={actionMsg} success={actionMsg === "Student details updated." || actionMsg === "Application rejected." || actionMsg === "Correction request sent to student." || actionMsg?.startsWith("Approved!") || actionMsg?.startsWith("Student marked as Graduated") || actionMsg?.startsWith("Student password updated")} />
                 <div className="flex flex-wrap gap-2 pt-2">
                   {(selected.status === 'pending' || selected.status === 'correction_required') && (
                     <button
@@ -619,7 +616,7 @@ export function HodStudentsPage() {
                     <>
                       <button
                         type="button"
-                        onClick={() => setModalMode('correction')}
+                        onClick={() => { setActionMsg(null); setModalMode('correction') }}
                         className="min-h-[42px] px-4 rounded-xl bg-orange-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <AlertTriangle className="h-4 w-4" />
@@ -627,7 +624,7 @@ export function HodStudentsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setModalMode('reject')}
+                        onClick={() => { setActionMsg(null); setModalMode('reject') }}
                         className="min-h-[42px] px-4 rounded-xl bg-red-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                       >
                         <XCircle className="h-4 w-4" />
@@ -638,7 +635,7 @@ export function HodStudentsPage() {
                   {selected.status !== 'graduated' && <>
                   <button
                     type="button"
-                    onClick={() => setModalMode('edit')}
+                    onClick={() => { setActionMsg(null); setModalMode('edit') }}
                     className="min-h-[42px] px-4 rounded-xl border border-[#E5EAE7] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Edit3 className="h-4 w-4" />
@@ -646,7 +643,7 @@ export function HodStudentsPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setModalMode('password')}
+                    onClick={() => { setActionMsg(null); setModalMode('password') }}
                     className="min-h-[42px] px-4 rounded-xl border border-[#E5EAE7] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <KeyRound className="h-4 w-4" />
@@ -669,37 +666,38 @@ export function HodStudentsPage() {
             )}
 
             {modalMode === 'reject' && (
-              <div className="space-y-3 text-sm">
+              <ActionForm onClear={() => setActionMsg(null)} className="space-y-3 text-sm" onSubmit={() => void handleReject()}>
                 <p className="font-semibold">Reject Application</p>
-                <textarea
+                <textarea required aria-label="Rejection reason"
                   rows={3}
                   placeholder="Enter rejection reason (required)..."
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   className="w-full rounded-xl border border-[#E5EAE7] p-3 text-base"
                 />
+                <ActionFeedback message={actionMsg} />
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => setModalMode('view')}
+                    onClick={() => { setActionMsg(null); setModalMode('view') }}
                     className="min-h-[42px] px-4 rounded-xl border border-[#E5EAE7] text-xs font-semibold"
                   >
                     Cancel
                   </button>
                   <button
-                    type="button"
+                    type="submit"
                     disabled={busy}
-                    onClick={() => void handleReject()}
+
                     className="min-h-[42px] px-4 rounded-xl bg-red-600 text-white text-xs font-semibold cursor-pointer"
                   >
                     Confirm Reject
                   </button>
                 </div>
-              </div>
+              </ActionForm>
             )}
 
             {modalMode === 'correction' && (
-              <div className="space-y-3 text-sm">
+              <ActionForm onClear={() => setActionMsg(null)} className="space-y-3 text-sm" onSubmit={() => void handleRequestCorrection()}>
                 <p className="font-semibold">Select Fields for Correction</p>
                 <div className="grid grid-cols-2 gap-2">
                   {CORRECTION_FIELD_OPTIONS.map((opt) => (
@@ -726,44 +724,45 @@ export function HodStudentsPage() {
                   onChange={(e) => setCorrNote(e.target.value)}
                   className="w-full rounded-xl border border-[#E5EAE7] p-3 text-base"
                 />
+                <ActionFeedback message={actionMsg} />
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => setModalMode('view')}
+                    onClick={() => { setActionMsg(null); setModalMode('view') }}
                     className="min-h-[42px] px-4 rounded-xl border border-[#E5EAE7] text-xs font-semibold"
                   >
                     Cancel
                   </button>
                   <button
-                    type="button"
+                    type="submit"
                     disabled={busy}
-                    onClick={() => void handleRequestCorrection()}
+
                     className="min-h-[42px] px-4 rounded-xl bg-orange-600 text-white text-xs font-semibold cursor-pointer"
                   >
                     Send Correction Request
                   </button>
                 </div>
-              </div>
+              </ActionForm>
             )}
 
             {modalMode === 'edit' && (
-              <div className="space-y-3 text-sm">
+              <ActionForm onClear={() => setActionMsg(null)} className="space-y-3 text-sm" onSubmit={() => void handleSaveEdit()}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input
+                  <input required
                     type="text"
                     placeholder="Surname"
                     value={editForm.surname || ''}
                     onChange={(e) => setEditForm((p) => ({ ...p, surname: e.target.value }))}
                     className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
                   />
-                  <input
+                  <input required
                     type="text"
                     placeholder="Student Name"
                     value={editForm.student_name || ''}
                     onChange={(e) => setEditForm((p) => ({ ...p, student_name: e.target.value }))}
                     className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
                   />
-                  <input
+                  <input required
                     type="text"
                     placeholder="Father's Name"
                     value={editForm.father_name || ''}
@@ -803,7 +802,7 @@ export function HodStudentsPage() {
                     type="tel"
                     required
                     placeholder="Mobile Number (10 digits)"
-                    value={editForm.mobile_number || ''}
+                    pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={editForm.mobile_number || ''}
                     onChange={(e) => setEditForm((p) => ({ ...p, mobile_number: e.target.value }))}
                     className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
                   />
@@ -819,54 +818,56 @@ export function HodStudentsPage() {
                     ))}
                   </select>
                 </div>
+                <ActionFeedback message={actionMsg} />
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => setModalMode('view')}
+                    onClick={() => { setActionMsg(null); setModalMode('view') }}
                     className="min-h-[42px] px-4 rounded-xl border border-[#E5EAE7] text-xs font-semibold"
                   >
                     Cancel
                   </button>
                   <button
-                    type="button"
+                    type="submit"
                     disabled={busy}
-                    onClick={() => void handleSaveEdit()}
+
                     className="min-h-[42px] px-4 rounded-xl bg-[#145A43] text-white text-xs font-semibold cursor-pointer"
                   >
                     Save Changes
                   </button>
                 </div>
-              </div>
+              </ActionForm>
             )}
 
             {modalMode === 'password' && (
-              <div className="space-y-3 text-sm">
+              <ActionForm onClear={() => setActionMsg(null)} className="space-y-3 text-sm" onSubmit={() => void handleResetPassword()}>
                 <p className="font-semibold">Set New Password Directly (No Temporary Password)</p>
-                <input
+                <input required minLength={8} aria-label="New password"
                   type="password"
                   placeholder="Enter new password (min 8 chars)"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                 />
+                <ActionFeedback message={actionMsg} />
                 <div className="flex gap-2">
                   <button
                     type="button"
-                    onClick={() => setModalMode('view')}
+                    onClick={() => { setActionMsg(null); setModalMode('view') }}
                     className="min-h-[42px] px-4 rounded-xl border border-[#E5EAE7] text-xs font-semibold"
                   >
                     Cancel
                   </button>
                   <button
-                    type="button"
+                    type="submit"
                     disabled={busy}
-                    onClick={() => void handleResetPassword()}
+
                     className="min-h-[42px] px-4 rounded-xl bg-[#145A43] text-white text-xs font-semibold cursor-pointer"
                   >
                     Update Password
                   </button>
                 </div>
-              </div>
+              </ActionForm>
             )}
           </div>
         </div>
@@ -885,7 +886,7 @@ function SummaryCard({
   accent?: string
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-[#E5EAE7] p-4 shadow-sm">
+    <div className="flow-block">
       <p className="text-xs text-[#52635D]">{label}</p>
       <p className={`text-2xl font-bold mt-1 ${accent}`}>{value}</p>
     </div>

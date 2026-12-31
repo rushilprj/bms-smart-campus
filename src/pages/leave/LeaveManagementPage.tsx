@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -39,7 +40,7 @@ export function LeaveManagementPage() {
       faculty?: { full_name: string | null } | null
     })[]
   >([])
-  const [msg, setMsg] = useState<string | null>(null)
+  const { clear, report, feedback } = useActionFeedback()
   const [busy, setBusy] = useState(false)
 
   // Form state
@@ -66,7 +67,7 @@ export function LeaveManagementPage() {
         .eq('student_id', student.id)
         .order('created_at', { ascending: false })
       if (error) {
-        setMsg(error.message)
+        report('list', error.message)
       } else {
         setMyLeaves(data ?? [])
       }
@@ -77,7 +78,7 @@ export function LeaveManagementPage() {
         .eq('faculty_id', faculty.id)
         .order('created_at', { ascending: false })
       if (error) {
-        setMsg(error.message)
+        report('list', error.message)
       } else {
         setMyLeaves(data ?? [])
       }
@@ -89,7 +90,7 @@ export function LeaveManagementPage() {
         .select('*, students(full_name, current_semester), faculty(full_name)')
         .order('created_at', { ascending: false })
       if (error) {
-        setMsg(error.message)
+        report('list', error.message)
       } else {
         setReviewLeaves((data as typeof reviewLeaves) ?? [])
       }
@@ -100,7 +101,7 @@ export function LeaveManagementPage() {
         .eq('applicant_role', 'student')
         .order('created_at', { ascending: false })
       if (error) {
-        setMsg(error.message)
+        report('list', error.message)
       } else {
         const list = (data as typeof reviewLeaves) ?? []
         setReviewLeaves(
@@ -122,12 +123,12 @@ export function LeaveManagementPage() {
 
     const finalTo = leaveType === 'Multiple Days' ? toDate : fromDate
     if (finalTo < fromDate) {
-      setMsg('To Date cannot be earlier than From Date.')
+      report('leave', 'To Date cannot be earlier than From Date.')
       return
     }
 
     setBusy(true)
-    setMsg(null)
+    clear()
 
     let docUrl: string | undefined
     if (docFile) {
@@ -138,7 +139,7 @@ export function LeaveManagementPage() {
         .upload(path, docFile)
       if (upErr) {
         setBusy(false)
-        setMsg(upErr.message)
+        report('leave', upErr.message)
         return
       }
       docUrl = path
@@ -157,11 +158,11 @@ export function LeaveManagementPage() {
         .eq('id', editingId)
       setBusy(false)
       if (error) {
-        setMsg(error.message)
+        report('leave', error.message)
         return
       }
       setEditingId(null)
-      setMsg('Leave application updated.')
+      report('leave', 'Leave application updated.', true)
     } else {
       const { error } = await supabase.from('leave_applications').insert({
         applicant_role: profile!.role as 'student' | 'faculty',
@@ -175,10 +176,10 @@ export function LeaveManagementPage() {
       })
       setBusy(false)
       if (error) {
-        setMsg(error.message)
+        report('leave', error.message)
         return
       }
-      setMsg('Leave application submitted.')
+      report('leave', 'Leave application submitted.', true)
     }
 
     setReason('')
@@ -188,17 +189,17 @@ export function LeaveManagementPage() {
 
   async function handleCancelLeave(id: string) {
     setBusy(true)
-    setMsg(null)
+    clear()
     const { error } = await supabase
       .from('leave_applications')
       .update({ status: 'cancelled' })
       .eq('id', id)
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      report('history', error.message)
       return
     }
-    setMsg('Leave application cancelled.')
+    report('history', 'Leave application cancelled.', true)
     void loadLeaves()
   }
 
@@ -215,38 +216,34 @@ export function LeaveManagementPage() {
       .eq('id', id)
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      report('review', error.message)
       return
     }
-    setMsg(`Leave ${nextStatus}.`)
+    report('review', `Leave ${nextStatus}.`, true)
     void loadLeaves()
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-5xl mx-auto space-y-6">
         <div>
           <Link
             to={profile ? getDashboardPath(profile.role) : '/'}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+            className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Dashboard
+            Dashboard
           </Link>
           <h1 className="text-2xl font-bold text-[#145A43]">Leave Management</h1>
         </div>
 
-        {msg && (
-          <div className="rounded-xl bg-[#FAF9F5] border border-[#C8A45D] px-4 py-3 text-sm text-[#083D30]">
-            {msg}
-          </div>
-        )}
+        <ActionFeedback {...feedback('list')} />
 
         {/* Apply / Edit Leave Form */}
         {canApply && (
-          <form
+          <ActionForm onClear={clear}
             onSubmit={handleSubmitLeave}
-            className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4"
+            className="flow-block space-y-4"
           >
             <h2 className="font-bold text-lg text-[#145A43]">
               {editingId ? 'Edit Pending Leave' : 'Apply for Leave'}
@@ -264,7 +261,7 @@ export function LeaveManagementPage() {
               <input
                 type="date"
                 required
-                value={fromDate}
+                aria-label="From date" value={fromDate}
                 onChange={(e) => setFromDate(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
               />
@@ -272,7 +269,7 @@ export function LeaveManagementPage() {
                 <input
                   type="date"
                   required
-                  value={toDate}
+                  aria-label="To date" value={toDate}
                   onChange={(e) => setToDate(e.target.value)}
                   className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
                 />
@@ -294,6 +291,7 @@ export function LeaveManagementPage() {
                 className="block w-full text-sm"
               />
             </label>
+            <ActionFeedback {...feedback('leave')} />
             <div className="flex gap-2">
               {editingId && (
                 <button
@@ -316,22 +314,23 @@ export function LeaveManagementPage() {
                 {editingId ? 'Save Changes' : 'Submit Leave'}
               </button>
             </div>
-          </form>
+          </ActionForm>
         )}
 
         {/* My Leave History */}
         {canApply && (
           <section className="space-y-3">
+            <ActionFeedback {...feedback('history')} />
             <h2 className="font-bold text-lg">My Leave History</h2>
             {myLeaves.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 text-sm text-[#52635D]">
+              <div className="flow-block quiet text-sm text-[#52635D]">
                 No leave applications yet.
               </div>
             ) : (
               myLeaves.map((l) => (
                 <div
                   key={l.id}
-                  className="bg-white rounded-2xl border border-[#E5EAE7] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm"
+                  className="flow-block record-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
@@ -396,11 +395,12 @@ export function LeaveManagementPage() {
         {/* Review Queue (Semester Teacher for Students; HOD for Faculty + View All) */}
         {(isHod || isSemesterTeacher) && (
           <section className="space-y-3">
+            <ActionFeedback {...feedback('review')} />
             <h2 className="font-bold text-lg text-[#145A43]">
               {isHod ? 'All Leave Requests (Approve Faculty Leaves)' : 'Student Leave Approvals'}
             </h2>
             {reviewLeaves.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 text-sm text-[#52635D]">
+              <div className="flow-block quiet text-sm text-[#52635D]">
                 No leave requests found.
               </div>
             ) : (
@@ -412,7 +412,7 @@ export function LeaveManagementPage() {
                 return (
                   <div
                     key={l.id}
-                    className="bg-white rounded-2xl border border-[#E5EAE7] p-4 space-y-3 text-sm"
+                    className="flow-block space-y-3 text-sm"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>

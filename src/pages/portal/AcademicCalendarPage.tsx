@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Plus, Trash2 } from 'lucide-react'
@@ -16,7 +17,7 @@ export function AcademicCalendarPage() {
   const [entryType, setEntryType] = useState<'Holiday' | 'College Activity'>('Holiday')
   const [entryDate, setEntryDate] = useState('')
   const [description, setDescription] = useState('')
-  const [msg, setMsg] = useState<string | null>(null)
+  const { clear, report, feedback } = useActionFeedback()
 
   const loadCalendar = useCallback(async () => {
     const { data, error } = await supabase
@@ -24,7 +25,7 @@ export function AcademicCalendarPage() {
       .select('*')
       .order('entry_date', { ascending: true })
     if (error) {
-      setMsg(error.message)
+      report('list', error.message)
       return
     }
     setEntries(data ?? [])
@@ -45,36 +46,36 @@ export function AcademicCalendarPage() {
       created_by: user?.id ?? null,
     })
     if (error) {
-      setMsg(error.message)
+      report('calendar', error.message)
       return
     }
     setTitle('')
     setEntryDate('')
     setDescription('')
-    setMsg('Calendar entry added.')
+    report('calendar', 'Calendar entry added.', true)
     void loadCalendar()
   }
 
   async function handleDelete(id: string) {
     const { error } = await supabase.from('academic_calendar').delete().eq('id', id)
     if (error) {
-      setMsg(error.message)
+      report('list', error.message)
       return
     }
-    setMsg('Calendar entry deleted.')
+    report('list', 'Calendar entry deleted.', true)
     void loadCalendar()
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
           <Link
             to={profile ? getDashboardPath(profile.role) : '/'}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+            className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Dashboard
+            Dashboard
           </Link>
           <h1 className="text-2xl font-bold text-[#145A43] flex items-center gap-2 mt-1">
             <CalendarDays className="h-6 w-6" />
@@ -85,16 +86,10 @@ export function AcademicCalendarPage() {
           </p>
         </div>
 
-        {msg && (
-          <div className="rounded-xl bg-[#FAF9F5] border border-[#C8A45D] px-4 py-3 text-sm text-[#083D30]">
-            {msg}
-          </div>
-        )}
-
         {isHod && (
-          <form
+          <ActionForm onClear={clear}
             onSubmit={handleAdd}
-            className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-3"
+            className="flow-block space-y-3"
           >
             <h2 className="font-bold text-base text-[#145A43]">Add Holiday / College Activity</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
@@ -115,7 +110,7 @@ export function AcademicCalendarPage() {
               </select>
               <input
                 type="date"
-                required
+                aria-label="Date" required
                 value={entryDate}
                 onChange={(e) => setEntryDate(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
@@ -127,6 +122,7 @@ export function AcademicCalendarPage() {
               onChange={(e) => setDescription(e.target.value)}
               className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm"
             />
+            <ActionFeedback {...feedback('calendar')} />
             <button
               type="submit"
               className="min-h-[44px] px-5 rounded-xl bg-[#145A43] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
@@ -134,10 +130,11 @@ export function AcademicCalendarPage() {
               <Plus className="h-4 w-4" />
               Add to Calendar
             </button>
-          </form>
+          </ActionForm>
         )}
 
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] divide-y divide-[#E5EAE7]">
+        <ActionFeedback {...feedback('list')} />
+        <div className="flow-block divide-y divide-[#E5EAE7]">
           {entries.length === 0 ? (
             <div className="p-6 text-sm text-[#52635D]">No calendar entries yet.</div>
           ) : (

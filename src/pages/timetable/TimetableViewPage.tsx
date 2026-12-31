@@ -53,16 +53,16 @@ export function TimetableViewPage() {
   }, [profile, student, faculty])
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex items-center justify-between gap-3">
           <div>
             <Link
               to={profile ? getDashboardPath(profile.role) : '/'}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+              className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to Dashboard
+              Dashboard
             </Link>
             <h1 className="text-2xl font-bold text-[#145A43] flex items-center gap-2 mt-1">
               <CalendarDays className="h-6 w-6" />
@@ -72,7 +72,7 @@ export function TimetableViewPage() {
         </div>
 
         {loading ? (
-          <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+          <div className="flow-block quiet text-sm text-[#52635D]">
             Loading timetable...
           </div>
         ) : (
@@ -82,7 +82,7 @@ export function TimetableViewPage() {
               return (
                 <div
                   key={day.num}
-                  className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-3"
+                  className="flow-block space-y-3"
                 >
                   <h2 className="font-bold text-base text-[#145A43] border-b border-[#E5EAE7] pb-2">
                     {day.label}

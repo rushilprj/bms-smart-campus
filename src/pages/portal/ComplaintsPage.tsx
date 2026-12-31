@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, FileText, Loader2, MessageSquareWarning, Send } from 'lucide-react'
@@ -22,7 +23,7 @@ export function ComplaintsPage() {
   const [description, setDescription] = useState('')
   const [file, setFile] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
+  const { clear, report, feedback } = useActionFeedback()
 
   const loadComplaints = useCallback(async () => {
     const { data, error } = await supabase
@@ -30,7 +31,7 @@ export function ComplaintsPage() {
       .select('*, students(full_name, student_id), faculty(full_name)')
       .order('created_at', { ascending: false })
     if (error) {
-      setMsg(error.message)
+      report('list', error.message)
       return
     }
     setComplaints((data as unknown as ComplaintRow[]) ?? [])
@@ -44,7 +45,7 @@ export function ComplaintsPage() {
     e.preventDefault()
     if (!canSend || !subject.trim() || !description.trim()) return
     setBusy(true)
-    setMsg(null)
+    clear()
 
     let attachmentUrl: string | null = null
     if (file) {
@@ -55,7 +56,7 @@ export function ComplaintsPage() {
         .upload(path, file)
       if (upErr) {
         setBusy(false)
-        setMsg(upErr.message)
+        report('complaint', upErr.message)
         return
       }
       attachmentUrl = path
@@ -72,26 +73,26 @@ export function ComplaintsPage() {
 
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      report('complaint', error.message)
       return
     }
     setSubject('')
     setDescription('')
     setFile(null)
-    setMsg('Complaint submitted privately to HOD.')
+    report('complaint', 'Complaint submitted privately to HOD.', true)
     void loadComplaints()
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-4xl mx-auto space-y-6">
         <div>
           <Link
             to={profile ? getDashboardPath(profile.role) : '/'}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+            className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Dashboard
+            Dashboard
           </Link>
           <h1 className="text-2xl font-bold text-[#145A43] flex items-center gap-2 mt-1">
             <MessageSquareWarning className="h-6 w-6" />
@@ -102,16 +103,10 @@ export function ComplaintsPage() {
           </p>
         </div>
 
-        {msg && (
-          <div className="rounded-xl bg-[#FAF9F5] border border-[#C8A45D] px-4 py-3 text-sm text-[#083D30]">
-            {msg}
-          </div>
-        )}
-
         {canSend && (
-          <form
+          <ActionForm onClear={clear}
             onSubmit={handleSubmit}
-            className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-3"
+            className="flow-block space-y-3"
           >
             <h2 className="font-bold text-base text-[#145A43]">Send Complaint</h2>
             <input
@@ -138,6 +133,7 @@ export function ComplaintsPage() {
                 className="block w-full text-sm"
               />
             </label>
+            <ActionFeedback {...feedback('complaint')} />
             <button
               type="submit"
               disabled={busy}
@@ -146,22 +142,23 @@ export function ComplaintsPage() {
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               Send Complaint
             </button>
-          </form>
+          </ActionForm>
         )}
 
+        <ActionFeedback {...feedback('list')} />
         <section className="space-y-3">
           <h2 className="font-bold text-lg">
             {isHod ? 'All Received Complaints' : 'My Submitted Complaints'}
           </h2>
           {complaints.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+            <div className="flow-block quiet text-sm text-[#52635D]">
               No complaints found.
             </div>
           ) : (
             complaints.map((c) => (
               <div
                 key={c.id}
-                className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-1.5 text-sm"
+                className="flow-block record-line space-y-1.5 text-sm"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-bold">{c.subject}</h3>

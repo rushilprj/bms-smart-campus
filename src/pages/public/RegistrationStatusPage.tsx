@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback } from '@/components/ActionForm'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -125,7 +126,7 @@ export function RegistrationStatusPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F7F9F8] text-[#202B27] py-8 px-4">
+    <main className="min-h-screen bg-white text-[#202B27] py-8 px-4">
       <PageMeta
         title="Check Student Application Status | BM SHAH ZILIYA"
         description="Track your B.R.S. admission registration status, view HOD review updates, or resubmit requested corrections at BM SHAH ZILIYA."
@@ -139,7 +140,7 @@ export function RegistrationStatusPage() {
           Back to Student Login
         </Link>
 
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 sm:p-8 shadow-sm space-y-5">
+        <div className="flow-block space-y-5">
           <div className="space-y-1">
             <h1 className="text-xl font-bold text-[#145A43]">Check Application Status</h1>
             <p className="text-sm text-[#52635D]">
@@ -147,19 +148,13 @@ export function RegistrationStatusPage() {
             </p>
           </div>
 
-          {error && (
-            <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-              {error}
-            </div>
-          )}
-
           {resubmitDone && (
             <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-[#145A43]">
               Corrections submitted! Your application is now back in Pending Approval.
             </div>
           )}
 
-          <form onSubmit={handleCheck} className="space-y-3.5">
+          <ActionForm onClear={() => setError(null)} onSubmit={handleCheck} className="space-y-3.5">
             <input
               type="text"
               required
@@ -176,6 +171,7 @@ export function RegistrationStatusPage() {
               onChange={(e) => setPassword(e.target.value)}
               className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
             />
+            <ActionFeedback message={!app ? error : null} />
             <button
               type="submit"
               disabled={loading}
@@ -184,7 +180,7 @@ export function RegistrationStatusPage() {
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <SearchCheck className="h-4 w-4" />}
               Check Status
             </button>
-          </form>
+          </ActionForm>
 
           {app && (
             <div className="pt-4 border-t border-[#E5EAE7] space-y-4">
@@ -259,7 +255,7 @@ export function RegistrationStatusPage() {
               )}
 
               {app.status === 'correction_required' && (
-                <form
+                <ActionForm onClear={() => setError(null)}
                   onSubmit={handleResubmit}
                   className="rounded-xl bg-orange-50 border border-orange-200 p-4 space-y-3 text-sm"
                 >
@@ -290,6 +286,7 @@ export function RegistrationStatusPage() {
                     </label>
                   ))}
 
+                  <ActionFeedback message={error} />
                   <button
                     type="submit"
                     disabled={resubmitting}
@@ -298,7 +295,7 @@ export function RegistrationStatusPage() {
                     {resubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                     Resubmit Corrected Details
                   </button>
-                </form>
+                </ActionForm>
               )}
             </div>
           )}

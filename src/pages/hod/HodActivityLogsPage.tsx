@@ -30,16 +30,16 @@ export function HodActivityLogsPage() {
   }, [roleFilter])
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link
               to="/hod"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+              className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to HOD Dashboard
+              Dashboard
             </Link>
             <h1 className="text-2xl font-bold text-[#145A43]">Activity Logs (HOD Only)</h1>
           </div>
@@ -55,7 +55,7 @@ export function HodActivityLogsPage() {
           </select>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] divide-y divide-[#E5EAE7]">
+        <div className="flow-block divide-y divide-[#E5EAE7]">
           {loading ? (
             <div className="p-6 text-sm text-[#52635D]">Loading logs...</div>
           ) : logs.length === 0 ? (

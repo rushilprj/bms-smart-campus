@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, BookOpen, Calendar, Plus, Trash2 } from 'lucide-react'
@@ -12,7 +13,7 @@ export function HodAcademicsPage() {
   const [years, setYears] = useState<AcademicYear[]>([])
   const [courses, setCourses] = useState<Course[]>([])
   const [subjects, setSubjects] = useState<Subject[]>([])
-  const [msg, setMsg] = useState<string | null>(null)
+  const { clear, report, feedback } = useActionFeedback()
 
   const [newYear, setNewYear] = useState('')
   const [newCourseCode, setNewCourseCode] = useState('')
@@ -45,10 +46,10 @@ export function HodAcademicsPage() {
     e.preventDefault()
     if (!newYear.trim()) return
     const { error } = await supabase.from('academic_years').insert({ name: newYear.trim() })
-    if (error) setMsg(error.message)
+    if (error) report('year', error.message)
     else {
       setNewYear('')
-      setMsg('Academic year added.')
+      report('year', 'Academic year added.', true)
       void loadAll()
     }
   }
@@ -59,7 +60,7 @@ export function HodAcademicsPage() {
       .update({ is_current: false })
       .neq('id', id)
     if (resetErr) {
-      setMsg(resetErr.message)
+      report('year', resetErr.message)
       return
     }
     const { error } = await supabase
@@ -67,10 +68,10 @@ export function HodAcademicsPage() {
       .update({ is_current: true })
       .eq('id', id)
     if (error) {
-      setMsg(error.message)
+      report('year', error.message)
       return
     }
-    setMsg('Current academic year updated.')
+    report('year', 'Current academic year updated.', true)
     void loadAll()
   }
 
@@ -88,7 +89,7 @@ export function HodAcademicsPage() {
       .select()
       .single()
     if (error || !created) {
-      setMsg(error?.message || 'Failed to add course.')
+      report('course', error?.message || 'Failed to add course.')
       return
     }
     const semRows = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({
@@ -97,10 +98,15 @@ export function HodAcademicsPage() {
       academic_year_label:
         n <= 2 ? 'First Year' : n <= 4 ? 'Second Year' : n <= 6 ? 'Third Year' : 'Fourth Year',
     }))
-    await supabase.from('semesters').insert(semRows)
+    const { error: semestersError } = await supabase.from('semesters').insert(semRows)
+    if (semestersError) {
+      report('course', 'Course saved, but the semesters could not be added. ' + semestersError.message)
+      void loadAll()
+      return
+    }
     setNewCourseCode('')
     setNewCourseName('')
-    setMsg('Course and 8 semesters added.')
+    report('course', 'Course and 8 semesters added.', true)
     void loadAll()
   }
 
@@ -113,11 +119,11 @@ export function HodAcademicsPage() {
       name: subName.trim(),
       code: subCode.trim() || null,
     })
-    if (error) setMsg(error.message)
+    if (error) report('subject', error.message)
     else {
       setSubName('')
       setSubCode('')
-      setMsg('Subject added.')
+      report('subject', 'Subject added.', true)
       void loadAll()
     }
   }
@@ -125,44 +131,38 @@ export function HodAcademicsPage() {
   async function handleDeleteSubject(id: string) {
     const { error } = await supabase.from('subjects').delete().eq('id', id)
     if (error) {
-      setMsg(error.message)
+      report('subject', error.message)
       return
     }
-    setMsg('Subject deleted.')
+    report('subject', 'Subject deleted.', true)
     void loadAll()
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-5xl mx-auto space-y-6">
         <div>
           <Link
             to="/hod"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+            className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to HOD Dashboard
+            Dashboard
           </Link>
           <h1 className="text-2xl font-bold text-[#145A43]">Academic &amp; System Configuration</h1>
         </div>
 
-        {msg && (
-          <div className="rounded-xl bg-[#FAF9F5] border border-[#C8A45D] px-4 py-3 text-sm text-[#083D30]">
-            {msg}
-          </div>
-        )}
-
         {/* Academic Years */}
-        <section className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4">
+        <section className="flow-block space-y-4">
           <h2 className="font-bold text-lg flex items-center gap-2">
             <Calendar className="h-5 w-5 text-[#145A43]" />
             Academic Years
           </h2>
-          <form onSubmit={handleAddYear} className="flex flex-wrap gap-2">
+          <ActionForm onClear={clear} onSubmit={handleAddYear} className="flex flex-wrap gap-2">
             <input
               type="text"
               placeholder="e.g. 2027-28"
-              value={newYear}
+              required aria-label="Academic year" value={newYear}
               onChange={(e) => setNewYear(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
             />
@@ -173,7 +173,8 @@ export function HodAcademicsPage() {
               <Plus className="h-4 w-4" />
               Add Year
             </button>
-          </form>
+          <ActionFeedback {...feedback('year')} />
+          </ActionForm>
           <div className="flex flex-wrap gap-2">
             {years.map((y) => (
               <button
@@ -193,18 +194,18 @@ export function HodAcademicsPage() {
         </section>
 
         {/* Courses */}
-        <section className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4">
+        <section className="flow-block space-y-4">
           <h2 className="font-bold text-lg">Courses</h2>
-          <form onSubmit={handleAddCourse} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <ActionForm onClear={clear} onSubmit={handleAddCourse} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input
               placeholder="Course Code (e.g. B.R.S.)"
-              value={newCourseCode}
+              required value={newCourseCode}
               onChange={(e) => setNewCourseCode(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
             />
             <input
               placeholder="Course Full Name"
-              value={newCourseName}
+              required value={newCourseName}
               onChange={(e) => setNewCourseName(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
             />
@@ -215,7 +216,8 @@ export function HodAcademicsPage() {
               <Plus className="h-4 w-4" />
               Add Course
             </button>
-          </form>
+          <ActionFeedback {...feedback('course')} />
+          </ActionForm>
           <div className="space-y-2">
             {courses.map((c) => (
               <div
@@ -231,14 +233,14 @@ export function HodAcademicsPage() {
         </section>
 
         {/* Subjects */}
-        <section className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4">
+        <section className="flow-block space-y-4">
           <h2 className="font-bold text-lg flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-[#145A43]" />
             Subjects (Semester 1–8)
           </h2>
-          <form onSubmit={handleAddSubject} className="grid grid-cols-1 sm:grid-cols-5 gap-3">
+          <ActionForm onClear={clear} onSubmit={handleAddSubject} className="grid grid-cols-1 sm:grid-cols-5 gap-3">
             <select
-              value={subCourseId}
+              required aria-label="Course" value={subCourseId}
               onChange={(e) => setSubCourseId(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
             >
@@ -275,7 +277,8 @@ export function HodAcademicsPage() {
               <Plus className="h-4 w-4" />
               Add Subject
             </button>
-          </form>
+          <ActionFeedback {...feedback('subject')} />
+          </ActionForm>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {subjects.map((sub) => (

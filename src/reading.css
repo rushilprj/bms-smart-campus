@@ -1,0 +1,139 @@
+/* Reading layout shared by the website and portal */
+.public-reading, .b-dash { background:#fff; color:#1d302a }
+.public-reading > :not(.b-home) { max-width:1080px; margin-inline:auto; padding-block:clamp(28px,5vw,64px) }
+.public-reading > div:not(.b-home) > div:first-of-type > .uppercase,
+.public-reading .flow-block > .uppercase {color:#836226;letter-spacing:.12em}
+.public-reading > :not(.b-home) h1 {font:normal clamp(32px,4.3vw,50px)/1.12 Georgia,serif;color:var(--pine);letter-spacing:-.035em;max-width:28ch}
+.public-reading .flow-block > p:not(.uppercase):not(.font-bold),
+.public-reading section > p:not(.uppercase), .public-reading p.leading-relaxed {font-size:1rem;line-height:1.75;color:#405950;max-width:70ch}
+.public-reading .flow-block h2:not(.b-home h2),.public-reading .flow-block h3 {font-size:clamp(1.14rem,2vw,1.38rem);line-height:1.35;letter-spacing:-.02em;color:var(--pine)}
+.public-reading section.flow-block {border-top:1px solid var(--line);padding-block:26px;margin:0}
+.public-reading > :not(.b-home) section.flow-block:first-of-type {margin-top:32px}
+.public-reading .flow-block p a,.public-reading .flow-block a:not([class*="bg-"]) {text-underline-offset:4px}
+.public-reading #brs {row-gap:22px;padding-block:24px;border-block:1px solid var(--line)}
+.public-reading #brs h2 {font-size:1rem}
+.public-reading #brs + section {border-top:0}
+.public-reading .b-home section:not(.hero) {max-width:1200px;width:92%;padding-inline:0;margin-block:0;padding-block:clamp(30px,4vw,54px);border-bottom:1px solid var(--line)}
+.public-reading .b-home section:last-of-type {border:0}
+.public-reading .b-home .campus-columns {gap:clamp(28px,5vw,84px)}
+.public-reading .campus-columns p:not(.uppercase) {max-width:54ch}
+.public-reading .campus-columns a,.public-reading section > div > a {min-height:40px}
+.public-reading .notice-feed {column-gap:40px;row-gap:22px}
+.public-reading .notice-feed .flow-block, .public-reading article.flow-block {padding-block:16px;border-top:1px solid var(--line)}
+.photo-entry img {border-radius:12px}
+.flow-block {min-width:0;overflow-wrap:anywhere}
+.flow-block.quiet {color:#586d64;padding:8px 0;font-size:.96rem}
+.public-reading .photo-entry :is(p,h3) {line-height:1.5}
+.public-reading .directory-entry img {object-fit:cover}
+.public-reading .b-home .photo-entry > div:last-child {padding-inline:0}
+@media(min-width:768px) {
+  .public-reading section.flow-block[id]:not(#brs) {display:grid;grid-template-columns:minmax(180px,27%) 1fr;column-gap:36px;align-items:start}
+  .public-reading section.flow-block[id] > h2 {margin:0}
+  .public-reading section.flow-block[id] > :not(h2){grid-column:2}
+}
+@media(max-width:767px) {
+  .public-reading > div:not(.b-home) {padding-inline:20px}
+  .public-reading section.flow-block {padding-block:21px}
+  .public-reading .b-home section:not(.hero) {width:90%}
+  .public-reading .b-home section:not(.hero) h2 {font-size:1.75rem;line-height:1.14}
+  .public-reading .b-home section:not(.hero) > div.flex:first-child {flex-wrap:wrap;gap:6px 14px}
+  .public-reading .campus-columns > .flow-block + .flow-block {border-top:1px solid var(--line);padding-top:26px}
+}
+
+/* One navigation frame for all authenticated pages. */
+.b-dash { min-height:100dvh; display:flex; align-items:stretch }
+.portal-rail { display:none }
+.portal-main { width:100%; max-width:1280px; min-width:0; padding:24px clamp(16px,4vw,48px) calc(104px + env(safe-area-inset-bottom)); margin-inline:auto }
+.portal-main > * + * {margin-top:28px}
+.portal-main .portal-page > div {margin-inline:0;max-width:100%}
+.portal-main .portal-page:has(form) > div {max-width:1100px}
+.portal-main h1 {font-size:clamp(1.5rem,2.5vw,2.1rem);letter-spacing:-.035em;color:var(--pine);line-height:1.2;margin:6px 0}
+.portal-page h2,.portal-main .b-panels h2,.portal-main section h2 {font-size:1.13rem;line-height:1.32;font-weight:650;color:#143f33;letter-spacing:-.018em}
+.portal-page .crumb {color:#516e64;min-height:36px;font-size:.9rem;font-weight:500}
+.portal-page form.flow-block, .portal-page section.flow-block, .portal-page .field-grid, .portal-page .record-line, .portal-page .flow-block + .flow-block:not(.quiet),
+.portal-main > section.flow-block, .b-panels > .flow-block {border-top:1px solid #dce6e0;padding-block:22px 6px}
+.portal-page .record-line, .portal-page .flow-block + .record-line {margin-block:0; padding-block:16px}
+.portal-page .record-line p {line-height:1.55}
+.portal-page .record-line .truncate {white-space:normal; overflow-wrap:anywhere}
+.portal-page .text-xs:not(button,span,a) {font-size:.875rem}
+.portal-page :is(a,button) {overflow-wrap:normal;line-height:1.35}
+.portal-page :is(input,select,textarea),.b-form :is(input,select,textarea) {min-width:0;max-width:100%;border-radius:9px}
+.portal-page :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea) {background-color:#fcfdfc;border-color:#cddbd4}
+.portal-page :is(input,textarea,select):focus,.b-form :is(input,textarea,select):focus {outline:2px solid #1f6e51;outline-offset:1px}
+.portal-page form label,.b-form label {color:#25493e;font-size:.95rem}
+.portal-page .fixed.inset-0 > :is(div,form) {max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+.portal-page .fixed.inset-0 {z-index:60}
+.portal-page .summary-strip,.portal-stats {background:#f3f8f5;border-block:1px solid #dce9e1;gap:0}
+.portal-page .summary-strip > .flow-block,.b-dash .portal-stats .b-stat {background:transparent;box-shadow:none;border:0;border-radius:0;min-width:0;padding:18px;line-height:1.45}
+.portal-page .summary-strip > .flow-block > p:first-child {font-size:.875rem;color:#415e51}
+.b-dash .portal-stats .b-stat:hover {background:#e7f2eb;transform:none}
+.b-dash .b-sem {padding-block:12px;background:#f5f8f6}
+.b-dash .portal-main > header {box-shadow:none;border-radius:0}
+.b-dash .portal-main > section.flow-block {border:0;padding-top:6px}
+.b-dash .b-sem {background:transparent;border-left:1px solid var(--line)}
+.b-dash .b-sem:first-child {border:0}
+.b-dash .b-sem p:first-of-type {font-size:.875rem}
+.b-dash .b-sem p:last-of-type {font-size:1.35rem}
+@media(max-width:639px){.b-dash .b-sem:nth-child(5){border:0}}
+.b-dash .b-panels {gap:32px}
+.b-dash .b-panels h2 {font-size:1.1rem}
+.b-dash .b-panels > div > p {padding:8px 0;font-size:.95rem}
+.feed-line {padding-block:10px;line-height:1.55}
+.feed-line + .feed-line {border-top:1px solid var(--line)}
+.b-dash nav.fixed {background:#fff;box-shadow:0 -2px 14px #0c3a2710;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+.b-dash nav.fixed :is([aria-current],button[data-current]),.portal-sheet [aria-current] {color:#0a543c;background:#e3f1e9;font-weight:700}
+.b-dash nav.fixed span {font-size:clamp(11px,3vw,13px);white-space:normal;overflow:visible;line-height:1.22;letter-spacing:0}
+.portal-sheet {position:fixed;background:white;width:min(100%,650px);max-width:100%;max-height:82dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:22px 22px 0 0;margin:auto auto 0;inset:auto 0 0;padding-bottom:env(safe-area-inset-bottom);color:#132e23}
+.portal-sheet::backdrop {background:#092d2390}
+body:has(.portal-sheet[open]) {overflow:hidden}
+.portal-sheet a {overflow-wrap:normal}
+.portal-sheet svg {flex-shrink:0}
+@media(min-width:1024px) {
+  .portal-main {padding:34px clamp(28px,3.7vw,60px) 64px}
+  .portal-rail {display:block;background:#f5f9f6;border-right:1px solid var(--line);width:clamp(230px,18vw,268px);flex:none}
+  .b-dash .portal-rail .rail-inner {position:sticky;top:0;max-height:100dvh;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;overflow-y:auto;overscroll-behavior:contain;padding:22px 14px}
+  .portal-rail .rail-inner > div > a {margin-bottom:22px}
+  .portal-rail nav a {font-size:.94rem;min-height:42px;border-radius:9px}
+  .portal-rail nav a:not([aria-current]):hover {background:#e3eee7}
+  .portal-rail nav svg {height:18px;width:18px}
+  .portal-rail .rail-inner > button {flex:none}
+}
+@media(max-width:700px) {
+  .portal-main {padding-top:14px}
+  .portal-main > * + * {margin-top:21px}
+  .portal-page :is(form,.flow-block,.grid) > * {min-width:0}
+  .portal-page .grid :is(input:not([type=checkbox],[type=radio]),select,textarea) {font-size:16px}
+  .portal-page .grid select {width:100%}
+  .portal-page .fixed.inset-0 > :is(div,form) {padding:16px}
+  .portal-page .summary-strip > .flow-block,.b-dash .portal-stats .b-stat {padding:13px}
+  .b-dash .b-panels {gap:18px}
+  .portal-main .portal-page section,.portal-main > section.flow-block {padding-inline:0}
+  .portal-page .flex:has(> button:not(:only-child)) {flex-wrap:wrap}
+  .portal-sheet > div {padding:16px}
+  .portal-sheet a {padding-inline:9px}
+}
+@media print {
+  .portal-rail,.b-dash nav.fixed,.portal-sheet,.portal-page .crumb,.portal-page button {display:none!important}
+  .portal-main {padding:0;max-width:none}
+}
+
+/* Focus stays close to the action. The field link lets the user jump back. */
+.action-feedback {display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;width:100%;grid-column:1/-1;flex-basis:100%;padding:11px 14px;background:#fff3ee;border-left:3px solid #bc4026;color:#922d1c;font-size:.94rem;line-height:1.5;scroll-margin-block:20px 118px}
+.action-feedback > svg {flex:none;align-self:flex-start;margin-top:2px}
+.action-feedback > span {flex:1 1 12rem;overflow-wrap:anywhere}
+.action-feedback > button {font-weight:650;text-decoration:underline;text-underline-offset:3px;min-height:36px}
+.action-feedback.saved {color:#0f583c;background:#ebf8f0;border-color:#247754}
+.portal-main form button[type=submit] {scroll-margin-block:10px calc(92px + env(safe-area-inset-bottom))}
+.portal-page .fixed form button[type=submit] {scroll-margin-block:12px}
+.b-form button[type=submit] {scroll-margin-bottom:20px}
+form :is(input,select,textarea)[aria-invalid="true"] {border-color:#b84228!important;background:#fffaf8!important;box-shadow:0 0 0 1px #b84228}
+.b-form .flow-block {padding-top:8px}
+.b-form .review-section {padding-block:16px;border-top:1px solid var(--line)}
+.b-form .review-section p {font-size:.95rem;line-height:1.65}
+.b-form label span.font-medium {display:block;margin-bottom:6px}
+.b-form label input,.b-form label select {border-color:#c6d5ce}
+.b-form .action-feedback + div {border-top:none;padding-top:0}
+@media(max-width:420px){
+  .b-form button {padding-inline:12px;font-size:.91rem}
+  .b-form .action-feedback + div {gap:6px;flex-wrap:wrap}
+}

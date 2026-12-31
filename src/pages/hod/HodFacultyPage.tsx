@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -34,7 +35,7 @@ export function HodFacultyPage() {
   const [subjects, setSubjects] = useState<SubjectRow[]>([])
   const [semTeachers, setSemTeachers] = useState<SemTeacherRow[]>([])
   const [assignments, setAssignments] = useState<AssignmentRow[]>([])
-  const [msg, setMsg] = useState<string | null>(null)
+  const { clear, report, feedback } = useActionFeedback()
   const [busy, setBusy] = useState(false)
 
   // Add Faculty Modal
@@ -80,7 +81,7 @@ export function HodFacultyPage() {
     ])
     const err = fRes.error || cRes.error || sRes.error || stRes.error || aRes.error
     if (err) {
-      setMsg(err.message)
+      report('list', err.message)
       return
     }
     setFacultyList(fRes.data ?? [])
@@ -96,13 +97,13 @@ export function HodFacultyPage() {
 
   async function handleCreateFaculty(e: FormEvent) {
     e.preventDefault()
-    setMsg(null)
+    clear()
     if (!/^[0-9]{10}$/.test(addForm.mobile_number.trim())) {
-      setMsg('Mobile Number must be exactly 10 digits.')
+      report('create', 'Mobile Number must be exactly 10 digits.')
       return
     }
     if (addForm.password.length < 8) {
-      setMsg('Password must be at least 8 characters.')
+      report('create', 'Password must be at least 8 characters.')
       return
     }
 
@@ -112,7 +113,7 @@ export function HodFacultyPage() {
       const up = await uploadPublicFile('faculty-photos', 'profiles', photoFile)
       if (up.error) {
         setBusy(false)
-        setMsg(up.error)
+        report('create', up.error)
         return
       }
       photoUrl = up.url
@@ -128,7 +129,7 @@ export function HodFacultyPage() {
     setBusy(false)
 
     if (error || !data?.ok) {
-      setMsg(data?.error || error?.message || 'Failed to create faculty account.')
+      report('create', data?.error || error?.message || 'Failed to create faculty account.')
       return
     }
 
@@ -151,7 +152,7 @@ export function HodFacultyPage() {
       residential_address: '',
       teaching_experience: '',
     })
-    setMsg('Faculty account created successfully.')
+    report('list', 'Faculty account created successfully.', true)
     void loadAll()
   }
 
@@ -163,10 +164,10 @@ export function HodFacultyPage() {
     })
     setBusy(false)
     if (error || !data?.ok) {
-      setMsg(data?.error || error?.message || 'Unable to update status.')
+      report('list', data?.error || error?.message || 'Unable to update status.')
       return
     }
-    setMsg(`Faculty marked as ${next}.`)
+    report('list', `Faculty marked as ${next}.`, true)
     void loadAll()
   }
 
@@ -193,19 +194,19 @@ export function HodFacultyPage() {
       .eq('id', selectedFac.id)
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      report('edit', error.message)
       return
     }
     setModalMode(null)
     setSelectedFac(null)
-    setMsg('Faculty profile updated.')
+    report('list', 'Faculty profile updated.', true)
     void loadAll()
   }
 
   async function handleResetPassword(e: FormEvent) {
     e.preventDefault()
     if (!selectedFac?.user_id || newPassword.length < 8) {
-      setMsg('Password must be at least 8 characters.')
+      report('password', 'Password must be at least 8 characters.')
       return
     }
     setBusy(true)
@@ -218,13 +219,13 @@ export function HodFacultyPage() {
     })
     setBusy(false)
     if (error || !data?.ok) {
-      setMsg(data?.error || error?.message || 'Failed to reset password.')
+      report('password', data?.error || error?.message || 'Failed to reset password.')
       return
     }
     setModalMode(null)
     setSelectedFac(null)
     setNewPassword('')
-    setMsg('Faculty password updated directly by HOD.')
+    report('list', 'Faculty password updated directly by HOD.', true)
   }
 
   async function handleAssignSemesterTeacher(courseId: string, semNum: number, facultyId: string) {
@@ -240,10 +241,10 @@ export function HodFacultyPage() {
     )
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      report('allocation', error.message)
       return
     }
-    setMsg(`Semester ${semNum} Teacher updated.`)
+    report('allocation', `Semester ${semNum} Teacher updated.`, true)
     void loadAll()
   }
 
@@ -258,20 +259,20 @@ export function HodFacultyPage() {
     })
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      report('subject', error.message)
       return
     }
-    setMsg('Subject assigned to faculty.')
+    report('subject', 'Subject assigned to faculty.', true)
     void loadAll()
   }
 
   async function handleRemoveAssignment(id: string) {
     const { error } = await supabase.from('faculty_subject_assignments').delete().eq('id', id)
     if (error) {
-      setMsg(error.message)
+      report('subject', error.message)
       return
     }
-    setMsg('Subject assignment removed.')
+    report('subject', 'Subject assignment removed.', true)
     void loadAll()
   }
 
@@ -280,22 +281,22 @@ export function HodFacultyPage() {
   const semSubjects = subjects.filter((s) => String(s.semester_number) === assignSem)
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link
               to="/hod"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+              className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to HOD Dashboard
+              Dashboard
             </Link>
             <h1 className="text-2xl font-bold text-[#145A43]">Faculty Management &amp; Allocations</h1>
           </div>
           <button
             type="button"
-            onClick={() => setShowAdd(true)}
+            onClick={() => { clear(); setShowAdd(true) }}
             className="min-h-[44px] px-4 rounded-xl bg-[#145A43] hover:bg-[#083D30] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
           >
             <UserPlus className="h-4 w-4" />
@@ -303,16 +304,12 @@ export function HodFacultyPage() {
           </button>
         </div>
 
-        {msg && (
-          <div className="rounded-xl bg-[#FAF9F5] border border-[#C8A45D] px-4 py-3 text-sm text-[#083D30]">
-            {msg}
-          </div>
-        )}
+        <ActionFeedback {...feedback('list')} />
 
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() => setTab('faculty')}
+            onClick={() => { clear(); setTab('faculty') }}
             className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-2 cursor-pointer ${
               tab === 'faculty' ? 'bg-[#145A43] text-white' : 'bg-white border border-[#E5EAE7]'
             }`}
@@ -322,7 +319,7 @@ export function HodFacultyPage() {
           </button>
           <button
             type="button"
-            onClick={() => setTab('semester_teachers')}
+            onClick={() => { clear(); setTab('semester_teachers') }}
             className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-2 cursor-pointer ${
               tab === 'semester_teachers'
                 ? 'bg-[#145A43] text-white'
@@ -334,7 +331,7 @@ export function HodFacultyPage() {
           </button>
           <button
             type="button"
-            onClick={() => setTab('subjects')}
+            onClick={() => { clear(); setTab('subjects') }}
             className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-2 cursor-pointer ${
               tab === 'subjects' ? 'bg-[#145A43] text-white' : 'bg-white border border-[#E5EAE7]'
             }`}
@@ -347,14 +344,14 @@ export function HodFacultyPage() {
         {tab === 'faculty' && (
           <div className="space-y-3">
             {facultyList.length === 0 ? (
-              <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+              <div className="flow-block quiet text-sm text-[#52635D]">
                 No faculty accounts created yet. Click &ldquo;Add Faculty&rdquo; to create one.
               </div>
             ) : (
               facultyList.map((f) => (
                 <div
                   key={f.id}
-                  className="bg-white rounded-2xl border border-[#E5EAE7] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                  className="flow-block record-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="h-12 w-12 rounded-xl bg-[#FAF9F5] border border-[#E5EAE7] overflow-hidden flex items-center justify-center shrink-0">
@@ -394,6 +391,7 @@ export function HodFacultyPage() {
                       onClick={() => {
                         setSelectedFac(f)
                         setEditForm(f)
+                        clear()
                         setModalMode('edit')
                       }}
                       className="min-h-[40px] px-3 rounded-xl border border-[#E5EAE7] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
@@ -406,6 +404,7 @@ export function HodFacultyPage() {
                       onClick={() => {
                         setSelectedFac(f)
                         setNewPassword('')
+                        clear()
                         setModalMode('password')
                       }}
                       className="min-h-[40px] px-3 rounded-xl border border-[#E5EAE7] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
@@ -433,7 +432,7 @@ export function HodFacultyPage() {
         )}
 
         {tab === 'semester_teachers' && selectedCourse && (
-          <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4">
+          <div className="flow-block space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-bold text-lg text-[#145A43]">
                 Semester Teacher Allocation ({selectedCourse.code})
@@ -451,6 +450,7 @@ export function HodFacultyPage() {
                 ))}
               </select>
             </div>
+            <ActionFeedback {...feedback('allocation')} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => {
                 const current = semTeachers.find(
@@ -485,15 +485,15 @@ export function HodFacultyPage() {
 
         {tab === 'subjects' && (
           <div className="space-y-6">
-            <form
+            <ActionForm onClear={clear}
               onSubmit={handleAssignSubject}
-              className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4"
+              className="flow-block space-y-4"
             >
               <h2 className="font-bold text-lg text-[#145A43]">Assign Subject to Faculty</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <select
                   required
-                  value={assignFacId}
+                  aria-label="Faculty" value={assignFacId}
                   onChange={(e) => setAssignFacId(e.target.value)}
                   className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
                 >
@@ -516,7 +516,7 @@ export function HodFacultyPage() {
                 </select>
                 <select
                   required
-                  value={assignSubId}
+                  aria-label="Subject" value={assignSubId}
                   onChange={(e) => setAssignSubId(e.target.value)}
                   className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
                 >
@@ -526,6 +526,7 @@ export function HodFacultyPage() {
                   ))}
                 </select>
               </div>
+              <ActionFeedback {...feedback('subject')} />
               <button
                 type="submit"
                 disabled={busy}
@@ -534,9 +535,9 @@ export function HodFacultyPage() {
                 <Plus className="h-4 w-4" />
                 Assign Subject
               </button>
-            </form>
+            </ActionForm>
 
-            <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-3">
+            <div className="flow-block space-y-3">
               <h3 className="font-bold text-base">Current Allocations</h3>
               {assignments.length === 0 ? (
                 <p className="text-sm text-[#52635D]">No subject allocations yet.</p>
@@ -572,7 +573,7 @@ export function HodFacultyPage() {
       {/* Add Faculty Modal (8 Required + 8 Optional) */}
       {showAdd && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
-          <form
+          <ActionForm onClear={clear}
             onSubmit={handleCreateFaculty}
             className="bg-white rounded-2xl border border-[#E5EAE7] max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto"
           >
@@ -580,7 +581,7 @@ export function HodFacultyPage() {
               <h2 className="font-bold text-lg text-[#145A43]">Add Faculty Account</h2>
               <button
                 type="button"
-                onClick={() => setShowAdd(false)}
+                onClick={() => { clear(); setShowAdd(false) }}
                 className="h-9 w-9 rounded-lg hover:bg-[#F7F9F8] flex items-center justify-center"
               >
                 <X className="h-5 w-5" />
@@ -625,7 +626,7 @@ export function HodFacultyPage() {
                 required
                 maxLength={10}
                 placeholder="Mobile Number (10 digits) *"
-                value={addForm.mobile_number}
+                pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={addForm.mobile_number}
                 onChange={(e) =>
                   setAddForm((p) => ({ ...p, mobile_number: e.target.value.replace(/\D/g, '') }))
                 }
@@ -634,7 +635,7 @@ export function HodFacultyPage() {
               <input
                 required
                 type="date"
-                value={addForm.joining_date}
+                aria-label="Joining date" value={addForm.joining_date}
                 onChange={(e) => setAddForm((p) => ({ ...p, joining_date: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
               />
@@ -715,10 +716,11 @@ export function HodFacultyPage() {
               </label>
             </div>
 
+            <ActionFeedback {...feedback('create')} />
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
-                onClick={() => setShowAdd(false)}
+                onClick={() => { clear(); setShowAdd(false) }}
                 className="min-h-[44px] px-4 rounded-xl border border-[#E5EAE7] text-sm font-semibold"
               >
                 Cancel
@@ -732,32 +734,32 @@ export function HodFacultyPage() {
                 Create Faculty
               </button>
             </div>
-          </form>
+          </ActionForm>
         </div>
       )}
 
       {/* Edit / Password Modal */}
       {selectedFac && modalMode === 'edit' && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <form
+          <ActionForm onClear={clear}
             onSubmit={handleSaveEdit}
             className="bg-white rounded-2xl border border-[#E5EAE7] max-w-lg w-full p-6 space-y-4"
           >
             <h2 className="font-bold text-lg text-[#145A43]">Edit Faculty: {selectedFac.full_name}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <input
+              <input required
                 placeholder="Surname"
                 value={editForm.surname || ''}
                 onChange={(e) => setEditForm((p) => ({ ...p, surname: e.target.value }))}
                 className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
               />
-              <input
+              <input required
                 placeholder="First Name"
                 value={editForm.first_name || ''}
                 onChange={(e) => setEditForm((p) => ({ ...p, first_name: e.target.value }))}
                 className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
               />
-              <input
+              <input required
                 placeholder="Middle Name"
                 value={editForm.middle_name || ''}
                 onChange={(e) => setEditForm((p) => ({ ...p, middle_name: e.target.value }))}
@@ -782,10 +784,11 @@ export function HodFacultyPage() {
                 className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
               />
             </div>
+            <ActionFeedback {...feedback('edit')} />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setModalMode(null)}
+                onClick={() => { clear(); setModalMode(null) }}
                 className="min-h-[42px] px-4 rounded-xl border border-[#E5EAE7] text-sm font-semibold"
               >
                 Cancel
@@ -798,13 +801,13 @@ export function HodFacultyPage() {
                 Save Changes
               </button>
             </div>
-          </form>
+          </ActionForm>
         </div>
       )}
 
       {selectedFac && modalMode === 'password' && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <form
+          <ActionForm onClear={clear}
             onSubmit={handleResetPassword}
             className="bg-white rounded-2xl border border-[#E5EAE7] max-w-md w-full p-6 space-y-4"
           >
@@ -820,10 +823,11 @@ export function HodFacultyPage() {
               onChange={(e) => setNewPassword(e.target.value)}
               className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
             />
+            <ActionFeedback {...feedback('password')} />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => setModalMode(null)}
+                onClick={() => { clear(); setModalMode(null) }}
                 className="min-h-[42px] px-4 rounded-xl border border-[#E5EAE7] text-sm font-semibold"
               >
                 Cancel
@@ -836,7 +840,7 @@ export function HodFacultyPage() {
                 Update Password
               </button>
             </div>
-          </form>
+          </ActionForm>
         </div>
       )}
     </div>

@@ -96,15 +96,15 @@ export function HomePage() {
         </div>
 
         {notices.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+          <div className="flow-block quiet text-sm text-[#52635D]">
 {state==="loading"?"Checking for updates…":state==="error"?"Notice board unavailable.":"No new public notices."} <Link to="/registration-status" className="underline">Check application status</Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="notice-feed grid grid-cols-1 md:grid-cols-2 gap-4">
             {notices.map((notice) => (
               <div
                 key={notice.id}
-                className="bg-white rounded-2xl border border-[#E5EAE7] p-5 shadow-sm space-y-2"
+                className="flow-block space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#FAF9F5] border border-[#C8A45D]/40 text-[#083D30]">
@@ -125,8 +125,8 @@ export function HomePage() {
       </section>
 
       {/* 3. About College & Principal's Message Preview */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 sm:p-8 shadow-sm space-y-4">
+      <section className="campus-columns max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="flow-block space-y-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">
             About College
           </p>
@@ -145,7 +145,7 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className="bg-[#FAF9F5] rounded-2xl border border-[#E5EAE7] p-6 sm:p-8 space-y-4">
+        <div className="flow-block space-y-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">
             Principal&apos;s Message
           </p>
@@ -166,9 +166,9 @@ Read the Principal’s welcome to students and families joining our community in
       </section>
 
       {/* 4. B.R.S. Course & Campus Facilities Preview */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section className="campus-columns max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-6">
         <h2 className="sr-only">Academics &amp; Campus Overview</h2>
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 shadow-sm space-y-4">
+        <div className="flow-block space-y-4">
           <div className="h-11 w-11 rounded-xl bg-[#145A43]/10 text-[#145A43] flex items-center justify-center">
             <BookOpen className="h-5 w-5" />
           </div>
@@ -187,7 +187,7 @@ Read the Principal’s welcome to students and families joining our community in
           </Link>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 shadow-sm space-y-4">
+        <div className="flow-block space-y-4">
           <div className="h-11 w-11 rounded-xl bg-[#C8A45D]/15 text-[#083D30] flex items-center justify-center">
             <Building2 className="h-5 w-5" />
           </div>
@@ -224,7 +224,7 @@ Read the Principal’s welcome to students and families joining our community in
         </div>
 
         {faculty.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D] flex items-center gap-3">
+          <div className="flow-block quiet text-sm text-[#52635D] flex items-center gap-3">
             <Users className="h-5 w-5 text-[#145A43]" />
             
           </div>
@@ -233,7 +233,7 @@ Read the Principal’s welcome to students and families joining our community in
             {faculty.map((member) => (
               <div
                 key={member.id}
-                className="bg-white rounded-2xl border border-[#E5EAE7] p-4 text-center space-y-3 shadow-sm"
+                className="flow-block directory-entry text-center space-y-3"
               >
                 <div className="w-20 h-20 mx-auto rounded-full overflow-hidden bg-[#FAF9F5] border border-[#E5EAE7] flex items-center justify-center">
                   {member.photo_url ? (
@@ -281,7 +281,7 @@ Read the Principal’s welcome to students and families joining our community in
               <Link
                 key={album.id}
                 to={`/gallery?album=${album.id}`}
-                className="group bg-white rounded-2xl border border-[#E5EAE7] overflow-hidden shadow-sm"
+                className="group flow-block photo-entry overflow-hidden"
               >
                 <div className="aspect-[4/3] bg-[#FAF9F5] overflow-hidden">
                   {album.cover_image_url ? (
@@ -312,7 +312,7 @@ Read the Principal’s welcome to students and families joining our community in
 
       {/* 7. Contact Preview */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="flow-block flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">
               Reach Us

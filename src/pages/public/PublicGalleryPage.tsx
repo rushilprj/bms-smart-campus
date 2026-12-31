@@ -75,7 +75,7 @@ export function PublicGalleryPage() {
           </button>
 
           {photos.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+            <div className="flow-block quiet text-sm text-[#52635D]">
               No photos in this album yet.
             </div>
           ) : (
@@ -98,11 +98,11 @@ export function PublicGalleryPage() {
           )}
         </div>
       ) : loading ? (
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+        <div className="flow-block quiet text-sm text-[#52635D]">
           Loading albums...
         </div>
       ) : albums.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+        <div className="flow-block quiet text-sm text-[#52635D]">
           <h2 className="font-semibold text-lg">Campus archive</h2><div className="grid grid-cols-2 gap-3 mt-4">{["gate","campus","field","spinning"].map(name=><button key={name} onClick={()=>setLightboxUrl("/"+name+".jpg")}><img className="w-full rounded-xl aspect-[3/2] object-cover" alt={"Ziliya · "+name} src={"/"+name+".jpg"}/></button>)}</div>
         </div>
       ) : (
@@ -112,7 +112,7 @@ export function PublicGalleryPage() {
               key={album.id}
               type="button"
               onClick={() => setSearchParams({ album: album.id })}
-              className="text-left bg-white rounded-2xl border border-[#E5EAE7] overflow-hidden shadow-sm cursor-pointer"
+              className="text-left flow-block photo-entry overflow-hidden cursor-pointer"
             >
               <div className="aspect-[4/3] bg-[#FAF9F5]">
                 {album.cover_image_url ? (

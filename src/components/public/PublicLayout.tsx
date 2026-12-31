@@ -266,7 +266,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1">{children}</main>
+      <main className="public-reading flex-1">{children}</main>
 
       {/* Website Footer */}
       <footer className="bg-[#083D30] text-white mt-16">

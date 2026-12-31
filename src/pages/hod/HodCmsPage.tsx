@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ImagePlus, Loader2, Plus, Save, Trash2, Users, Images, MapPin } from 'lucide-react'
@@ -22,7 +23,7 @@ export function HodCmsPage() {
   const [albumPhotos, setAlbumPhotos] = useState<Photo[]>([])
   const [contact, setContact] = useState<ContactInfo | null>(null)
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
+  const { clear, report, feedback } = useActionFeedback()
 
   // Banner form state
   const [bTitle, setBTitle] = useState('')
@@ -87,17 +88,17 @@ export function HodCmsPage() {
   async function handleAddBanner(e: FormEvent) {
     e.preventDefault()
     if (!bDesktopFile || !bMobileFile) {
-      setMsg('Please upload both Desktop (1920×800) and Mobile (1080×1350) banner images.')
+      report('banner', 'Please upload both Desktop (1920×800) and Mobile (1080×1350) banner images.')
       return
     }
     setBusy(true)
-    setMsg(null)
+    clear()
     const [dUp, mUp] = await Promise.all([
       uploadPublicFile('cms-media', 'banners/desktop', bDesktopFile),
       uploadPublicFile('cms-media', 'banners/mobile', bMobileFile),
     ])
     if (!dUp.url || !mUp.url) {
-      setMsg(dUp.error || mUp.error || 'Failed to upload banner images.')
+      report('banner', dUp.error || mUp.error || 'Failed to upload banner images.')
       setBusy(false)
       return
     }
@@ -113,7 +114,7 @@ export function HodCmsPage() {
     })
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      report('banner', error.message)
       return
     }
     setBTitle('')
@@ -122,17 +123,17 @@ export function HodCmsPage() {
     setBBtnLink('')
     setBDesktopFile(null)
     setBMobileFile(null)
-    setMsg('Banner added successfully.')
+    report('banner', 'Banner added successfully.', true)
     void loadAll()
   }
 
   async function handleDeleteBanner(id: string) {
     const { error } = await supabase.from('cms_banners').delete().eq('id', id)
     if (error) {
-      setMsg(error.message)
+      report('banner', error.message)
       return
     }
-    setMsg('Banner deleted.')
+    report('banner', 'Banner deleted.', true)
     void loadAll()
   }
 
@@ -140,12 +141,12 @@ export function HodCmsPage() {
     e.preventDefault()
     if (!fName.trim() || !fDesig.trim()) return
     setBusy(true)
-    setMsg(null)
+    clear()
     let photoUrl: string | null = null
     if (fPhotoFile) {
       const up = await uploadPublicFile('cms-media', 'public-faculty', fPhotoFile)
       if (up.error) {
-        setMsg(up.error)
+        report('staff', up.error)
         setBusy(false)
         return
       }
@@ -159,23 +160,23 @@ export function HodCmsPage() {
     })
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      report('staff', error.message)
       return
     }
     setFName('')
     setFDesig('')
     setFPhotoFile(null)
-    setMsg('Public faculty profile added.')
+    report('staff', 'Public faculty profile added.', true)
     void loadAll()
   }
 
   async function handleDeleteFaculty(id: string) {
     const { error } = await supabase.from('cms_public_faculty').delete().eq('id', id)
     if (error) {
-      setMsg(error.message)
+      report('staff', error.message)
       return
     }
-    setMsg('Public faculty profile deleted.')
+    report('staff', 'Public faculty profile deleted.', true)
     void loadAll()
   }
 
@@ -183,12 +184,12 @@ export function HodCmsPage() {
     e.preventDefault()
     if (!aTitle.trim()) return
     setBusy(true)
-    setMsg(null)
+    clear()
     let coverUrl: string | null = null
     if (aCoverFile) {
       const up = await uploadPublicFile('cms-media', 'gallery/covers', aCoverFile)
       if (up.error) {
-        setMsg(up.error)
+        report('album', up.error)
         setBusy(false)
         return
       }
@@ -205,25 +206,25 @@ export function HodCmsPage() {
       .single()
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      report('album', error.message)
       return
     }
     setATitle('')
     setADate('')
     setACoverFile(null)
     setSelectedAlbumId(data.id)
-    setMsg('Gallery album created.')
+    report('album', 'Gallery album created.', true)
     void loadAll()
   }
 
   async function handleUploadAlbumPhotos(files: FileList | null) {
     if (!files || !selectedAlbumId) return
     setBusy(true)
-    setMsg(null)
+    clear()
     for (const file of Array.from(files)) {
       const up = await uploadPublicFile('cms-media', `gallery/${selectedAlbumId}`, file)
       if (up.error) {
-        setMsg(up.error)
+        report('photos', up.error)
         setBusy(false)
         return
       }
@@ -233,7 +234,7 @@ export function HodCmsPage() {
           photo_url: up.url,
         })
         if (insErr) {
-          setMsg(insErr.message)
+          report('photos', insErr.message)
           setBusy(false)
           return
         }
@@ -245,10 +246,10 @@ export function HodCmsPage() {
       .eq('album_id', selectedAlbumId)
       .order('created_at', { ascending: true })
     if (error) {
-      setMsg(error.message)
+      report('photos', error.message)
     } else {
       setAlbumPhotos(data ?? [])
-      setMsg('Photos uploaded to album.')
+      report('photos', 'Photos uploaded to album.', true)
     }
     setBusy(false)
   }
@@ -256,28 +257,28 @@ export function HodCmsPage() {
   async function handleDeleteAlbum(id: string) {
     const { error } = await supabase.from('cms_gallery_albums').delete().eq('id', id)
     if (error) {
-      setMsg(error.message)
+      report('album', error.message)
       return
     }
     if (selectedAlbumId === id) setSelectedAlbumId(null)
-    setMsg('Gallery album deleted.')
+    report('album', 'Gallery album deleted.', true)
     void loadAll()
   }
 
   async function handleDeletePhoto(id: string) {
     const { error } = await supabase.from('cms_gallery_photos').delete().eq('id', id)
     if (error) {
-      setMsg(error.message)
+      report('photos', error.message)
       return
     }
     setAlbumPhotos((prev) => prev.filter((p) => p.id !== id))
-    setMsg('Photo deleted.')
+    report('photos', 'Photo deleted.', true)
   }
 
   async function handleSaveContact(e: FormEvent) {
     e.preventDefault()
     setBusy(true)
-    setMsg(null)
+    clear()
     if (!contact) {
       const { data, error } = await supabase
         .from('cms_contact_info')
@@ -291,11 +292,11 @@ export function HodCmsPage() {
         .single()
       setBusy(false)
       if (error) {
-        setMsg(error.message)
+        report('contact', error.message)
         return
       }
       setContact(data)
-      setMsg('Contact information saved.')
+      report('contact', 'Contact information saved.', true)
       return
     }
     const { error } = await supabase
@@ -309,7 +310,7 @@ export function HodCmsPage() {
       })
       .eq('id', contact.id)
     setBusy(false)
-    setMsg(error ? error.message : 'Contact information updated.')
+    report('contact', error ? error.message : 'Contact information updated.', !error)
   }
 
   const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
@@ -320,16 +321,16 @@ export function HodCmsPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <Link
               to="/hod"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+              className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to HOD Dashboard
+              Dashboard
             </Link>
             <h1 className="text-2xl font-bold text-[#145A43]">Website CMS (HOD Only)</h1>
           </div>
@@ -341,18 +342,12 @@ export function HodCmsPage() {
           </Link>
         </div>
 
-        {msg && (
-          <div className="rounded-xl bg-[#FAF9F5] border border-[#C8A45D] px-4 py-3 text-sm text-[#083D30]">
-            {msg}
-          </div>
-        )}
-
         <div className="flex flex-wrap gap-2">
           {tabs.map((t) => (
             <button
               key={t.key}
               type="button"
-              onClick={() => setTab(t.key)}
+              onClick={() => { clear(); setTab(t.key) }}
               className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold inline-flex items-center gap-2 cursor-pointer ${
                 tab === t.key
                   ? 'bg-[#145A43] text-white'
@@ -367,9 +362,9 @@ export function HodCmsPage() {
 
         {tab === 'banners' && (
           <div className="space-y-6">
-            <form
+            <ActionForm onClear={clear}
               onSubmit={handleAddBanner}
-              className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4"
+              className="flow-block space-y-4"
             >
               <h2 className="font-bold text-lg">Add Homepage Banner</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -403,7 +398,7 @@ export function HodCmsPage() {
                 />
                 <label className="text-sm space-y-1">
                   <span className="font-medium block">Desktop Image (1920×800) *</span>
-                  <input
+                  <input required
                     type="file"
                     accept="image/*"
                     onChange={(e) => setBDesktopFile(e.target.files?.[0] ?? null)}
@@ -412,7 +407,7 @@ export function HodCmsPage() {
                 </label>
                 <label className="text-sm space-y-1">
                   <span className="font-medium block">Mobile Image (1080×1350) *</span>
-                  <input
+                  <input required
                     type="file"
                     accept="image/*"
                     onChange={(e) => setBMobileFile(e.target.files?.[0] ?? null)}
@@ -420,6 +415,7 @@ export function HodCmsPage() {
                   />
                 </label>
               </div>
+              <ActionFeedback {...feedback('banner')} />
               <button
                 type="submit"
                 disabled={busy}
@@ -428,13 +424,13 @@ export function HodCmsPage() {
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                 Add Banner
               </button>
-            </form>
+            </ActionForm>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {banners.map((b) => (
                 <div
                   key={b.id}
-                  className="bg-white rounded-2xl border border-[#E5EAE7] overflow-hidden"
+                  className="flow-block photo-entry overflow-hidden"
                 >
                   <img
                     src={b.desktop_image_url}
@@ -462,9 +458,9 @@ export function HodCmsPage() {
 
         {tab === 'faculty' && (
           <div className="space-y-6">
-            <form
+            <ActionForm onClear={clear}
               onSubmit={handleAddFaculty}
-              className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4"
+              className="flow-block space-y-4"
             >
               <h2 className="font-bold text-lg">Add Public Faculty Profile</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -491,6 +487,7 @@ export function HodCmsPage() {
                   className="text-sm self-center"
                 />
               </div>
+              <ActionFeedback {...feedback('staff')} />
               <button
                 type="submit"
                 disabled={busy}
@@ -499,13 +496,13 @@ export function HodCmsPage() {
                 <Plus className="h-4 w-4" />
                 Add Profile
               </button>
-            </form>
+            </ActionForm>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {faculty.map((f) => (
                 <div
                   key={f.id}
-                  className="bg-white rounded-2xl border border-[#E5EAE7] p-4 flex items-center justify-between gap-3"
+                  className="flow-block flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {f.photo_url && (
@@ -535,9 +532,9 @@ export function HodCmsPage() {
 
         {tab === 'gallery' && (
           <div className="space-y-6">
-            <form
+            <ActionForm onClear={clear}
               onSubmit={handleCreateAlbum}
-              className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4"
+              className="flow-block space-y-4"
             >
               <h2 className="font-bold text-lg">Create Photo Album (Photos Only)</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -562,6 +559,7 @@ export function HodCmsPage() {
                   className="text-sm self-center"
                 />
               </div>
+              <ActionFeedback {...feedback('album')} />
               <button
                 type="submit"
                 disabled={busy}
@@ -570,7 +568,7 @@ export function HodCmsPage() {
                 <Plus className="h-4 w-4" />
                 Create Album
               </button>
-            </form>
+            </ActionForm>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {albums.map((a) => (
@@ -600,7 +598,7 @@ export function HodCmsPage() {
             </div>
 
             {selectedAlbumId && (
-              <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4">
+              <div className="flow-block space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h3 className="font-bold text-base">Album Photos</h3>
                   <label className="min-h-[44px] px-4 rounded-xl bg-[#145A43] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
@@ -615,6 +613,7 @@ export function HodCmsPage() {
                     />
                   </label>
                 </div>
+                <ActionFeedback {...feedback('photos')} />
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {albumPhotos.map((p) => (
                     <div key={p.id} className="relative rounded-xl overflow-hidden border border-[#E5EAE7] aspect-square">
@@ -635,9 +634,9 @@ export function HodCmsPage() {
         )}
 
         {tab === 'contact' && (
-          <form
+          <ActionForm onClear={clear}
             onSubmit={handleSaveContact}
-            className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4"
+            className="flow-block space-y-4"
           >
             <h2 className="font-bold text-lg">College Contact Information</h2>
             <div className="space-y-3">
@@ -672,6 +671,7 @@ export function HodCmsPage() {
                 className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
               />
             </div>
+            <ActionFeedback {...feedback('contact')} />
             <button
               type="submit"
               disabled={busy}
@@ -680,7 +680,7 @@ export function HodCmsPage() {
               <Save className="h-4 w-4" />
               Save Contact Info
             </button>
-          </form>
+          </ActionForm>
         )}
       </div>
     </div>

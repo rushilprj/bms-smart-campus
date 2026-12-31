@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback } from '@/components/ActionForm'
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
@@ -232,6 +233,7 @@ export function StudentRegisterPage() {
   const strength = getPasswordStrength(password)
 
   function updateField<K extends keyof RegistrationDraft>(key: K, value: RegistrationDraft[K]) {
+    if (key === 'step') setError(null)
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
@@ -547,7 +549,16 @@ export function StudentRegisterPage() {
         )}
 
         {/* Progress Bar */}
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 sm:p-6 shadow-sm space-y-4">
+        <ActionForm key={form.step} onSubmit={() => {
+          if (submitting) return
+          const finalStep = form.step === 7
+          void (finalStep ? handleSubmitRegistration() : validateAndNext()).catch(() => {
+            setSubmitting(false)
+            setError(finalStep
+              ? 'Submission could not be confirmed. Check your application status before trying again.'
+              : 'Could not verify your details. Check your connection and try again.')
+          })
+        }} className="flow-block space-y-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <h1 className="text-lg sm:text-xl font-bold text-[#145A43]">
@@ -565,21 +576,6 @@ export function StudentRegisterPage() {
             </div>
           </div>
 
-          {catalogMessage && (
-            <div role="alert" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
-              {catalogMessage}{' '}
-              <button type="button" className="underline" onClick={() => setCatalogVersion(v => v + 1)}>Retry</button>
-            </div>
-          )}
-          {error && (
-            <div
-              role="alert"
-              className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
-            >
-              {error}
-            </div>
-          )}
-
           {/* STEP 1: Personal Information */}
           {form.step === 1 && (
             <div className="space-y-4">
@@ -588,7 +584,7 @@ export function StudentRegisterPage() {
                   <span className="font-medium">01. Surname *</span>
                   <input
                     type="text"
-                    value={form.surname}
+                    required value={form.surname}
                     onChange={(e) => updateField('surname', e.target.value)}
                     placeholder="e.g. Prajapati"
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
@@ -598,7 +594,7 @@ export function StudentRegisterPage() {
                   <span className="font-medium">02. Student Name *</span>
                   <input
                     type="text"
-                    value={form.student_name}
+                    required value={form.student_name}
                     onChange={(e) => updateField('student_name', e.target.value)}
                     placeholder="e.g. Daaman"
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
@@ -608,7 +604,7 @@ export function StudentRegisterPage() {
                   <span className="font-medium">03. Father&apos;s Name *</span>
                   <input
                     type="text"
-                    value={form.father_name}
+                    required value={form.father_name}
                     onChange={(e) => updateField('father_name', e.target.value)}
                     placeholder="e.g. Mukeshkumar"
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
@@ -628,7 +624,7 @@ export function StudentRegisterPage() {
                   <span className="font-medium">04. Date of Birth *</span>
                   <input
                     type="date"
-                    value={form.date_of_birth}
+                    required value={form.date_of_birth}
                     onChange={(e) => updateField('date_of_birth', e.target.value)}
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                   />
@@ -636,7 +632,7 @@ export function StudentRegisterPage() {
                 <label className="space-y-1 text-sm">
                   <span className="font-medium">05. Gender *</span>
                   <select
-                    value={form.gender}
+                    required value={form.gender}
                     onChange={(e) => updateField('gender', e.target.value)}
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base bg-white"
                   >
@@ -649,7 +645,7 @@ export function StudentRegisterPage() {
                 <label className="space-y-1 text-sm">
                   <span className="font-medium">06. Category *</span>
                   <select
-                    value={form.category}
+                    required value={form.category}
                     onChange={(e) => updateField('category', e.target.value)}
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base bg-white"
                   >
@@ -720,7 +716,7 @@ export function StudentRegisterPage() {
               <label className="block space-y-1 text-sm">
                 <span className="font-medium">10. Course *</span>
                 <select
-                  value={form.course_id}
+                  required value={form.course_id}
                   onChange={(e) => {
                     const course_id = e.target.value
                     setForm(prev => ({ ...prev, course_id, current_semester: '' }))
@@ -742,7 +738,7 @@ export function StudentRegisterPage() {
                     type="number"
                     min="2015"
                     max="2035"
-                    value={form.admission_year}
+                    required value={form.admission_year}
                     onChange={(e) => updateField('admission_year', e.target.value)}
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                   />
@@ -750,7 +746,7 @@ export function StudentRegisterPage() {
                 <label className="space-y-1 text-sm">
                   <span className="font-medium">12. Current Semester *</span>
                   <select
-                    value={form.current_semester}
+                    required value={form.current_semester}
                     onChange={(e) => updateField('current_semester', e.target.value)}
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base bg-white"
                   >
@@ -792,7 +788,7 @@ export function StudentRegisterPage() {
                 <span className="font-medium">15. Email ID *</span>
                 <input
                   type="email"
-                  value={form.email}
+                  required value={form.email}
                   onChange={(e) => updateField('email', e.target.value)}
                   placeholder="student@example.com"
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
@@ -804,7 +800,7 @@ export function StudentRegisterPage() {
                   type="tel"
                   inputMode="numeric"
                   maxLength={10}
-                  value={form.mobile_number}
+                  required pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={form.mobile_number}
                   onChange={(e) => updateField('mobile_number', e.target.value.replace(/\D/g, ''))}
                   placeholder="9876543210"
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
@@ -823,7 +819,7 @@ export function StudentRegisterPage() {
                 <span className="font-medium">17. Address *</span>
                 <textarea
                   rows={3}
-                  value={form.address}
+                  required value={form.address}
                   onChange={(e) => updateField('address', e.target.value)}
                   placeholder="House / Street / Society"
                   className="w-full rounded-xl border border-[#E5EAE7] p-3 text-base"
@@ -834,7 +830,7 @@ export function StudentRegisterPage() {
                   <span className="font-medium">18. Village / City *</span>
                   <input
                     type="text"
-                    value={form.village_city}
+                    required value={form.village_city}
                     onChange={(e) => updateField('village_city', e.target.value)}
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                   />
@@ -843,7 +839,7 @@ export function StudentRegisterPage() {
                   <span className="font-medium">19. Taluka *</span>
                   <input
                     type="text"
-                    value={form.taluka}
+                    required value={form.taluka}
                     onChange={(e) => updateField('taluka', e.target.value)}
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                   />
@@ -852,7 +848,7 @@ export function StudentRegisterPage() {
                   <span className="font-medium">20. District *</span>
                   <input
                     type="text"
-                    value={form.district}
+                    required value={form.district}
                     onChange={(e) => updateField('district', e.target.value)}
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                   />
@@ -861,7 +857,7 @@ export function StudentRegisterPage() {
                   <span className="font-medium">21. State *</span>
                   <input
                     type="text"
-                    value={form.state}
+                    required value={form.state}
                     onChange={(e) => updateField('state', e.target.value)}
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                   />
@@ -872,7 +868,7 @@ export function StudentRegisterPage() {
                     type="tel"
                     inputMode="numeric"
                     maxLength={6}
-                    value={form.pin_code}
+                    required pattern="[0-9]{6}" title="Enter a six-digit PIN code." value={form.pin_code}
                     onChange={(e) => updateField('pin_code', e.target.value.replace(/\D/g, ''))}
                     placeholder="380001"
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
@@ -889,7 +885,7 @@ export function StudentRegisterPage() {
                 <span className="font-medium">23. Guardian Name *</span>
                 <input
                   type="text"
-                  value={form.guardian_name}
+                  required value={form.guardian_name}
                   onChange={(e) => updateField('guardian_name', e.target.value)}
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                 />
@@ -897,7 +893,7 @@ export function StudentRegisterPage() {
               <label className="block space-y-1 text-sm">
                 <span className="font-medium">24. Relationship *</span>
                 <select
-                  value={form.guardian_relationship}
+                  required value={form.guardian_relationship}
                   onChange={(e) => updateField('guardian_relationship', e.target.value)}
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base bg-white"
                 >
@@ -913,7 +909,7 @@ export function StudentRegisterPage() {
                   type="tel"
                   inputMode="numeric"
                   maxLength={10}
-                  value={form.guardian_mobile}
+                  required pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={form.guardian_mobile}
                   onChange={(e) => updateField('guardian_mobile', e.target.value.replace(/\D/g, ''))}
                   placeholder="9876543210"
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
@@ -930,7 +926,7 @@ export function StudentRegisterPage() {
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
-                    value={password}
+                    required minLength={8} aria-label="Password" value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] pl-3 pr-12 text-base"
@@ -966,7 +962,7 @@ export function StudentRegisterPage() {
                 <label className="font-medium block">27. Confirm Password *</label>
                 <input
                   type={showPassword ? 'text' : 'password'}
-                  value={confirmPassword}
+                  required minLength={8} aria-label="Confirm password" value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter password"
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
@@ -1018,7 +1014,13 @@ export function StudentRegisterPage() {
             </div>
           )}
 
-          {/* Navigation Buttons */}
+          {catalogMessage && form.step === 2 && (
+            <div role="alert" className="action-feedback">
+              <span>{catalogMessage}</span>
+              <button type="button" onClick={() => setCatalogVersion(v => v + 1)}>Retry</button>
+            </div>
+          )}
+          <ActionFeedback message={error} />
           <div className="flex items-center justify-between gap-3 pt-4 border-t border-[#E5EAE7]">
             {form.step > 1 ? (
               <button
@@ -1026,6 +1028,7 @@ export function StudentRegisterPage() {
                 onClick={() => {
                   setError(null)
                   updateField('step', form.step - 1)
+                  window.scrollTo(0, 0)
                 }}
                 className="min-h-[44px] px-4 rounded-xl border border-[#E5EAE7] text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
@@ -1038,12 +1041,9 @@ export function StudentRegisterPage() {
 
             {form.step < 7 ? (
               <button
-                type="button"
+                type="submit"
                 disabled={submitting}
-                onClick={() => void validateAndNext().catch(() => {
-                  setSubmitting(false)
-                  setError('Could not verify your details. Check your connection and try again.')
-                })}
+
                 className="min-h-[44px] px-5 rounded-xl bg-[#145A43] hover:bg-[#083D30] text-white text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 {submitting ? (
@@ -1060,12 +1060,9 @@ export function StudentRegisterPage() {
               </button>
             ) : (
               <button
-                type="button"
+                type="submit"
                 disabled={submitting}
-                onClick={() => void handleSubmitRegistration().catch(() => {
-                  setSubmitting(false)
-                  setError('Submission could not be confirmed. Check your application status before trying again.')
-                })}
+
                 className="min-h-[44px] px-6 rounded-xl bg-[#145A43] hover:bg-[#083D30] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
                 {submitting ? (
@@ -1082,7 +1079,7 @@ export function StudentRegisterPage() {
               </button>
             )}
           </div>
-        </div>
+        </ActionForm>
       </div>
     </main>
   )
@@ -1098,12 +1095,12 @@ function PreviewSection({
   children: React.ReactNode
 }) {
   return (
-    <div className="rounded-xl border border-[#E5EAE7] p-3.5 space-y-1">
+    <div className="review-section space-y-1">
       <div className="flex items-center justify-between">
         <p className="font-bold text-xs uppercase tracking-wider text-[#145A43]">{title}</p>
         <button
           type="button"
-          onClick={onEdit}
+          onClick={() => { onEdit(); window.scrollTo(0, 0) }}
           className="text-xs font-semibold text-[#145A43] inline-flex items-center gap-1 hover:underline cursor-pointer"
         >
           <Edit3 className="h-3.5 w-3.5" />

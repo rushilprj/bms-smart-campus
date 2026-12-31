@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback } from '@/components/ActionForm'
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, Loader2, Mail } from 'lucide-react'
@@ -61,12 +62,7 @@ export function ForgotPasswordPage() {
           </Link>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-              {error}
-            </div>
-          )}
+        <ActionForm onClear={() => setError(null)} onSubmit={handleSubmit} className="space-y-4">
 
           <div className="space-y-1.5">
             <label htmlFor="reset-email" className="block text-sm font-medium text-[#202B27]">
@@ -89,6 +85,7 @@ export function ForgotPasswordPage() {
               : 'If you cannot access your registered Email ID, please contact the HOD to set a new password directly.'}
           </div>
 
+          <ActionFeedback message={error} />
           <button
             type="submit"
             disabled={submitting}
@@ -115,7 +112,7 @@ export function ForgotPasswordPage() {
               Back to Login
             </Link>
           </div>
-        </form>
+        </ActionForm>
       )}
     </AuthLayout>
   )

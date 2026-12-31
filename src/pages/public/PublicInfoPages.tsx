@@ -18,28 +18,28 @@ export function AboutPage() {
         <h1 className="text-2xl sm:text-3xl font-bold text-[#145A43]">B. M. Shah Mahavidyalaya, Ziliya</h1>
       </div>
 
-      <section id="history" className="bg-white rounded-2xl border border-[#E5EAE7] p-6 sm:p-8 space-y-3">
+      <section id="history" className="flow-block space-y-3">
         <h2 className="text-lg font-bold text-[#202B27]">College History</h2>
         <p className="text-sm text-[#52635D] leading-relaxed">
           Established with a vision to strengthen rural higher education, B. M. Shah Mahavidyalaya, Ziliya offers the Bachelor of Rural Studies (B.R.S.) programme combining classroom learning with field-based rural development.
         </p>
       </section>
 
-      <section id="vision" className="bg-white rounded-2xl border border-[#E5EAE7] p-6 sm:p-8 space-y-3">
+      <section id="vision" className="flow-block space-y-3">
         <h2 className="text-lg font-bold text-[#202B27]">Vision & Mission</h2>
         <p className="text-sm text-[#52635D] leading-relaxed">
           To nurture socially responsible graduates equipped with knowledge of agriculture, rural economy, and sustainable community leadership.
         </p>
       </section>
 
-      <section id="principal" className="bg-[#FAF9F5] rounded-2xl border border-[#E5EAE7] p-6 sm:p-8 space-y-3">
+      <section id="principal" className="flow-block principal-story space-y-3">
         <h2 className="text-lg font-bold text-[#083D30]">Principal&apos;s Message</h2>
         <p className="text-sm text-[#52635D] leading-relaxed">
           Education is most meaningful when it serves the community. We welcome students to a disciplined, supportive, and value-driven campus environment.
         </p>
       </section>
 
-      <section id="management" className="bg-white rounded-2xl border border-[#E5EAE7] p-6 sm:p-8 space-y-3">
+      <section id="management" className="flow-block space-y-3">
         <h2 className="text-lg font-bold text-[#202B27]">Management</h2>
         <p className="text-sm text-[#52635D] leading-relaxed">
           Guided by dedicated trustees, academic leaders, and department faculty committed to transparent governance and student welfare.
@@ -73,14 +73,14 @@ export function AcademicsPage() {
 
       <section id="brs" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {years.map((item) => (
-          <div key={item.year} className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-1.5">
+          <div key={item.year} className="flow-block record-line space-y-1.5">
             <p className="text-xs font-semibold text-[#C8A45D] uppercase">{item.year}</p>
             <h2 className="font-bold text-base text-[#202B27]">{item.sems}</h2>
           </div>
         ))}
       </section>
 
-      <section id="departments" className="bg-white rounded-2xl border border-[#E5EAE7] p-6 sm:p-8 space-y-4">
+      <section id="departments" className="flow-block space-y-4">
         <h2 className="text-lg font-bold text-[#202B27]">Academic Focus Areas</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-[#52635D]">
           <div className="p-3.5 rounded-xl bg-[#F7F9F8] border border-[#E5EAE7]">Agriculture & Crop Science</div>
@@ -113,7 +113,7 @@ export function CampusPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {facilities.map((f) => (
-          <section key={f.id} id={f.id} className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-2">
+          <section key={f.id} id={f.id} className="flow-block space-y-2">
             <h2 className="font-bold text-base text-[#202B27]">{f.title}</h2>
             <p className="text-sm text-[#52635D] leading-relaxed">{f.desc}</p>
           </section>
@@ -149,17 +149,17 @@ export function ContactPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-2">
+        <div className="flow-block space-y-2">
           <MapPin className="h-5 w-5 text-[#145A43]" />
           <h2 className="font-bold text-sm">Address</h2>
           <p className="text-sm text-[#52635D]">{contact?.address || 'B. M. Shah Mahavidyalaya, Ziliya, Ziliya, Gujarat, India'}</p>
         </div>
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-2">
+        <div className="flow-block space-y-2">
           <Phone className="h-5 w-5 text-[#145A43]" />
           <h2 className="font-bold text-sm">Phone</h2>
           <p className="text-sm text-[#52635D]">{contact?.phone || '02734 288347'}</p>
         </div>
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-2">
+        <div className="flow-block space-y-2">
           <Mail className="h-5 w-5 text-[#145A43]" />
           <h2 className="font-bold text-sm">Email</h2>
           <p className="text-sm text-[#52635D]">{contact?.email || 'bmmvzilia@yahoo.com'}</p>
@@ -168,7 +168,7 @@ export function ContactPage() {
 
       <a className="underline" target="_blank" rel="noopener noreferrer" href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(contact?.address || "B M Shah Mahavidyalaya Ziliya Chanasma Patan Gujarat")}>Open Google Maps</a>
       {contact?.google_maps_embed_url && (
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] overflow-hidden shadow-sm">
+        <div className="flow-block photo-entry overflow-hidden">
           <iframe
             title="B. M. Shah Mahavidyalaya, Ziliya Google Map"
             src={contact.google_maps_embed_url}

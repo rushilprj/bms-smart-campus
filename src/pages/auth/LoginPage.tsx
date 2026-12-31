@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback } from '@/components/ActionForm'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, Loader2, LogIn, UserPlus, SearchCheck } from 'lucide-react'
@@ -60,15 +61,7 @@ export function LoginPage({ mode }: LoginPageProps) {
             : 'Sign in to the BM SHAH ZILIYA Faculty and HOD Portal using your username, email, or mobile number.'
         }
       />
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <div
-            role="alert"
-            className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700"
-          >
-            {error}
-          </div>
-        )}
+      <ActionForm onClear={() => setError(null)} onSubmit={handleSubmit} className="space-y-4">
 
         <div className="space-y-1.5">
           <label htmlFor="login-identifier" className="block text-sm font-medium text-[#202B27]">
@@ -122,6 +115,7 @@ export function LoginPage({ mode }: LoginPageProps) {
           </div>
         </div>
 
+        <ActionFeedback message={error} />
         <button
           type="submit"
           disabled={submitting}
@@ -139,7 +133,7 @@ export function LoginPage({ mode }: LoginPageProps) {
             </>
           )}
         </button>
-      </form>
+      </ActionForm>
 
       {isStudent && (
         <div className="pt-4 border-t border-[#E5EAE7] space-y-2.5">

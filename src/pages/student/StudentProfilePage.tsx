@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, KeyRound, Loader2, Lock, Save } from 'lucide-react'
@@ -7,7 +8,7 @@ import { supabase } from '@/lib/supabase'
 export function StudentProfilePage() {
   const { student, refreshProfile } = useAuth()
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
+  const { clear, report, feedback } = useActionFeedback()
   const [newPassword, setNewPassword] = useState('')
 
   const [form, setForm] = useState({
@@ -30,7 +31,7 @@ export function StudentProfilePage() {
   async function handleSave(e: FormEvent) {
     e.preventDefault()
     if (!student || isGraduated) return
-    setMsg(null)
+    clear()
 
     if (
       !form.surname.trim() ||
@@ -40,19 +41,19 @@ export function StudentProfilePage() {
       !form.village_city.trim() ||
       !form.guardian_name.trim()
     ) {
-      setMsg('Please fill all required profile fields (name, address, village/city, and guardian name).')
+      report('profile', 'Please fill all required profile fields (name, address, village/city, and guardian name).')
       return
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      setMsg('Please enter a valid Email ID.')
+      report('profile', 'Please enter a valid Email ID.')
       return
     }
     if (!/^[0-9]{10}$/.test(form.mobile_number.trim())) {
-      setMsg('Mobile Number must be exactly 10 digits.')
+      report('profile', 'Mobile Number must be exactly 10 digits.')
       return
     }
     if (!/^[0-9]{10}$/.test(form.guardian_mobile.trim())) {
-      setMsg('Guardian Mobile Number must be exactly 10 digits.')
+      report('profile', 'Guardian Mobile Number must be exactly 10 digits.')
       return
     }
 
@@ -76,38 +77,38 @@ export function StudentProfilePage() {
 
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      report('profile', error.message)
       return
     }
     await refreshProfile()
-    setMsg('Profile updated successfully.')
+    report('profile', 'Profile updated successfully.', true)
   }
 
   async function handleChangePassword(e: FormEvent) {
     e.preventDefault()
     if (newPassword.length < 8) {
-      setMsg('Password must be at least 8 characters.')
+      report('password', 'Password must be at least 8 characters.')
       return
     }
     setBusy(true)
     const { error } = await supabase.auth.updateUser({ password: newPassword })
     setBusy(false)
-    if (error) setMsg(error.message)
+    if (error) report('password', error.message)
     else {
       setNewPassword('')
-      setMsg('Password changed successfully.')
+      report('password', 'Password changed successfully.', true)
     }
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-3xl mx-auto space-y-6">
         <Link
           to="/student"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+          className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Student Dashboard
+          Dashboard
         </Link>
 
         <h1 className="text-2xl font-bold text-[#145A43]">My Student Profile</h1>
@@ -119,13 +120,7 @@ export function StudentProfilePage() {
           </div>
         )}
 
-        {msg && (
-          <div className="rounded-xl bg-[#FAF9F5] border border-[#C8A45D] px-4 py-3 text-sm text-[#083D30]">
-            {msg}
-          </div>
-        )}
-
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
+        <div className="flow-block field-grid grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
           <div>
             <p className="text-[#52635D]">Student ID</p>
             <p className="font-bold text-[#145A43]">{student.student_id || '—'}</p>
@@ -144,25 +139,25 @@ export function StudentProfilePage() {
           </div>
         </div>
 
-        <form onSubmit={handleSave} className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4">
+        <ActionForm onClear={clear} onSubmit={handleSave} className="flow-block space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
             <input
               disabled={isGraduated}
-              value={form.surname}
+              required value={form.surname}
               onChange={(e) => setForm((p) => ({ ...p, surname: e.target.value }))}
               placeholder="Surname"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 disabled:bg-[#F7F9F8]"
             />
             <input
               disabled={isGraduated}
-              value={form.student_name}
+              required value={form.student_name}
               onChange={(e) => setForm((p) => ({ ...p, student_name: e.target.value }))}
               placeholder="Student Name"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 disabled:bg-[#F7F9F8]"
             />
             <input
               disabled={isGraduated}
-              value={form.father_name}
+              required value={form.father_name}
               onChange={(e) => setForm((p) => ({ ...p, father_name: e.target.value }))}
               placeholder="Father's Name"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 disabled:bg-[#F7F9F8]"
@@ -186,7 +181,7 @@ export function StudentProfilePage() {
             />
             <input
               disabled={isGraduated}
-              value={form.mobile_number}
+              required pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={form.mobile_number}
               maxLength={10}
               onChange={(e) => setForm((p) => ({ ...p, mobile_number: e.target.value.replace(/\D/g, '') }))}
               placeholder="Mobile Number"
@@ -195,14 +190,14 @@ export function StudentProfilePage() {
             <input
               disabled={isGraduated}
               type="email"
-              value={form.email}
+              required value={form.email}
               onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
               placeholder="Email ID"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 sm:col-span-2 disabled:bg-[#F7F9F8]"
             />
             <input
               disabled={isGraduated}
-              value={form.village_city}
+              required value={form.village_city}
               onChange={(e) => setForm((p) => ({ ...p, village_city: e.target.value }))}
               placeholder="Village / City"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 disabled:bg-[#F7F9F8]"
@@ -210,21 +205,21 @@ export function StudentProfilePage() {
             <textarea
               disabled={isGraduated}
               rows={2}
-              value={form.address}
+              required value={form.address}
               onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
               placeholder="Residential Address"
               className="rounded-xl border border-[#E5EAE7] p-3 sm:col-span-3 disabled:bg-[#F7F9F8]"
             />
             <input
               disabled={isGraduated}
-              value={form.guardian_name}
+              required value={form.guardian_name}
               onChange={(e) => setForm((p) => ({ ...p, guardian_name: e.target.value }))}
               placeholder="Guardian Name"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 sm:col-span-2 disabled:bg-[#F7F9F8]"
             />
             <input
               disabled={isGraduated}
-              value={form.guardian_mobile}
+              required pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={form.guardian_mobile}
               maxLength={10}
               onChange={(e) => setForm((p) => ({ ...p, guardian_mobile: e.target.value.replace(/\D/g, '') }))}
               placeholder="Guardian Mobile"
@@ -232,6 +227,7 @@ export function StudentProfilePage() {
             />
           </div>
 
+          <ActionFeedback {...feedback('profile')} />
           {!isGraduated && (
             <button
               type="submit"
@@ -242,11 +238,11 @@ export function StudentProfilePage() {
               Save Profile
             </button>
           )}
-        </form>
+        </ActionForm>
 
-        <form
+        <ActionForm onClear={clear}
           onSubmit={handleChangePassword}
-          className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-3"
+          className="flow-block space-y-3"
         >
           <h2 className="font-bold text-base flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-[#145A43]" />
@@ -257,10 +253,11 @@ export function StudentProfilePage() {
               type="password"
               minLength={8}
               placeholder="New Password (min 8 chars)"
-              value={newPassword}
+              required value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               className="flex-1 min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
             />
+            <ActionFeedback {...feedback('password')} />
             <button
               type="submit"
               disabled={busy}
@@ -269,7 +266,7 @@ export function StudentProfilePage() {
               Update Password
             </button>
           </div>
-        </form>
+        </ActionForm>
       </div>
     </div>
   )

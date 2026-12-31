@@ -33,11 +33,11 @@ export function PublicFacultyPage() {
       </div>
 
       {loading ? (
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+        <div className="flow-block quiet text-sm text-[#52635D]">
           Loading faculty profiles...
         </div>
       ) : faculty.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+        <div className="flow-block quiet text-sm text-[#52635D]">
           For faculty information, please <a href="/contact" className="underline">contact the college office</a>.
         </div>
       ) : (
@@ -45,7 +45,7 @@ export function PublicFacultyPage() {
           {faculty.map((member) => (
             <div
               key={member.id}
-              className="bg-white rounded-2xl border border-[#E5EAE7] p-5 text-center space-y-3 shadow-sm"
+              className="flow-block directory-entry text-center space-y-3"
             >
               <div className="w-24 h-24 mx-auto rounded-full overflow-hidden bg-[#FAF9F5] border border-[#E5EAE7] flex items-center justify-center">
                 {member.photo_url ? (

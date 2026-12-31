@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   Activity,
@@ -163,21 +163,45 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
             { label: 'Leave', to: '/leave', icon: <FileText className="h-5 w-5" /> },
           ]
 
+  const onHome = location.pathname === '/' + role
+  const sheet = useRef<HTMLDialogElement>(null)
+  const isActive = (to: string) => to.includes('?')
+    ? location.pathname + location.search === to
+    : location.pathname === to
+  const primaryMatch = bottomNavPrimary.find(item => item.to.includes('?') && isActive(item.to))
+    ?? bottomNavPrimary.find(item => isActive(item.to))
+  useLayoutEffect(() => {
+    setMoreOpen(false)
+    window.scrollTo(0, 0)
+  }, [location.pathname])
+  useLayoutEffect(() => {
+    const dialog = sheet.current
+    if (!moreOpen || !dialog) return
+    dialog.showModal()
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    function dismiss() { if (desktop.matches) setMoreOpen(false) }
+    desktop.addEventListener('change', dismiss)
+    return () => {
+      desktop.removeEventListener('change', dismiss)
+      dialog.close()
+    }
+  }, [moreOpen])
+
   return (
-    <div className="b-dash min-h-screen bg-[#F7F9F8] text-[#202B27] flex">
+    <div className="b-dash" data-view={onHome ? "overview" : "feature"}>
       <PageMeta
         title={portalTitle}
         description="Private academic portal for BM SHAH ZILIYA students, faculty, and department administration."
         noindex={true}
       />
       {/* Desktop Floating Light Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:p-4 lg:shrink-0">
-        <div className="sticky top-4 bg-white rounded-2xl border border-[#E5EAE7] shadow-sm p-4 flex flex-col justify-between min-h-[calc(100vh-2rem)]">
+      <aside className="portal-rail">
+        <div className="rail-inner">
           <div className="space-y-4">
             <Link to="/" className="flex items-center gap-2.5 px-2 py-1">
-              <div className="h-9 w-9 rounded-xl bg-[#145A43] text-white flex items-center justify-center shrink-0">
-                <GraduationCap className="h-5 w-5 text-[#C8A45D]" />
-              </div>
+              <img src="/seal.webp" width="41" height="41" alt="" />
+
+
               <div className="min-w-0">
                 <p className="text-sm font-bold text-[#145A43]">BM SHAH ZILIYA</p>
                 <p className="text-[11px] text-[#52635D] uppercase">
@@ -186,13 +210,14 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               </div>
             </Link>
 
-            <nav className="space-y-1">
+            <nav aria-label="Main modules" className="space-y-1">
               {sidebarLinks.map((item) => {
-                const active = location.pathname + location.search === item.to
+                const active = isActive(item.to)
                 return (
                   <Link
                     key={item.to}
                     to={item.to}
+                    aria-current={active ? 'page' : undefined}
                     className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                       active
                         ? 'bg-[#145A43] text-white'
@@ -219,8 +244,9 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main Area */}
-      <main className="flex-1 min-w-0 pb-24 lg:pb-8 p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto w-full space-y-6">
+      <main className="portal-main">
         {/* Personalized Welcome Header */}
+        {onHome && (
         <header className="bg-white rounded-2xl border border-[#E5EAE7] p-4 sm:p-5 shadow-sm flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {photoUrl ? (
@@ -254,6 +280,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
             <LogOut className="h-4 w-4" />
           </button>
         </header>
+        )}
 
         {children}
       </main>
@@ -261,10 +288,11 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       {/* Mobile Sticky Bottom Navigation */}
       <nav aria-label="Portal navigation" className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E5EAE7] px-2 py-1.5 grid grid-cols-5 gap-1">
         {bottomNavPrimary.map((item) => {
-          const active = location.pathname + location.search === item.to
+          const active = primaryMatch === item
           return (
             <Link
               key={item.to}
+              aria-current={active ? 'page' : undefined}
               to={item.to}
               className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
                 active ? 'text-[#145A43] font-bold' : 'text-[#52635D]'
@@ -277,6 +305,8 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
         })}
         <button
           type="button"
+          aria-haspopup="dialog" aria-expanded={moreOpen}
+          data-current={!primaryMatch || undefined}
           onClick={() => setMoreOpen(true)}
           className="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-[#52635D]"
         >
@@ -287,18 +317,19 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
 
       {/* Mobile "More" Slide-Up Bottom Sheet */}
       {moreOpen && (
-        <div
+        <dialog ref={sheet} className="portal-sheet" aria-label="All modules" onCancel={() => setMoreOpen(false)}
           onClick={() => setMoreOpen(false)}
-          className="lg:hidden fixed inset-0 z-50 bg-black/50 flex items-end"
+
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-white w-full rounded-t-3xl p-5 space-y-4 max-h-[75vh] overflow-y-auto"
+            className="bg-white rounded-t-3xl p-5 space-y-4"
           >
             <div className="flex items-center justify-between">
               <p className="font-bold text-base text-[#145A43]">All Modules</p>
               <button
                 type="button"
+                aria-label="Close menu"
                 onClick={() => setMoreOpen(false)}
                 className="h-9 w-9 rounded-full bg-[#F7F9F8] flex items-center justify-center"
               >
@@ -310,11 +341,12 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
                 <Link
                   key={item.to}
                   to={item.to}
+                  aria-current={isActive(item.to) ? 'page' : undefined}
                   onClick={() => setMoreOpen(false)}
                   className="min-h-[48px] px-3.5 rounded-xl bg-[#F7F9F8] border border-[#E5EAE7] flex items-center gap-2.5 text-sm font-medium text-[#202B27]"
                 >
                   <span className="text-[#145A43]">{item.icon}</span>
-                  <span className="truncate">{item.label}</span>
+                  <span className="min-w-0">{item.label}</span>
                 </Link>
               ))}
             </div>
@@ -327,7 +359,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
               Logout
             </button>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   )

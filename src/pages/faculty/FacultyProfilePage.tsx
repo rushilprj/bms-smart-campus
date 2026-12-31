@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, KeyRound, Loader2, Save, Upload } from 'lucide-react'
@@ -8,7 +9,7 @@ import { uploadPublicFile } from '@/lib/storage'
 export function FacultyProfilePage() {
   const { faculty, refreshProfile } = useAuth()
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
+  const { clear, report, feedback } = useActionFeedback()
   const [newPassword, setNewPassword] = useState('')
 
   const [form, setForm] = useState({
@@ -29,7 +30,7 @@ export function FacultyProfilePage() {
   async function handlePhotoChange(file: File | undefined) {
     if (!file || !faculty) return
     setBusy(true)
-    setMsg(null)
+    clear()
     const up = await uploadPublicFile('faculty-photos', 'profiles', file)
     if (up.url) {
       const { error } = await supabase
@@ -37,13 +38,13 @@ export function FacultyProfilePage() {
         .update({ profile_photo_url: up.url })
         .eq('id', faculty.id)
       if (error) {
-        setMsg(error.message)
+        report('photo', error.message)
       } else {
         await refreshProfile()
-        setMsg('Profile photo updated.')
+        report('photo', 'Profile photo updated.', true)
       }
     } else if (up.error) {
-      setMsg(up.error)
+      report('photo', up.error)
     }
     setBusy(false)
   }
@@ -51,14 +52,14 @@ export function FacultyProfilePage() {
   async function handleSave(e: FormEvent) {
     e.preventDefault()
     if (!faculty) return
-    setMsg(null)
+    clear()
 
     if (!form.surname.trim() || !form.first_name.trim() || !form.middle_name.trim()) {
-      setMsg('Surname, First Name, and Middle Name are required.')
+      report('profile', 'Surname, First Name, and Middle Name are required.')
       return
     }
     if (!/^[0-9]{10}$/.test(form.mobile_number.trim())) {
-      setMsg('Mobile Number must be exactly 10 digits.')
+      report('profile', 'Mobile Number must be exactly 10 digits.')
       return
     }
 
@@ -82,50 +83,44 @@ export function FacultyProfilePage() {
 
     setBusy(false)
     if (error) {
-      setMsg(error.message)
+      report('profile', error.message)
       return
     }
     await refreshProfile()
-    setMsg('Profile updated immediately.')
+    report('profile', 'Profile updated immediately.', true)
   }
 
   async function handleChangePassword(e: FormEvent) {
     e.preventDefault()
     if (newPassword.length < 8) {
-      setMsg('Password must be at least 8 characters.')
+      report('password', 'Password must be at least 8 characters.')
       return
     }
     setBusy(true)
     const { error } = await supabase.auth.updateUser({ password: newPassword })
     setBusy(false)
-    if (error) setMsg(error.message)
+    if (error) report('password', error.message)
     else {
       setNewPassword('')
-      setMsg('Password changed successfully.')
+      report('password', 'Password changed successfully.', true)
     }
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-3xl mx-auto space-y-6">
         <Link
           to="/faculty"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+          className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Faculty Dashboard
+          Dashboard
         </Link>
 
         <h1 className="text-2xl font-bold text-[#145A43]">My Faculty Profile</h1>
 
-        {msg && (
-          <div className="rounded-xl bg-[#FAF9F5] border border-[#C8A45D] px-4 py-3 text-sm text-[#083D30]">
-            {msg}
-          </div>
-        )}
-
         {/* HOD-Controlled Read-Only Info */}
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
+        <div className="flow-block field-grid grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs sm:text-sm">
           <div>
             <p className="text-[#52635D]">Username</p>
             <p className="font-bold">@{faculty.username}</p>
@@ -144,7 +139,7 @@ export function FacultyProfilePage() {
           </div>
         </div>
 
-        <form onSubmit={handleSave} className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4">
+        <ActionForm onClear={clear} onSubmit={handleSave} className="flow-block space-y-4">
           <div className="flex items-center gap-4">
             {faculty.profile_photo_url && (
               <img
@@ -164,6 +159,7 @@ export function FacultyProfilePage() {
               />
             </label>
           </div>
+<ActionFeedback {...feedback('photo')} />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
             <input
@@ -206,7 +202,7 @@ export function FacultyProfilePage() {
               required
               maxLength={10}
               placeholder="Mobile Number"
-              value={form.mobile_number}
+              pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={form.mobile_number}
               onChange={(e) => setForm((p) => ({ ...p, mobile_number: e.target.value.replace(/\D/g, '') }))}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
             />
@@ -244,6 +240,7 @@ export function FacultyProfilePage() {
             />
           </div>
 
+          <ActionFeedback {...feedback('profile')} />
           <button
             type="submit"
             disabled={busy}
@@ -252,11 +249,11 @@ export function FacultyProfilePage() {
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             Save Profile
           </button>
-        </form>
+        </ActionForm>
 
-        <form
+        <ActionForm onClear={clear}
           onSubmit={handleChangePassword}
-          className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-3"
+          className="flow-block space-y-3"
         >
           <h2 className="font-bold text-base flex items-center gap-2">
             <KeyRound className="h-4 w-4 text-[#145A43]" />
@@ -267,10 +264,11 @@ export function FacultyProfilePage() {
               type="password"
               minLength={8}
               placeholder="New Password (min 8 chars)"
-              value={newPassword}
+              required value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               className="flex-1 min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
             />
+            <ActionFeedback {...feedback('password')} />
             <button
               type="submit"
               disabled={busy}
@@ -279,7 +277,7 @@ export function FacultyProfilePage() {
               Update Password
             </button>
           </div>
-        </form>
+        </ActionForm>
       </div>
     </div>
   )

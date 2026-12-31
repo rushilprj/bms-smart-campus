@@ -1,6 +1,7 @@
+import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { AlertCircle, ArrowLeft, CheckCircle2, Eye, Loader2, Plus, Send, Trash2 } from 'lucide-react'
+import { ArrowLeft, Eye, Loader2, Plus, Send, Trash2 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
@@ -33,18 +34,7 @@ export function TimetableManagePage() {
   const [draftEntries, setDraftEntries] = useState<EntryRow[]>([])
   const [previewMode, setPreviewMode] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [msg, setMsg] = useState<string | null>(null)
-  const [isError, setIsError] = useState(false)
-
-  function showMsg(text: string, error = false) {
-    setMsg(text)
-    setIsError(error)
-  }
-
-  function clearMsg() {
-    setMsg(null)
-    setIsError(false)
-  }
+  const { report, feedback, clear } = useActionFeedback()
 
   const [breakStart, setBreakStart] = useState('11:00')
   const [breakEnd, setBreakEnd] = useState('11:30')
@@ -111,19 +101,19 @@ export function TimetableManagePage() {
   async function handleAddDraftEntry(e: FormEvent) {
     e.preventDefault()
     if (!courseId || !newEntry.subject_id || !newEntry.faculty_id) {
-      showMsg('Please select Subject and Faculty.', true)
+      report('draft', 'Please select Subject and Faculty.')
       return
     }
     if (newEntry.end_time <= newEntry.start_time) {
-      showMsg('End Time must be after Start Time.', true)
+      report('draft', 'End Time must be after Start Time.')
       return
     }
     if (newEntry.start_time < breakEnd && newEntry.end_time > breakStart) {
-      showMsg('Lecture cannot overlap with the Semester Break Time.', true)
+      report('draft', 'Lecture cannot overlap with the Semester Break Time.')
       return
     }
     setBusy(true)
-    clearMsg()
+    clear()
     const { error } = await supabase.from('timetable_entries').insert({
       course_id: courseId,
       semester_number: semester,
@@ -138,31 +128,32 @@ export function TimetableManagePage() {
     })
     setBusy(false)
     if (error) {
-      showMsg(error.message, true)
+      report('draft', error.message)
       return
     }
-    showMsg('Lecture added to draft.', false)
+    report('draft', 'Lecture added to draft.', true)
     void loadSemesterData()
   }
 
   async function handleDeleteDraft(id: string) {
-    clearMsg()
+    clear()
     const { error } = await supabase.from('timetable_entries').delete().eq('id', id)
     if (error) {
-      showMsg(error.message, true)
+      report('delete', error.message)
       return
     }
     void loadSemesterData()
   }
 
   async function handleSaveBreak() {
-    if (!courseId) return
+    if (!courseId) return report('break', 'Select a course before saving the break.')
+    if (!breakStart || !breakEnd) return report('break', 'Enter both break times.')
     if (breakEnd <= breakStart) {
-      showMsg('Break End Time must be after Break Start Time.', true)
+      report('break', 'Break End Time must be after Break Start Time.')
       return
     }
     setBusy(true)
-    clearMsg()
+    clear()
     const { error } = await supabase.from('timetable_settings').upsert(
       {
         course_id: courseId,
@@ -176,16 +167,16 @@ export function TimetableManagePage() {
     )
     setBusy(false)
     if (error) {
-      showMsg(error.message, true)
+      report('break', error.message)
       return
     }
-    showMsg('Break time saved.', false)
+    report('break', 'Break time saved.', true)
   }
 
   async function handlePublish() {
-    if (!courseId) return
+    if (!courseId) return report('publish', 'Select a course to publish the timetable.')
     setBusy(true)
-    clearMsg()
+    clear()
 
     const { error } = await supabase.rpc('publish_timetable', {
       p_course_id: courseId,
@@ -196,7 +187,7 @@ export function TimetableManagePage() {
 
     if (error) {
       setBusy(false)
-      showMsg(error.message, true)
+      report('publish', error.message)
       return
     }
 
@@ -210,19 +201,19 @@ export function TimetableManagePage() {
 
     setBusy(false)
     setPreviewMode(false)
-    showMsg(`Semester ${semester} timetable published successfully!`, false)
+    report('publish', `Semester ${semester} timetable published successfully!`, true)
   }
 
   if (allowedSemesters.length === 0) {
     return (
-      <div className="min-h-screen bg-[#F7F9F8] p-6 flex items-center justify-center">
+      <div className="portal-empty p-6 flex items-center justify-center">
         <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 max-w-md text-center space-y-3">
           <p className="font-bold text-[#145A43]">Access Restricted</p>
           <p className="text-sm text-[#52635D]">
             Only HOD or assigned Semester Teachers can manage timetables.
           </p>
           <Link to="/faculty" className="text-sm font-semibold text-[#145A43] hover:underline">
-            Back to Dashboard
+            Dashboard
           </Link>
         </div>
       </div>
@@ -230,16 +221,16 @@ export function TimetableManagePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link
               to={isHod ? '/hod' : '/faculty'}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+              className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
             >
               <ArrowLeft className="h-4 w-4" />
-              Back to Dashboard
+              Dashboard
             </Link>
             <h1 className="text-2xl font-bold text-[#145A43]">
               Timetable Management (Draft → Preview → Publish)
@@ -267,25 +258,10 @@ export function TimetableManagePage() {
           </div>
         </div>
 
-        {msg && (
-          <div
-            className={`rounded-xl border px-4 py-3 text-sm flex items-center gap-2 ${
-              isError
-                ? 'bg-red-50 border-red-200 text-red-700'
-                : 'bg-[#FAF9F5] border-[#C8A45D] text-[#083D30]'
-            }`}
-          >
-            {isError ? (
-              <AlertCircle className="h-4 w-4 text-red-600 shrink-0" />
-            ) : (
-              <CheckCircle2 className="h-4 w-4 text-[#145A43] shrink-0" />
-            )}
-            {msg}
-          </div>
-        )}
+        <ActionFeedback {...feedback('publish')} />
 
         {/* Course & Semester Selector + Break Time */}
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <div className="flow-block field-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-end">
           <label className="text-xs space-y-1">
             <span className="font-semibold">Course</span>
             <select
@@ -336,12 +312,12 @@ export function TimetableManagePage() {
             Save Break Time
           </button>
         </div>
-
+<ActionFeedback {...feedback('break')} />
         {/* Add Lecture Form (hidden in Preview mode) */}
         {!previewMode && (
-          <form
+          <ActionForm onClear={clear}
             onSubmit={handleAddDraftEntry}
-            className="bg-white rounded-2xl border border-[#E5EAE7] p-6 space-y-4"
+            className="flow-block space-y-4"
           >
             <h2 className="font-bold text-base text-[#145A43]">Add Lecture to Draft</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm items-end">
@@ -360,7 +336,7 @@ export function TimetableManagePage() {
               <label className="text-xs space-y-1">
                 <span className="font-semibold text-[#52635D]">Start Time</span>
                 <input
-                  type="time"
+                  required type="time"
                   value={newEntry.start_time}
                   onChange={(e) => setNewEntry((p) => ({ ...p, start_time: e.target.value }))}
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm"
@@ -369,7 +345,7 @@ export function TimetableManagePage() {
               <label className="text-xs space-y-1">
                 <span className="font-semibold text-[#52635D]">End Time</span>
                 <input
-                  type="time"
+                  required type="time"
                   value={newEntry.end_time}
                   onChange={(e) => setNewEntry((p) => ({ ...p, end_time: e.target.value }))}
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm"
@@ -377,7 +353,7 @@ export function TimetableManagePage() {
               </label>
               <select
                 required
-                value={newEntry.subject_id}
+                aria-label="Subject" value={newEntry.subject_id}
                 onChange={(e) => setNewEntry((p) => ({ ...p, subject_id: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 bg-white"
               >
@@ -388,7 +364,7 @@ export function TimetableManagePage() {
               </select>
               <select
                 required
-                value={newEntry.faculty_id}
+                aria-label="Faculty" value={newEntry.faculty_id}
                 onChange={(e) => setNewEntry((p) => ({ ...p, faculty_id: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 bg-white"
               >
@@ -411,6 +387,7 @@ export function TimetableManagePage() {
                 <option value="Practical">Practical</option>
               </select>
             </div>
+            <ActionFeedback {...feedback('draft')} />
             <button
               type="submit"
               disabled={busy}
@@ -419,15 +396,16 @@ export function TimetableManagePage() {
               <Plus className="h-4 w-4" />
               Add Lecture
             </button>
-          </form>
+          </ActionForm>
         )}
 
+        <ActionFeedback {...feedback('delete')} />
         {/* Day-wise Weekly Grid/Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {DAYS.map((day) => {
             const items = draftEntries.filter((d) => d.day_of_week === day.num)
             return (
-              <div key={day.num} className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-3">
+              <div key={day.num} className="flow-block space-y-3">
                 <div className="flex items-center justify-between border-b border-[#E5EAE7] pb-2">
                   <h3 className="font-bold text-base text-[#145A43]">{day.label}</h3>
                   <span className="text-xs text-[#52635D]">

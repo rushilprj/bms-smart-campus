@@ -64,14 +64,14 @@ export function StudentAttendancePage() {
   const firstWeekday = new Date(yr, mo - 1, 1).getDay()
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-4xl mx-auto space-y-5">
         <Link
           to="/student"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+          className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back to Student Dashboard
+          Dashboard
         </Link>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -113,16 +113,16 @@ export function StudentAttendancePage() {
         )}
 
         {loading ? (
-          <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+          <div className="flow-block quiet text-sm text-[#52635D]">
             Loading attendance...
           </div>
         ) : view === 'list' ? (
           records.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+            <div className="flow-block quiet text-sm text-[#52635D]">
               No attendance records for this month.
             </div>
           ) : (
-            <div className="bg-white rounded-2xl border border-[#E5EAE7] divide-y divide-[#E5EAE7]">
+            <div className="flow-block divide-y divide-[#E5EAE7]">
               {records.map((r) => {
                 const badge = STATUS_DISPLAY[r.status]
                 return (
@@ -149,7 +149,7 @@ export function StudentAttendancePage() {
             </div>
           )
         ) : (
-          <div className="bg-white rounded-2xl border border-[#E5EAE7] p-4 sm:p-6 space-y-4">
+          <div className="flow-block space-y-4">
             <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-[#52635D]">
               {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
                 <div key={d} className="py-1">{d}</div>

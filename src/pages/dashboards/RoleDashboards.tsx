@@ -10,7 +10,7 @@ import {
   FileText,
   GraduationCap,
 } from 'lucide-react'
-import { DashboardLayout } from '@/components/dashboards/DashboardLayout'
+
 import { useAuth } from '@/contexts/AuthContext'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
@@ -101,11 +101,11 @@ export function HodDashboard() {
     }).catch(()=>setLoadState("error"))
   }, [])
 
-  if(loadState!=='ready') return <DashboardLayout><p role="status">{loadState==='error'?<>Dashboard unavailable. <button className="underline" onClick={()=>window.location.reload()}>Retry</button></>:'Loading your dashboard…'}</p></DashboardLayout>
+  if(loadState!=='ready') return <><p role="status">{loadState==='error'?<>Dashboard unavailable. <button className="underline" onClick={()=>window.location.reload()}>Retry</button></>:'Loading your dashboard…'}</p></>
   return (
-    <DashboardLayout>
+    <>
       {/* 1. Statistics Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="portal-stats grid grid-cols-2 lg:grid-cols-4">
         <StatCard label="Active Students" value={stats.activeStudents} to="/hod/students" />
         <StatCard label="Active Faculty" value={stats.activeFaculty} to="/hod/faculty" />
         <StatCard
@@ -123,13 +123,13 @@ export function HodDashboard() {
       </div>
 
       {/* 2. Semester-wise Student Count (1 to 8) */}
-      <section className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-3 shadow-sm">
+      <section className="flow-block space-y-3">
         <h2 className="font-bold text-base text-[#145A43]">Semester-wise Active Students</h2>
         <div className="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
           {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
             <div
               key={sem}
-              className="b-sem rounded-xl bg-[#F7F9F8] border border-[#E5EAE7] text-center"
+              className="b-sem text-center"
             >
               <p className="text-[11px] text-[#52635D] font-medium">Sem {sem}</p>
               <p className="text-lg font-bold text-[#145A43]">{semCounts[sem] || 0}</p>
@@ -143,7 +143,7 @@ export function HodDashboard() {
         <TodayTimetableCard lectures={todayLectures} showSemester linkTo="/timetable/manage" />
         <CalendarAndNoticesCard calendar={calendar} notices={notices} />
       </div>
-    </DashboardLayout>
+    </>
   )
 }
 
@@ -225,7 +225,7 @@ export function FacultyDashboard() {
   }, [faculty, isSemesterTeacher, semesterTeacherSemesters])
 
   return (
-    <DashboardLayout>
+    <>
       {queryError && (
         <div
           role="alert"
@@ -268,7 +268,7 @@ export function FacultyDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <TodayTimetableCard lectures={todayLectures} showSemester linkTo="/timetable" />
 
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-4 shadow-sm">
+        <div className="flow-block space-y-4">
           <h2 className="font-bold text-base text-[#145A43]">Assigned Subjects</h2>
           {assignedSubjects.length === 0 ? (
             <p className="text-sm text-[#52635D]">No subjects assigned yet.</p>
@@ -309,7 +309,7 @@ export function FacultyDashboard() {
       </div>
 
       <CalendarAndNoticesCard calendar={calendar} notices={notices} />
-    </DashboardLayout>
+    </>
   )
 }
 
@@ -379,7 +379,7 @@ export function StudentDashboard() {
   }, [student])
 
   return (
-    <DashboardLayout>
+    <>
       {queryError && (
         <div
           role="alert"
@@ -390,7 +390,7 @@ export function StudentDashboard() {
       )}
       {/* Profile Summary + Today's Attendance */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E5EAE7] p-5 shadow-sm flex items-center gap-4">
+        <div className="lg:col-span-2 flow-block flex items-center gap-4">
           <div className="h-16 w-16 rounded-2xl overflow-hidden bg-[#FAF9F5] border border-[#E5EAE7] shrink-0 flex items-center justify-center">
             {student?.profile_photo_url ? (
               <img
@@ -424,7 +424,7 @@ export function StudentDashboard() {
 
         <Link
           to="/attendance/my"
-          className="bg-white rounded-2xl border border-[#E5EAE7] p-5 shadow-sm flex items-center justify-between"
+          className="flow-block flex items-center justify-between"
         >
           <div>
             <p className="text-xs text-[#52635D]">Today&apos;s Attendance</p>
@@ -439,7 +439,7 @@ export function StudentDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <TodayTimetableCard lectures={todayLectures} linkTo="/timetable" />
 
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-3 shadow-sm">
+        <div className="flow-block space-y-3">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <h2 className="font-bold text-base text-[#145A43] flex items-center gap-2">
               <FileText className="h-4 w-4" />
@@ -470,7 +470,7 @@ export function StudentDashboard() {
       </div>
 
       <CalendarAndNoticesCard calendar={calendar} notices={notices} />
-    </DashboardLayout>
+    </>
   )
 }
 
@@ -488,7 +488,7 @@ function StatCard({
   return (
     <Link
       to={to}
-      className="b-stat bg-white rounded-2xl border border-[#E5EAE7] p-4 shadow-sm hover:border-[#145A43]/40 transition-colors"
+      className="b-stat transition-colors"
     >
       {label==='Active Students'?<GraduationCap/>:label==='Active Faculty'?<BookOpen/>:label==='Pending Registrations'?<FileText/>:<CalendarCheck/>}
       <p className="text-xs text-[#52635D]">{label}</p>
@@ -507,7 +507,7 @@ function TodayTimetableCard({
   linkTo: string
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-3 shadow-sm">
+    <div className="flow-block space-y-3">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h2 className="font-bold text-base text-[#145A43]">Today&apos;s Timetable</h2>
         <Link to={linkTo} className="text-xs font-semibold text-[#145A43] hover:underline">
@@ -521,7 +521,7 @@ function TodayTimetableCard({
           {lectures.map((l) => (
             <div
               key={l.id}
-              className="rounded-xl bg-[#F7F9F8] border border-[#E5EAE7] p-3 text-xs sm:text-sm flex items-center justify-between gap-2"
+              className="feed-line text-sm sm:text-sm flex items-center justify-between gap-2"
             >
               <div>
                 <p className="font-bold text-[#202B27]">
@@ -552,7 +552,7 @@ function CalendarAndNoticesCard({
 }) {
   return (
     <div className="b-panels">
-      <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-3 shadow-sm">
+      <div className="flow-block space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="font-bold text-base text-[#145A43] flex items-center gap-2">
             <Bell className="h-4 w-4" />
@@ -567,7 +567,7 @@ function CalendarAndNoticesCard({
         ) : (
           <div className="space-y-2">
             {notices.map((n) => (
-              <div key={n.id} className="rounded-xl bg-[#F7F9F8] border border-[#E5EAE7] p-3 text-xs">
+              <div key={n.id} className="feed-line text-sm">
                 <p className="font-bold text-[#202B27]">{n.title}</p>
                 <p className="text-[#52635D] mt-0.5">
                   {n.category} · {new Date(n.created_at).toLocaleDateString('en-IN')}
@@ -578,7 +578,7 @@ function CalendarAndNoticesCard({
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-[#E5EAE7] p-5 space-y-3 shadow-sm">
+      <div className="flow-block space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <h2 className="font-bold text-base text-[#145A43] flex items-center gap-2">
             <Calendar className="h-4 w-4" />
@@ -593,7 +593,7 @@ function CalendarAndNoticesCard({
         ) : (
           <div className="space-y-2">
             {calendar.map((c) => (
-              <div key={c.id} className="rounded-xl bg-[#F7F9F8] border border-[#E5EAE7] p-3 text-xs">
+              <div key={c.id} className="feed-line text-sm">
                 <p className="font-bold text-[#202B27]">{c.title}</p>
                 <p className="text-[#52635D] mt-0.5">
                   {c.entry_type} · {new Date(c.entry_date).toLocaleDateString('en-IN')}

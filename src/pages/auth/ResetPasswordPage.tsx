@@ -1,3 +1,4 @@
+import { ActionForm, ActionFeedback } from '@/components/ActionForm'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2 } from 'lucide-react'
@@ -70,12 +71,7 @@ export function ResetPasswordPage() {
           </Link>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-              {error}
-            </div>
-          )}
+        <ActionForm onClear={() => setError(null)} onSubmit={handleSubmit} className="space-y-4">
 
           <div className="space-y-1.5">
             <label htmlFor="new-password" className="block text-sm font-medium text-[#202B27]">
@@ -119,6 +115,7 @@ export function ResetPasswordPage() {
             />
           </div>
 
+          <ActionFeedback message={error} />
           <button
             type="submit"
             disabled={submitting}
@@ -136,7 +133,7 @@ export function ResetPasswordPage() {
               </>
             )}
           </button>
-        </form>
+        </ActionForm>
       )}
     </AuthLayout>
   )

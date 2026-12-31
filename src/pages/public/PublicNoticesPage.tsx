@@ -67,11 +67,11 @@ export function PublicNoticesPage() {
       </div>
 
       {loading ? (
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+        <div className="flow-block quiet text-sm text-[#52635D]">
           Loading notices...
         </div>
       ) : notices.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+        <div className="flow-block quiet text-sm text-[#52635D]">
           No notices found in this category.
         </div>
       ) : (
@@ -79,7 +79,7 @@ export function PublicNoticesPage() {
           {notices.map((notice) => (
             <article
               key={notice.id}
-              className="bg-white rounded-2xl border border-[#E5EAE7] p-5 sm:p-6 shadow-sm space-y-3"
+              className="flow-block space-y-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#FAF9F5] border border-[#C8A45D]/40 text-[#083D30]">

@@ -1,3 +1,4 @@
+import { DashboardLayout } from '@/components/dashboards/DashboardLayout'
 import type { ReactNode } from 'react'
 import { Navigate } from 'react-router-dom'
 import { getDashboardPath, useAuth, type UserRole } from '@/contexts/AuthContext'
@@ -42,7 +43,7 @@ export function ProtectedRoute({
     return <Navigate to="/registration-status" replace />
   }
 
-  return <>{children}</>
+  return <DashboardLayout>{children}</DashboardLayout>
 }
 
 export function PublicOnlyRoute({ children }: { children: ReactNode }) {

@@ -1,3 +1,4 @@
+import { ActionFeedback } from '@/components/ActionForm'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CheckCheck, CheckCircle2, Loader2, Lock, RotateCcw } from 'lucide-react'
@@ -161,14 +162,14 @@ export function AttendanceMarkPage() {
 
   if (allowedSemesters.length === 0) {
     return (
-      <div className="min-h-screen bg-[#F7F9F8] p-6 flex items-center justify-center">
+      <div className="portal-empty p-6 flex items-center justify-center">
         <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 max-w-md text-center space-y-3">
           <p className="font-bold text-[#145A43]">Semester Teacher Access Only</p>
           <p className="text-sm text-[#52635D]">
             Only Semester Teachers and HOD can mark daily attendance.
           </p>
           <Link to="/faculty" className="text-sm font-semibold text-[#145A43] hover:underline">
-            Back to Dashboard
+            Dashboard
           </Link>
         </div>
       </div>
@@ -176,20 +177,20 @@ export function AttendanceMarkPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F9F8] text-[#202B27] p-4 sm:p-8">
+    <div className="portal-page">
       <div className="max-w-4xl mx-auto space-y-5">
         <div>
           <Link
             to={isHod ? '/hod' : '/faculty'}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
+            className="crumb inline-flex items-center gap-1.5 text-sm font-semibold text-[#145A43] hover:underline"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Dashboard
+            Dashboard
           </Link>
           <h1 className="text-2xl font-bold text-[#145A43]">Daily Attendance (Once Per Day)</h1>
         </div>
 
-        <div className="bg-white rounded-2xl border border-[#E5EAE7] p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="flow-block field-grid grid grid-cols-1 sm:grid-cols-3 gap-3">
           <select
             value={courseId}
             onChange={(e) => setCourseId(e.target.value)}
@@ -230,11 +231,7 @@ export function AttendanceMarkPage() {
           </div>
         )}
 
-        {msg && (
-          <div className="rounded-xl bg-[#FAF9F5] border border-[#C8A45D] px-4 py-3 text-sm text-[#083D30]">
-            {msg}
-          </div>
-        )}
+        {(loading || !students.length) && <ActionFeedback message={msg} />}
 
         {!holidayTitle && !isLocked && students.length > 0 && (
           <div className="flex flex-wrap gap-2">
@@ -258,11 +255,11 @@ export function AttendanceMarkPage() {
         )}
 
         {loading ? (
-          <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+          <div className="flow-block quiet text-sm text-[#52635D]">
             Loading students...
           </div>
         ) : students.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[#E5EAE7] p-6 text-sm text-[#52635D]">
+          <div className="flow-block quiet text-sm text-[#52635D]">
             No active students in Semester {semester}.
           </div>
         ) : (
@@ -270,7 +267,7 @@ export function AttendanceMarkPage() {
             {students.map((s) => (
               <div
                 key={s.id}
-                className="bg-white rounded-2xl border border-[#E5EAE7] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                className="flow-block record-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
               >
                 <div>
                   <p className="font-bold text-sm text-[#202B27]">{s.full_name}</p>
@@ -303,6 +300,7 @@ export function AttendanceMarkPage() {
               </div>
             ))}
 
+            <ActionFeedback message={msg} success={msg === "Attendance submitted successfully!"} />
             {!holidayTitle && !isLocked && (
               <button
                 type="button"
