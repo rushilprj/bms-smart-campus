@@ -1,5 +1,5 @@
 import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, FileText, Loader2, MessageSquareWarning, Send } from 'lucide-react'
 import { getDashboardPath, useAuth } from '@/contexts/AuthContext'
@@ -22,6 +22,7 @@ export function ComplaintsPage() {
   const [subject, setSubject] = useState('')
   const [description, setDescription] = useState('')
   const [file, setFile] = useState<File | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const { clear, report, feedback } = useActionFeedback()
 
@@ -79,6 +80,7 @@ export function ComplaintsPage() {
     setSubject('')
     setDescription('')
     setFile(null)
+    if (fileInputRef.current) fileInputRef.current.value = ''
     report('complaint', 'Complaint submitted privately to HOD.', true)
     void loadComplaints()
   }
@@ -125,6 +127,7 @@ export function ComplaintsPage() {
             <label className="block text-xs space-y-1">
               <span>Image / PDF Attachment (Optional)</span>
               <input
+                ref={fileInputRef}
                 type="file"
                 accept="image/*,.pdf"
                 onChange={(e) => setFile(e.target.files?.[0] ?? null)}
@@ -176,9 +179,10 @@ export function ComplaintsPage() {
                 {c.attachment_url && (
                   <button
                     type="button"
-                    onClick={() =>
-                      void openPrivateAttachment('complaint-attachments', c.attachment_url!)
-                    }
+                    onClick={async () => {
+                      const err = await openPrivateAttachment('complaint-attachments', c.attachment_url!)
+                      if (err) report('list', err)
+                    }}
                     className="inline-flex items-center gap-1 text-xs font-semibold text-[#145A43] hover:underline cursor-pointer pt-1"
                   >
                     <FileText className="h-3.5 w-3.5" />

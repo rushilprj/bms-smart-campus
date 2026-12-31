@@ -25,6 +25,51 @@ Deno.serve(async req => {
     const check = await fetch(url+'/rest/v1/profiles?select=id&role=eq.hod&is_active=eq.true&id=eq.'+encodeURIComponent(actor),{headers})
     if (!check.ok || (await check.json()).length !== 1) return answer(403,'HOD access required.')
     const body = await req.json()
+    const action = typeof body.action === 'string' && body.action.trim() ? body.action.trim() : 'create'
+
+    if (action === 'deactivate' || action === 'reactivate' || action === 'delete') {
+      const id = typeof body.id === 'string' ? body.id.trim() : ''
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+        return answer(400, 'Provide a valid librarian ID.')
+      }
+      const managed = await fetch(url + '/rest/v1/rpc/bms_manage_librarian', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ p_hod: actor, p_id: id, p_action: action }),
+      })
+      if (!managed.ok) {
+        const err = await managed.json().catch(() => null)
+        const msg = err && typeof err.message === 'string' && err.message.trim()
+          ? err.message
+          : 'Could not update librarian account.'
+        return answer(managed.status >= 400 && managed.status < 500 ? 400 : 500, msg)
+      }
+      if (action === 'delete') {
+        const removed = await fetch(url + '/auth/v1/admin/users/' + encodeURIComponent(id), {
+          method: 'DELETE',
+          headers,
+        })
+        if (!removed.ok) {
+          const err = await removed.json().catch(() => null)
+          return answer(400, err?.msg || err?.message || 'Librarian profile deleted, but Auth user deletion failed.')
+        }
+      } else {
+        const ban_duration = action === 'deactivate' ? '876000h' : 'none'
+        const updated = await fetch(url + '/auth/v1/admin/users/' + encodeURIComponent(id), {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify({ ban_duration }),
+        })
+        if (!updated.ok) {
+          const err = await updated.json().catch(() => null)
+          return answer(400, err?.msg || err?.message || 'Librarian status updated, but Auth ban update failed.')
+        }
+      }
+      return answer(200, '')
+    }
+
+    if (action !== 'create') return answer(400, 'Invalid action.')
+
     const name = String(body.full_name || '').trim()
     const email = String(body.email || '').trim().toLowerCase()
     if (!name || !/^\S+@\S+\.\S+$/.test(email) || typeof body.password !== 'string' || body.password.length < 8)

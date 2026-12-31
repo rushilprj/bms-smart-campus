@@ -16,13 +16,20 @@ export function PublicGalleryPage() {
   const [photos, setPhotos] = useState<Photo[]>([])
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  const [albumsError, setAlbumsError] = useState<string | null>(null)
+  const [photosError, setPhotosError] = useState<string | null>(null)
 
   useEffect(() => {
     supabase
       .from('cms_gallery_albums')
       .select('*')
       .order('event_date', { ascending: false })
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) {
+          setAlbumsError(error.message || 'Unable to load photo albums.')
+          setLoading(false)
+          return
+        }
         setAlbums(data ?? [])
         setLoading(false)
       })
@@ -31,14 +38,23 @@ export function PublicGalleryPage() {
   useEffect(() => {
     if (!selectedAlbumId) {
       setPhotos([])
+      setPhotosError(null)
       return
     }
+    setPhotosError(null)
     supabase
       .from('cms_gallery_photos')
       .select('*')
       .eq('album_id', selectedAlbumId)
       .order('created_at', { ascending: true })
-      .then(({ data }) => setPhotos(data ?? []))
+      .then(({ data, error }) => {
+        if (error) {
+          setPhotosError(error.message || 'Unable to load album photos.')
+          setPhotos([])
+          return
+        }
+        setPhotos(data ?? [])
+      })
   }, [selectedAlbumId])
 
   const selectedAlbum = albums.find((a) => a.id === selectedAlbumId)
@@ -74,7 +90,11 @@ export function PublicGalleryPage() {
             All Albums
           </button>
 
-          {photos.length === 0 ? (
+          {photosError ? (
+            <div className="flow-block quiet text-sm text-red-700" role="alert">
+              {photosError}
+            </div>
+          ) : photos.length === 0 ? (
             <div className="flow-block quiet text-sm text-[#52635D]">
               No photos in this album yet.
             </div>
@@ -100,6 +120,10 @@ export function PublicGalleryPage() {
       ) : loading ? (
         <div className="flow-block quiet text-sm text-[#52635D]">
           Loading albums...
+        </div>
+      ) : albumsError ? (
+        <div className="flow-block quiet text-sm text-red-700" role="alert">
+          {albumsError}
         </div>
       ) : albums.length === 0 ? (
         <div className="flow-block quiet text-sm text-[#52635D]">

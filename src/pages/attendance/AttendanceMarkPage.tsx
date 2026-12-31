@@ -45,10 +45,16 @@ export function AttendanceMarkPage() {
       .select('*')
       .eq('is_active', true)
       .order('code')
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) {
+          setMsg(error.message)
+          setLoading(false)
+          return
+        }
         const list = data ?? []
         setCourses(list)
         if (list.length > 0 && !courseId) setCourseId(list[0].id)
+        else if (list.length === 0) setLoading(false)
       })
   }, [courseId])
 

@@ -1,3 +1,4 @@
+import { ActionFeedback } from '@/components/ActionForm'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Clock } from 'lucide-react'
@@ -29,10 +30,12 @@ export function TimetableViewPage() {
   const { profile, student, faculty } = useAuth()
   const [entries, setEntries] = useState<JoinedEntry[]>([])
   const [loading, setLoading] = useState(true)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   useEffect(() => {
     if (!profile) return
     setLoading(true)
+    setErrorMsg(null)
 
     let q = supabase
       .from('timetable_entries')
@@ -46,7 +49,13 @@ export function TimetableViewPage() {
       q = q.eq('faculty_id', faculty.id)
     }
 
-    q.then(({ data }) => {
+    q.then(({ data, error }) => {
+      if (error) {
+        setErrorMsg(error.message)
+        setEntries([])
+        setLoading(false)
+        return
+      }
       setEntries((data as unknown as JoinedEntry[]) ?? [])
       setLoading(false)
     })
@@ -75,6 +84,8 @@ export function TimetableViewPage() {
           <div className="flow-block quiet text-sm text-[#52635D]">
             Loading timetable...
           </div>
+        ) : errorMsg ? (
+          <ActionFeedback message={errorMsg} />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {DAYS.map((day) => {

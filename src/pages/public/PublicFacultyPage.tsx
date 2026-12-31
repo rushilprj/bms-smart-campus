@@ -7,10 +7,16 @@ import { publicStaff, type PublicPerson as PublicFaculty } from '@/lib/library'
 export function PublicFacultyPage() {
   const [faculty, setFaculty] = useState<PublicFaculty[]>([])
   const [loading, setLoading] = useState(true)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   useEffect(() => {
     publicStaff()
-      .then(({ data }) => {
+      .then(({ data, error }) => {
+        if (error) {
+          setErrorMsg(error.message || 'Unable to load faculty profiles right now.')
+          setLoading(false)
+          return
+        }
         setFaculty(data ?? [])
         setLoading(false)
       })
@@ -30,6 +36,10 @@ export function PublicFacultyPage() {
       {loading ? (
         <div className="flow-block quiet text-sm text-[#52635D]">
           Loading staff profiles…
+        </div>
+      ) : errorMsg ? (
+        <div className="flow-block quiet text-sm text-red-700" role="alert">
+          {errorMsg}
         </div>
       ) : faculty.length === 0 ? (
         <div className="flow-block quiet text-sm text-[#52635D]">

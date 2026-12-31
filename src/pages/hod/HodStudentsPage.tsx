@@ -16,7 +16,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
+import { supabase, extractEdgeFunctionError } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import type { Database } from '@/types/database'
 
@@ -327,7 +327,7 @@ export function HodStudentsPage() {
     })
     setBusy(false)
     if (error || !data?.ok) {
-      setActionMsg(data?.error || error?.message || 'Failed to reset password.')
+      setActionMsg(await extractEdgeFunctionError(data, error, 'Failed to reset password.'))
       return
     }
     await logHodAction('hod_password_reset', selected.id)

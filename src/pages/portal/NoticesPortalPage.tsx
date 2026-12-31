@@ -1,5 +1,5 @@
 import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -55,16 +55,23 @@ export function NoticesPortalPage() {
   const [externalLink, setExternalLink] = useState('')
   const [pdfFile, setPdfFile] = useState<File | null>(null)
   const [imgFile, setImgFile] = useState<File | null>(null)
+  const pdfInputRef = useRef<HTMLInputElement>(null)
+  const imgInputRef = useRef<HTMLInputElement>(null)
 
   const loadNotices = useCallback(async () => {
     setLoading(true)
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('notices')
       .select('*')
       .order('created_at', { ascending: false })
+    if (error) {
+      report('list', error.message)
+      setLoading(false)
+      return
+    }
     setNotices(data ?? [])
     setLoading(false)
-  }, [])
+  }, [report])
 
   useEffect(() => {
     void loadNotices()
@@ -133,6 +140,8 @@ export function NoticesPortalPage() {
     setExternalLink('')
     setPdfFile(null)
     setImgFile(null)
+    if (pdfInputRef.current) pdfInputRef.current.value = ''
+    if (imgInputRef.current) imgInputRef.current.value = ''
     report('notice', 'Notice published immediately!', true)
     void loadNotices()
   }
@@ -244,6 +253,7 @@ export function NoticesPortalPage() {
               <label className="text-xs space-y-1">
                 <span>PDF Attachment (Optional)</span>
                 <input
+                  ref={pdfInputRef}
                   type="file"
                   accept=".pdf"
                   onChange={(e) => setPdfFile(e.target.files?.[0] ?? null)}
@@ -253,6 +263,7 @@ export function NoticesPortalPage() {
               <label className="text-xs space-y-1">
                 <span>Image Attachment (Optional)</span>
                 <input
+                  ref={imgInputRef}
                   type="file"
                   accept="image/*"
                   onChange={(e) => setImgFile(e.target.files?.[0] ?? null)}

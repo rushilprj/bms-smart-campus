@@ -14,7 +14,7 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
+import { supabase, extractEdgeFunctionError } from '@/lib/supabase'
 import { uploadPublicFile } from '@/lib/storage'
 import type { Database } from '@/types/database'
 
@@ -129,7 +129,7 @@ export function HodFacultyPage() {
     setBusy(false)
 
     if (error || !data?.ok) {
-      report('create', data?.error || error?.message || 'Failed to create faculty account.')
+      report('create', await extractEdgeFunctionError(data, error, 'Failed to create faculty account.'))
       return
     }
 
@@ -164,7 +164,7 @@ export function HodFacultyPage() {
     })
     setBusy(false)
     if (error || !data?.ok) {
-      report('list', data?.error || error?.message || 'Unable to update status.')
+      report('list', await extractEdgeFunctionError(data, error, 'Unable to update status.'))
       return
     }
     report('list', `Faculty marked as ${next}.`, true)
@@ -174,21 +174,40 @@ export function HodFacultyPage() {
   async function handleSaveEdit(e: FormEvent) {
     e.preventDefault()
     if (!selectedFac) return
+    const surname = (editForm.surname ?? '').trim()
+    const first_name = (editForm.first_name ?? '').trim()
+    const middle_name = (editForm.middle_name ?? '').trim()
+    const mobile_number = (editForm.mobile_number ?? '').trim()
+    const email = (editForm.email ?? '').trim()
+
+    if (!surname || !first_name || !middle_name) {
+      report('edit', 'Surname, First Name, and Middle Name are required.')
+      return
+    }
+    if (!/^[0-9]{10}$/.test(mobile_number)) {
+      report('edit', 'Mobile Number must be exactly 10 digits.')
+      return
+    }
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      report('edit', 'Please enter a valid email address.')
+      return
+    }
+
     setBusy(true)
     const { error } = await supabase
       .from('faculty')
       .update({
-        surname: editForm.surname,
-        first_name: editForm.first_name,
-        middle_name: editForm.middle_name,
+        surname,
+        first_name,
+        middle_name,
         gender: editForm.gender,
-        mobile_number: editForm.mobile_number,
-        email: editForm.email || null,
-        designation: editForm.designation || null,
-        qualification: editForm.qualification || null,
-        department: editForm.department || null,
-        teaching_experience: editForm.teaching_experience || null,
-        residential_address: editForm.residential_address || null,
+        mobile_number,
+        email: email || null,
+        designation: editForm.designation?.trim() || null,
+        qualification: editForm.qualification?.trim() || null,
+        department: editForm.department?.trim() || null,
+        teaching_experience: editForm.teaching_experience?.trim() || null,
+        residential_address: editForm.residential_address?.trim() || null,
         updated_at: new Date().toISOString(),
       })
       .eq('id', selectedFac.id)
@@ -219,7 +238,7 @@ export function HodFacultyPage() {
     })
     setBusy(false)
     if (error || !data?.ok) {
-      report('password', data?.error || error?.message || 'Failed to reset password.')
+      report('password', await extractEdgeFunctionError(data, error, 'Failed to reset password.'))
       return
     }
     setModalMode(null)
@@ -747,6 +766,23 @@ export function HodFacultyPage() {
               <label className="field-caption"><span>Middle Name</span><input required
                 value={editForm.middle_name || ''}
                 onChange={(e) => setEditForm((p) => ({ ...p, middle_name: e.target.value }))}
+                className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
+              /></label>
+              <label className="field-caption"><span>Mobile Number (10 digits)</span><input
+                required
+                maxLength={10}
+                pattern="[0-9]{10}"
+                title="Enter a 10-digit mobile number."
+                value={editForm.mobile_number || ''}
+                onChange={(e) =>
+                  setEditForm((p) => ({ ...p, mobile_number: e.target.value.replace(/\D/g, '') }))
+                }
+                className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
+              /></label>
+              <label className="field-caption"><span>Email ID (Optional)</span><input
+                type="email"
+                value={editForm.email || ''}
+                onChange={(e) => setEditForm((p) => ({ ...p, email: e.target.value }))}
                 className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
               /></label>
               <label className="field-caption"><span>Designation</span><input

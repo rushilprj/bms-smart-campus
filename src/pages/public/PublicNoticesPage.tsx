@@ -14,9 +14,11 @@ export function PublicNoticesPage() {
   const activeCat = searchParams.get('category') || 'All'
   const [notices, setNotices] = useState<Notice[]>([])
   const [loading, setLoading] = useState(true)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   useEffect(() => {
     setLoading(true)
+    setErrorMsg(null)
     let query = supabase
       .from('notices')
       .select('*')
@@ -27,7 +29,13 @@ export function PublicNoticesPage() {
       query = query.eq('category', activeCat as Notice['category'])
     }
 
-    query.then(({ data }) => {
+    query.then(({ data, error }) => {
+      if (error) {
+        setErrorMsg(error.message || 'Unable to load notices.')
+        setNotices([])
+        setLoading(false)
+        return
+      }
       setNotices(data ?? [])
       setLoading(false)
     })
@@ -69,6 +77,10 @@ export function PublicNoticesPage() {
       {loading ? (
         <div className="flow-block quiet text-sm text-[#52635D]">
           Loading notices...
+        </div>
+      ) : errorMsg ? (
+        <div className="flow-block quiet text-sm text-red-700" role="alert">
+          {errorMsg}
         </div>
       ) : notices.length === 0 ? (
         <div className="flow-block quiet text-sm text-[#52635D]">

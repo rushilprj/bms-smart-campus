@@ -22,6 +22,7 @@ export function HodCmsPage() {
   const [albumPhotos, setAlbumPhotos] = useState<Photo[]>([])
   const [contact, setContact] = useState<ContactInfo | null>(null)
   const [busy, setBusy] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const { clear, report, feedback } = useActionFeedback()
 
   // Banner form state
@@ -45,11 +46,17 @@ export function HodCmsPage() {
   const [cMapUrl, setCMapUrl] = useState('')
 
   const loadAll = useCallback(async () => {
+    setLoadError(null)
     const [bRes, aRes, cRes] = await Promise.all([
       supabase.from('cms_banners').select('*').order('display_order', { ascending: true }),
       supabase.from('cms_gallery_albums').select('*').order('event_date', { ascending: false }),
       supabase.from('cms_contact_info').select('*').limit(1).maybeSingle(),
     ])
+    const err = bRes.error || aRes.error || cRes.error
+    if (err) {
+      setLoadError(err.message || 'Failed to load CMS content.')
+      return
+    }
     setBanners(bRes.data ?? [])
     setAlbums(aRes.data ?? [])
     if (cRes.data) {
@@ -70,13 +77,25 @@ export function HodCmsPage() {
       setAlbumPhotos([])
       return
     }
+    let cancelled = false
     supabase
       .from('cms_gallery_photos')
       .select('*')
       .eq('album_id', selectedAlbumId)
       .order('created_at', { ascending: true })
-      .then(({ data }) => setAlbumPhotos(data ?? []))
-  }, [selectedAlbumId])
+      .then(({ data, error }) => {
+        if (cancelled) return
+        if (error) {
+          report('photos', error.message || 'Failed to load album photos.')
+          setAlbumPhotos([])
+          return
+        }
+        setAlbumPhotos(data ?? [])
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [selectedAlbumId, report])
 
   async function handleAddBanner(e: FormEvent) {
     e.preventDefault()
@@ -292,6 +311,22 @@ export function HodCmsPage() {
             View Public Website
           </Link>
         </div>
+
+        {loadError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 flex items-center justify-between gap-3"
+          >
+            <span>Could not load CMS data: {loadError}</span>
+            <button
+              type="button"
+              onClick={() => void loadAll()}
+              className="shrink-0 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-100 cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-2">
           {tabs.map((t) => (

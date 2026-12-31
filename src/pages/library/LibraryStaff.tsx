@@ -5,12 +5,27 @@ import { supabase, extractEdgeFunctionError } from '@/lib/supabase'
 import { uploadPublicFile } from '@/lib/storage'
 import { desk, useDesk, problem, type Person } from '@/lib/library'
 
-type Account = { id:string, full_name:string, email:string }
+type LibrarianRow = { id:string, full_name:string, email:string, is_active:boolean }
 
 export function LibrarianAccounts(){
-  const {data,error,reload}=useDesk<Account[]>('librarians')
+  const {data,error,reload}=useDesk<LibrarianRow[]>('librarians')
   const [busy,setBusy]=useState(false)
   const {clear,report,feedback}=useActionFeedback()
+
+  async function manage(a:LibrarianRow, action:'deactivate'|'reactivate'|'delete'){
+    if(busy)return
+    if(action==='delete'&&!window.confirm('Permanently delete librarian account for '+a.full_name+'?'))return
+    clear()
+    setBusy(true)
+    try{
+      const result=await supabase.functions.invoke('create-librarian',{body:{action,id:a.id}})
+      if(result.error||result.data?.error)throw new Error(await extractEdgeFunctionError(result.data,result.error,'Could not update librarian account.'))
+      const verb=action==='deactivate'?'deactivated':action==='reactivate'?'reactivated':'deleted'
+      report('manage',a.full_name+' '+verb+'.',true)
+      reload()
+    }catch(err){report('manage',problem(err))}finally{setBusy(false)}
+  }
+
   return <section className="books library-page">
     <div className="desk-title"><h1>Librarians</h1><Link className="book-link" to="/library">Library desk</Link></div>
     <p>Sign in through Faculty Login → Librarian. A new account stays off the public website until you choose Show in Website CMS.</p>
@@ -36,9 +51,24 @@ export function LibrarianAccounts(){
       <ActionFeedback {...feedback('account')}/>
       <button type="submit" disabled={busy||!data||!!error} className="book-primary">Create librarian</button>
     </ActionForm>
-    <h2>Active accounts</h2>
+    <h2>Librarian accounts</h2>
+    <ActionFeedback {...feedback('manage')}/>
     {error?<p role="alert">{error}</p>:!data?<p>Loading…</p>:data.length===0?<p>No librarian accounts yet.</p>:
-      <ul>{data.map(a=><li key={a.id} className="book-line"><strong>{a.full_name}</strong><p>{a.email}</p></li>)}</ul>}
+      <ul>{data.map(a=><li key={a.id} className="book-line">
+        <div>
+          <strong>{a.full_name}</strong>{' '}
+          <span className={a.is_active?'book-state':'book-state closed'}>{a.is_active?'Active':'Inactive'}</span>
+          <p>{a.email}</p>
+        </div>
+        <div className="book-buttons">
+          <button type="button" className="book-secondary" disabled={busy} onClick={()=>void manage(a,a.is_active?'deactivate':'reactivate')}>
+            {a.is_active?'Deactivate':'Reactivate'}
+          </button>
+          <button type="button" className="book-link" disabled={busy} onClick={()=>void manage(a,'delete')}>
+            Delete
+          </button>
+        </div>
+      </li>)}</ul>}
   </section>
 }
 

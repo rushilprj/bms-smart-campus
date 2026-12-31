@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Activity, ArrowLeft } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -10,9 +10,11 @@ export function HodActivityLogsPage() {
   const [logs, setLogs] = useState<LogRow[]>([])
   const [roleFilter, setRoleFilter] = useState('all')
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
-  useEffect(() => {
+  const loadLogs = useCallback(async () => {
     setLoading(true)
+    setLoadError(null)
     let q = supabase
       .from('activity_logs')
       .select('*')
@@ -23,11 +25,20 @@ export function HodActivityLogsPage() {
       q = q.eq('actor_role', roleFilter as NonNullable<LogRow['actor_role']>)
     }
 
-    q.then(({ data }) => {
-      setLogs(data ?? [])
+    const { data, error } = await q
+    if (error) {
+      setLoadError(error.message || 'Failed to load activity logs.')
+      setLogs([])
       setLoading(false)
-    })
+      return
+    }
+    setLogs(data ?? [])
+    setLoading(false)
   }, [roleFilter])
+
+  useEffect(() => {
+    void loadLogs()
+  }, [loadLogs])
 
   return (
     <div className="portal-page">
@@ -58,6 +69,20 @@ export function HodActivityLogsPage() {
         <div className="flow-block divide-y divide-[#E5EAE7]">
           {loading ? (
             <div className="p-6 text-sm text-[#52635D]">Loading logs...</div>
+          ) : loadError ? (
+            <div
+              role="alert"
+              className="p-4 bg-red-50 text-red-800 text-sm font-medium flex items-center justify-between gap-3"
+            >
+              <span>Could not load activity logs: {loadError}</span>
+              <button
+                type="button"
+                onClick={() => void loadLogs()}
+                className="shrink-0 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-100 cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
           ) : logs.length === 0 ? (
             <div className="p-6 text-sm text-[#52635D]">No activity logs recorded yet.</div>
           ) : (

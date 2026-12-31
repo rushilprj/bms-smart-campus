@@ -1,5 +1,5 @@
 import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -54,6 +54,7 @@ export function LeaveManagementPage() {
   )
   const [reason, setReason] = useState('')
   const [docFile, setDocFile] = useState<File | null>(null)
+  const docInputRef = useRef<HTMLInputElement>(null)
 
   const [rejectReasonMap, setRejectReasonMap] = useState<Record<string, string>>({})
 
@@ -184,6 +185,7 @@ export function LeaveManagementPage() {
 
     setReason('')
     setDocFile(null)
+    if (docInputRef.current) docInputRef.current.value = ''
     void loadLeaves()
   }
 
@@ -285,6 +287,7 @@ export function LeaveManagementPage() {
             <label className="block text-xs space-y-1">
               <span>Supporting Document (Optional)</span>
               <input
+                ref={docInputRef}
                 type="file"
                 onChange={(e) => setDocFile(e.target.files?.[0] ?? null)}
                 className="block w-full text-sm"
@@ -352,7 +355,10 @@ export function LeaveManagementPage() {
                     {l.document_url && (
                       <button
                         type="button"
-                        onClick={() => void openPrivateAttachment('leave-attachments', l.document_url!)}
+                        onClick={async () => {
+                          const err = await openPrivateAttachment('leave-attachments', l.document_url!)
+                          if (err) report('history', err)
+                        }}
                         className="inline-flex items-center gap-1 text-xs font-semibold text-[#145A43] hover:underline cursor-pointer"
                       >
                         <FileText className="h-3.5 w-3.5" />
@@ -437,7 +443,10 @@ export function LeaveManagementPage() {
                     {l.document_url && (
                       <button
                         type="button"
-                        onClick={() => void openPrivateAttachment('leave-attachments', l.document_url!)}
+                        onClick={async () => {
+                          const err = await openPrivateAttachment('leave-attachments', l.document_url!)
+                          if (err) report('review', err)
+                        }}
                         className="inline-flex items-center gap-1 text-xs font-semibold text-[#145A43] hover:underline cursor-pointer"
                       >
                         <FileText className="h-3.5 w-3.5" />

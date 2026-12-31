@@ -13,6 +13,7 @@ export function HodAcademicsPage() {
   const [years, setYears] = useState<AcademicYear[]>([])
   const [courses, setCourses] = useState<Course[]>([])
   const [subjects, setSubjects] = useState<Subject[]>([])
+  const [loadError, setLoadError] = useState<string | null>(null)
   const { clear, report, feedback } = useActionFeedback()
 
   const [newYear, setNewYear] = useState('')
@@ -24,11 +25,17 @@ export function HodAcademicsPage() {
   const [subCode, setSubCode] = useState('')
 
   const loadAll = useCallback(async () => {
+    setLoadError(null)
     const [yRes, cRes, sRes] = await Promise.all([
       supabase.from('academic_years').select('*').order('name', { ascending: false }),
       supabase.from('courses').select('*').order('code'),
       supabase.from('subjects').select('*').order('semester_number').order('name'),
     ])
+    const err = yRes.error || cRes.error || sRes.error
+    if (err) {
+      setLoadError(err.message || 'Failed to load academic configuration.')
+      return
+    }
     setYears(yRes.data ?? [])
     const cList = cRes.data ?? []
     setCourses(cList)
@@ -151,6 +158,22 @@ export function HodAcademicsPage() {
           </Link>
           <h1 className="text-2xl font-bold text-[#145A43]">Academic &amp; System Configuration</h1>
         </div>
+
+        {loadError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 flex items-center justify-between gap-3"
+          >
+            <span>Could not load academic data: {loadError}</span>
+            <button
+              type="button"
+              onClick={() => void loadAll()}
+              className="shrink-0 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-800 hover:bg-red-100 cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         {/* Academic Years */}
         <section className="flow-block space-y-4">

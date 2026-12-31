@@ -54,12 +54,19 @@ export function TimetableManagePage() {
       supabase.from('courses').select('*').eq('is_active', true).order('code'),
       supabase.from('faculty').select('*').eq('status', 'active').order('full_name'),
     ]).then(([cRes, fRes]) => {
+      if (cRes.error || fRes.error) {
+        report(
+          'publish',
+          cRes.error?.message || fRes.error?.message || 'Failed to load courses or faculty.'
+        )
+        return
+      }
       const cList = cRes.data ?? []
       setCourses(cList)
       if (cList.length > 0 && !courseId) setCourseId(cList[0].id)
       setFacultyList(fRes.data ?? [])
     })
-  }, [courseId])
+  }, [courseId, report])
 
   const loadSemesterData = useCallback(async () => {
     if (!courseId) return
@@ -86,6 +93,16 @@ export function TimetableManagePage() {
         .eq('semester_number', semester)
         .maybeSingle(),
     ])
+    if (subRes.error || entRes.error || setRes.error) {
+      report(
+        'publish',
+        subRes.error?.message ||
+          entRes.error?.message ||
+          setRes.error?.message ||
+          'Failed to load semester timetable data.'
+      )
+      return
+    }
     setSubjects(subRes.data ?? [])
     setDraftEntries(entRes.data ?? [])
     if (setRes.data) {
