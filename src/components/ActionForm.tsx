@@ -20,13 +20,27 @@ export function useActionFeedback() {
   return { clear, report, feedback }
 }
 
+function cleanLabel(text: string | null | undefined): string {
+  return (text ?? '').replace(/^\d+\.\s*/, '').replace(/\s*\*$/, '').trim()
+}
+
+function fieldName(field: Field): string {
+  const label = field.labels?.[0]
+  const spanText = cleanLabel(label?.querySelector('span')?.textContent)
+  const labelText = cleanLabel(label?.firstChild?.textContent) || cleanLabel(label?.textContent)
+  return (
+    cleanLabel(field.getAttribute('aria-label')) ||
+    spanText ||
+    labelText ||
+    cleanLabel(field.getAttribute('placeholder')) ||
+    cleanLabel(field.getAttribute('name')) ||
+    'This field'
+  )
+}
+
 function fieldIssue(field: Field): string | null {
   if (!field.willValidate) return null
-  const label = field.labels?.[0]
-  const name = (field.getAttribute('aria-label') ||
-    label?.querySelector('span')?.textContent || label?.firstChild?.textContent?.trim() ||
-    field.getAttribute('placeholder') || field.getAttribute('name') || 'This field')
-    .replace(/^\d+\.\s*/, '').replace(/\s*\*$/, '').trim()
+  const name = fieldName(field)
   const value = field.value
   if (field.validity.badInput) return name + ' — enter a valid value.'
   if (field.validity.valueMissing || (field.required && field.type !== 'password' && !value.trim())) {

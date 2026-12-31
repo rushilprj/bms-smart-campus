@@ -211,6 +211,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const matchingRole = loadedProfile?.role === loginType || (loginType === 'faculty' && loadedProfile?.role === 'hod')
       if (!matchingRole || !loadedProfile?.is_active) {
         await supabase.auth.signOut()
+        if (loginType === 'librarian' && loadedProfile?.is_active && !matchingRole) {
+          return {
+            error:
+              loadedProfile.role === 'student'
+                ? 'This account is not a Librarian account. Please use Student Login.'
+                : 'This account is not a Librarian account. Please use Faculty / HOD Login.',
+          }
+        }
         return { error: 'Your account is not active. Please contact the HOD.' }
       }
 

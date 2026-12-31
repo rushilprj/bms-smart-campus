@@ -189,7 +189,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     setMoreOpen(false)
     window.scrollTo(0, 0)
-  }, [location.pathname])
+  }, [location.pathname, location.search])
   useLayoutEffect(() => {
     const dialog = sheet.current
     if (!moreOpen || !dialog) return

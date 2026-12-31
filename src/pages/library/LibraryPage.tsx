@@ -157,7 +157,7 @@ function Sell({reload}:Refresh){
     if(busy)return
     setBusy(true)
     try{
-      await desk('sale',sale)
+      await desk('sale',{...sale,price:Number(sale.price).toFixed(2)})
       report('sale','Sale recorded for '+sale.buyer+' · '+rupees(total)+' via '+sale.payment+'.',true)
       setSale(emptySale);reload()
     }catch(e){report('sale',problem(e))}finally{setBusy(false)}
