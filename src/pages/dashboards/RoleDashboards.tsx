@@ -1,3 +1,4 @@
+import { MyBooks } from '@/pages/library/LibraryPage'
 import { studentPages } from '@/lib/studentPages'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -308,6 +309,7 @@ export function FacultyDashboard() {
         </div>
       </div>
 
+      <MyBooks />
       <CalendarAndNoticesCard calendar={calendar} notices={notices} />
     </>
   )
@@ -469,6 +471,7 @@ export function StudentDashboard() {
         </div>
       </div>
 
+      <MyBooks />
       <CalendarAndNoticesCard calendar={calendar} notices={notices} />
     </>
   )

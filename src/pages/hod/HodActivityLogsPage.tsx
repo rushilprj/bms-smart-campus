@@ -43,7 +43,7 @@ export function HodActivityLogsPage() {
             </Link>
             <h1 className="text-2xl font-bold text-[#145A43]">Activity Logs (HOD Only)</h1>
           </div>
-          <select
+          <label className="field-caption"><span>Role</span><select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
             className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
@@ -52,7 +52,7 @@ export function HodActivityLogsPage() {
             <option value="hod">HOD</option>
             <option value="faculty">Faculty</option>
             <option value="student">Student</option>
-          </select>
+          </select></label>
         </div>
 
         <div className="flow-block divide-y divide-[#E5EAE7]">

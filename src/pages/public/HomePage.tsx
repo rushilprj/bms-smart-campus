@@ -21,7 +21,7 @@ import { PageMeta } from '@/components/seo/PageMeta'
 
 type Banner = Database['public']['Tables']['cms_banners']['Row']
 type Notice = Database['public']['Tables']['notices']['Row']
-type PublicFaculty = Database['public']['Tables']['cms_public_faculty']['Row']
+import { publicStaff, type PublicPerson as PublicFaculty } from '@/lib/library'
 type GalleryAlbum = Database['public']['Tables']['cms_gallery_albums']['Row']
 type ContactInfo = Database['public']['Tables']['cms_contact_info']['Row']
 
@@ -46,11 +46,7 @@ export function HomePage() {
         .eq('audience', 'Public Website')
         .order('created_at', { ascending: false })
         .limit(4),
-      supabase
-        .from('cms_public_faculty')
-        .select('*')
-        .order('display_order', { ascending: true })
-        .limit(4),
+      publicStaff(4),
       supabase
         .from('cms_gallery_albums')
         .select('*')
@@ -210,9 +206,9 @@ Read the Principal’s welcome to students and families joining our community in
         <div className="flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[#C8A45D]">
-              Academic Team
+              College Team
             </p>
-            <h2 className="text-xl sm:text-2xl font-bold text-[#145A43]">Our Faculty</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-[#145A43]">Faculty &amp; Staff</h2>
           </div>
           <Link
             to="/faculty-profiles"
@@ -223,16 +219,10 @@ Read the Principal’s welcome to students and families joining our community in
           </Link>
         </div>
 
-        {faculty.length === 0 ? (
-          <div className="flow-block quiet text-sm text-[#52635D] flex items-center gap-3">
-            <Users className="h-5 w-5 text-[#145A43]" />
-            
-          </div>
-        ) : (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {faculty.map((member) => (
+            {faculty.map((member, i) => (
               <div
-                key={member.id}
+                key={i}
                 className="flow-block directory-entry text-center space-y-3"
               >
                 <div className="w-20 h-20 mx-auto rounded-full overflow-hidden bg-[#FAF9F5] border border-[#E5EAE7] flex items-center justify-center">
@@ -249,12 +239,13 @@ Read the Principal’s welcome to students and families joining our community in
                 <div>
                   <h3 className="font-bold text-sm text-[#202B27]">{member.full_name}</h3>
                   <p className="text-xs text-[#52635D]">{member.designation}</p>
+                  {member.department && <p className="text-sm">{member.department}</p>}
+                  {member.qualification && <p className="text-xs">{member.qualification}</p>}
                 </div>
               </div>
             ))}
           </div>
-        )}
-</section>)}
+      </section>)}
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 space-y-5">
         <div className="flex items-center justify-between gap-4">

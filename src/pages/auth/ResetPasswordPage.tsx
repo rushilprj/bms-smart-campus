@@ -85,7 +85,6 @@ export function ResetPasswordPage() {
                 minLength={8}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 8 characters"
                 className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] bg-white pl-3.5 pr-12 py-2.5 text-base text-[#202B27] focus:outline-none focus:ring-2 focus:ring-[#145A43]/25 focus:border-[#145A43]"
               />
               <button
@@ -110,7 +109,6 @@ export function ResetPasswordPage() {
               minLength={8}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Re-enter new password"
               className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] bg-white px-3.5 py-2.5 text-base text-[#202B27] focus:outline-none focus:ring-2 focus:ring-[#145A43]/25 focus:border-[#145A43]"
             />
           </div>

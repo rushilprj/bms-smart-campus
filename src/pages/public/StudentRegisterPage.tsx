@@ -586,7 +586,6 @@ export function StudentRegisterPage() {
                     type="text"
                     required value={form.surname}
                     onChange={(e) => updateField('surname', e.target.value)}
-                    placeholder="e.g. Prajapati"
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                   />
                 </label>
@@ -596,7 +595,6 @@ export function StudentRegisterPage() {
                     type="text"
                     required value={form.student_name}
                     onChange={(e) => updateField('student_name', e.target.value)}
-                    placeholder="e.g. Daaman"
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                   />
                 </label>
@@ -606,7 +604,6 @@ export function StudentRegisterPage() {
                     type="text"
                     required value={form.father_name}
                     onChange={(e) => updateField('father_name', e.target.value)}
-                    placeholder="e.g. Mukeshkumar"
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                   />
                 </label>
@@ -763,7 +760,6 @@ export function StudentRegisterPage() {
                     type="text"
                     value={form.enrollment_number}
                     onChange={(e) => updateField('enrollment_number', e.target.value)}
-                    placeholder="Manual Entry"
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                   />
                 </label>
@@ -773,7 +769,6 @@ export function StudentRegisterPage() {
                     type="text"
                     value={form.roll_number}
                     onChange={(e) => updateField('roll_number', e.target.value)}
-                    placeholder="Manual Entry"
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                   />
                 </label>
@@ -790,7 +785,6 @@ export function StudentRegisterPage() {
                   type="email"
                   required value={form.email}
                   onChange={(e) => updateField('email', e.target.value)}
-                  placeholder="student@example.com"
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                 />
               </label>
@@ -802,7 +796,6 @@ export function StudentRegisterPage() {
                   maxLength={10}
                   required pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={form.mobile_number}
                   onChange={(e) => updateField('mobile_number', e.target.value.replace(/\D/g, ''))}
-                  placeholder="9876543210"
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                 />
               </label>
@@ -821,7 +814,6 @@ export function StudentRegisterPage() {
                   rows={3}
                   required value={form.address}
                   onChange={(e) => updateField('address', e.target.value)}
-                  placeholder="House / Street / Society"
                   className="w-full rounded-xl border border-[#E5EAE7] p-3 text-base"
                 />
               </label>
@@ -870,7 +862,6 @@ export function StudentRegisterPage() {
                     maxLength={6}
                     required pattern="[0-9]{6}" title="Enter a six-digit PIN code." value={form.pin_code}
                     onChange={(e) => updateField('pin_code', e.target.value.replace(/\D/g, ''))}
-                    placeholder="380001"
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                   />
                 </label>
@@ -911,7 +902,6 @@ export function StudentRegisterPage() {
                   maxLength={10}
                   required pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={form.guardian_mobile}
                   onChange={(e) => updateField('guardian_mobile', e.target.value.replace(/\D/g, ''))}
-                  placeholder="9876543210"
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                 />
               </label>
@@ -928,7 +918,6 @@ export function StudentRegisterPage() {
                     type={showPassword ? 'text' : 'password'}
                     required minLength={8} aria-label="Password" value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Minimum 8 characters"
                     className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] pl-3 pr-12 text-base"
                   />
                   <button
@@ -964,7 +953,6 @@ export function StudentRegisterPage() {
                   type={showPassword ? 'text' : 'password'}
                   required minLength={8} aria-label="Confirm password" value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter password"
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
                 />
                 {confirmPassword && confirmPassword !== password && (

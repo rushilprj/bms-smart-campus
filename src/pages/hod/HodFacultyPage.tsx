@@ -437,7 +437,7 @@ export function HodFacultyPage() {
               <h2 className="font-bold text-lg text-[#145A43]">
                 Semester Teacher Allocation ({selectedCourse.code})
               </h2>
-              <select
+              <label className="field-caption"><span>Course</span><select
                 aria-label="Select Course"
                 value={selectedCourse.id}
                 onChange={(e) => setSelectedCourseId(e.target.value)}
@@ -448,7 +448,7 @@ export function HodFacultyPage() {
                     {c.code} — {c.name}
                   </option>
                 ))}
-              </select>
+              </select></label>
             </div>
             <ActionFeedback {...feedback('allocation')} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -462,7 +462,7 @@ export function HodFacultyPage() {
                     className="rounded-xl border border-[#E5EAE7] p-4 flex items-center justify-between gap-3"
                   >
                     <span className="font-semibold text-sm">Semester {sem}</span>
-                    <select
+                    <label className="field-caption"><span>Teacher</span><select
                       value={current?.faculty_id || ''}
                       onChange={(e) =>
                         void handleAssignSemesterTeacher(selectedCourse.id, sem, e.target.value)
@@ -475,7 +475,7 @@ export function HodFacultyPage() {
                           {f.full_name}
                         </option>
                       ))}
-                    </select>
+                    </select></label>
                   </div>
                 )
               })}
@@ -491,7 +491,7 @@ export function HodFacultyPage() {
             >
               <h2 className="font-bold text-lg text-[#145A43]">Assign Subject to Faculty</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <select
+                <label className="field-caption"><span>Faculty *</span><select
                   required
                   aria-label="Faculty" value={assignFacId}
                   onChange={(e) => setAssignFacId(e.target.value)}
@@ -501,8 +501,8 @@ export function HodFacultyPage() {
                   {activeFaculty.map((f) => (
                     <option key={f.id} value={f.id}>{f.full_name}</option>
                   ))}
-                </select>
-                <select
+                </select></label>
+                <label className="field-caption"><span>Semester</span><select
                   value={assignSem}
                   onChange={(e) => {
                     setAssignSem(e.target.value)
@@ -513,8 +513,8 @@ export function HodFacultyPage() {
                   {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                     <option key={s} value={String(s)}>Semester {s}</option>
                   ))}
-                </select>
-                <select
+                </select></label>
+                <label className="field-caption"><span>Subject *</span><select
                   required
                   aria-label="Subject" value={assignSubId}
                   onChange={(e) => setAssignSubId(e.target.value)}
@@ -524,7 +524,7 @@ export function HodFacultyPage() {
                   {semSubjects.map((sub) => (
                     <option key={sub.id} value={sub.id}>{sub.name}</option>
                   ))}
-                </select>
+                </select></label>
               </div>
               <ActionFeedback {...feedback('subject')} />
               <button
@@ -592,28 +592,25 @@ export function HodFacultyPage() {
               Required Fields (8)
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-              <input
+              <label className="field-caption"><span>Surname *</span><input
                 required
-                placeholder="Surname *"
                 value={addForm.surname}
                 onChange={(e) => setAddForm((p) => ({ ...p, surname: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
+              /></label>
+              <label className="field-caption"><span>First Name *</span><input
                 required
-                placeholder="First Name *"
                 value={addForm.first_name}
                 onChange={(e) => setAddForm((p) => ({ ...p, first_name: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
+              /></label>
+              <label className="field-caption"><span>Middle Name *</span><input
                 required
-                placeholder="Middle Name *"
                 value={addForm.middle_name}
                 onChange={(e) => setAddForm((p) => ({ ...p, middle_name: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <select
+              /></label>
+              <label className="field-caption"><span>Gender</span><select
                 value={addForm.gender}
                 onChange={(e) => setAddForm((p) => ({ ...p, gender: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 bg-white"
@@ -621,90 +618,80 @@ export function HodFacultyPage() {
                 {GENDER_OPTIONS.map((g) => (
                   <option key={g} value={g}>{g}</option>
                 ))}
-              </select>
-              <input
+              </select></label>
+              <label className="field-caption"><span>Mobile Number (10 digits) *</span><input
                 required
                 maxLength={10}
-                placeholder="Mobile Number (10 digits) *"
                 pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={addForm.mobile_number}
                 onChange={(e) =>
                   setAddForm((p) => ({ ...p, mobile_number: e.target.value.replace(/\D/g, '') }))
                 }
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
+              /></label>
+              <label className="field-caption"><span>Joining date *</span><input
                 required
                 type="date"
                 aria-label="Joining date" value={addForm.joining_date}
                 onChange={(e) => setAddForm((p) => ({ ...p, joining_date: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
+              /></label>
+              <label className="field-caption"><span>Username (unique) *</span><input
                 required
-                placeholder="Username (unique) *"
                 value={addForm.username}
                 onChange={(e) => setAddForm((p) => ({ ...p, username: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
+              /></label>
+              <label className="field-caption"><span>Password (min 8 chars) *</span><input
                 required
                 type="password"
                 minLength={8}
-                placeholder="Password (min 8 chars) *"
                 value={addForm.password}
                 onChange={(e) => setAddForm((p) => ({ ...p, password: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 sm:col-span-2"
-              />
+              /></label>
             </div>
 
             <p className="text-xs font-semibold uppercase tracking-wider text-[#52635D] pt-2">
               Optional Fields (8)
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <input
+              <label className="field-caption"><span>Email ID (Optional)</span><input
                 type="email"
-                placeholder="Email ID (Optional)"
                 value={addForm.email}
                 onChange={(e) => setAddForm((p) => ({ ...p, email: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
+              /></label>
+              <label className="field-caption"><span>Date of Birth</span><input
                 type="date"
-                placeholder="Date of Birth"
                 value={addForm.date_of_birth}
                 onChange={(e) => setAddForm((p) => ({ ...p, date_of_birth: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
-                placeholder="Designation"
+              /></label>
+              <label className="field-caption"><span>Designation</span><input
                 value={addForm.designation}
                 onChange={(e) => setAddForm((p) => ({ ...p, designation: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
-                placeholder="Qualification"
+              /></label>
+              <label className="field-caption"><span>Qualification</span><input
                 value={addForm.qualification}
                 onChange={(e) => setAddForm((p) => ({ ...p, qualification: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
-                placeholder="Department"
+              /></label>
+              <label className="field-caption"><span>Department</span><input
                 value={addForm.department}
                 onChange={(e) => setAddForm((p) => ({ ...p, department: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
-                placeholder="Teaching Experience"
+              /></label>
+              <label className="field-caption"><span>Teaching Experience</span><input
                 value={addForm.teaching_experience}
                 onChange={(e) => setAddForm((p) => ({ ...p, teaching_experience: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
-                placeholder="Residential Address"
+              /></label>
+              <label className="field-caption"><span>Residential Address</span><input
                 value={addForm.residential_address}
                 onChange={(e) => setAddForm((p) => ({ ...p, residential_address: e.target.value }))}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 sm:col-span-2"
-              />
+              /></label>
               <label className="sm:col-span-2 text-xs space-y-1">
                 <span>Profile Photo (Optional)</span>
                 <input
@@ -747,42 +734,36 @@ export function HodFacultyPage() {
           >
             <h2 className="font-bold text-lg text-[#145A43]">Edit Faculty: {selectedFac.full_name}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <input required
-                placeholder="Surname"
+              <label className="field-caption"><span>Surname</span><input required
                 value={editForm.surname || ''}
                 onChange={(e) => setEditForm((p) => ({ ...p, surname: e.target.value }))}
                 className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input required
-                placeholder="First Name"
+              /></label>
+              <label className="field-caption"><span>First Name</span><input required
                 value={editForm.first_name || ''}
                 onChange={(e) => setEditForm((p) => ({ ...p, first_name: e.target.value }))}
                 className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input required
-                placeholder="Middle Name"
+              /></label>
+              <label className="field-caption"><span>Middle Name</span><input required
                 value={editForm.middle_name || ''}
                 onChange={(e) => setEditForm((p) => ({ ...p, middle_name: e.target.value }))}
                 className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
-                placeholder="Designation"
+              /></label>
+              <label className="field-caption"><span>Designation</span><input
                 value={editForm.designation || ''}
                 onChange={(e) => setEditForm((p) => ({ ...p, designation: e.target.value }))}
                 className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
-                placeholder="Department"
+              /></label>
+              <label className="field-caption"><span>Department</span><input
                 value={editForm.department || ''}
                 onChange={(e) => setEditForm((p) => ({ ...p, department: e.target.value }))}
                 className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <input
-                placeholder="Qualification"
+              /></label>
+              <label className="field-caption"><span>Qualification</span><input
                 value={editForm.qualification || ''}
                 onChange={(e) => setEditForm((p) => ({ ...p, qualification: e.target.value }))}
                 className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-              />
+              /></label>
             </div>
             <ActionFeedback {...feedback('edit')} />
             <div className="flex justify-end gap-2">
@@ -814,15 +795,14 @@ export function HodFacultyPage() {
             <h2 className="font-bold text-lg text-[#145A43]">
               Reset Password: {selectedFac.full_name}
             </h2>
-            <input
+            <label className="field-caption"><span>New Password (min 8 chars)</span><input
               type="password"
               required
               minLength={8}
-              placeholder="New Password (min 8 chars)"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
-            />
+            /></label>
             <ActionFeedback {...feedback('password')} />
             <div className="flex justify-end gap-2">
               <button

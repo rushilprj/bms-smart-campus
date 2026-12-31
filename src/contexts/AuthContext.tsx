@@ -35,7 +35,7 @@ interface AuthContextValue {
   signInWithIdentifier: (
     identifier: string,
     password: string,
-    loginType: 'faculty' | 'student'
+    loginType: 'faculty' | 'student' | 'librarian'
   ) => Promise<{ error: string | null; role?: UserRole }>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
@@ -45,6 +45,8 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 export function getDashboardPath(role: UserRole): string {
   switch (role) {
+    case 'librarian':
+      return '/library'
     case 'hod':
       return '/hod'
     case 'faculty':
@@ -169,29 +171,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (
       identifier: string,
       password: string,
-      loginType: 'faculty' | 'student'
+      loginType: 'faculty' | 'student' | 'librarian'
     ): Promise<{ error: string | null; role?: UserRole }> => {
       const trimmed = identifier.trim()
       if (!trimmed || !password) {
         return { error: 'Please enter both your login ID and password.' }
       }
 
-      const { data: rpcRaw, error: rpcErr } = await supabase.rpc('resolve_login_email', {
-        p_identifier: trimmed,
-        p_login_type: loginType,
-      })
+      let email = trimmed
+      if (loginType !== 'librarian') {
+        const { data: rpcRaw, error: rpcErr } = await supabase.rpc('resolve_login_email', {
+          p_identifier: trimmed,
+          p_login_type: loginType,
+        })
 
-      if (rpcErr) {
-        return { error: 'Unable to verify account. Please try again.' }
-      }
+        if (rpcErr) {
+          return { error: 'Unable to verify account. Please try again.' }
+        }
 
-      const resolved = rpcRaw as unknown as ResolveLoginResult | null
-      if (!resolved?.ok || !resolved.auth_email) {
-        return { error: resolved?.error ?? 'Invalid login credentials.' }
+        const resolved = rpcRaw as unknown as ResolveLoginResult | null
+        if (!resolved?.ok || !resolved.auth_email) {
+          return { error: resolved?.error ?? 'Invalid login credentials.' }
+        }
+        email = resolved.auth_email
       }
 
       const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
-        email: resolved.auth_email,
+        email,
         password,
       })
 
@@ -202,7 +208,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       const loadedProfile = await loadRoleData(authData.user)
-      if (!loadedProfile || !loadedProfile.is_active) {
+      const matchingRole = loadedProfile?.role === loginType || (loginType === 'faculty' && loadedProfile?.role === 'hod')
+      if (!matchingRole || !loadedProfile?.is_active) {
         await supabase.auth.signOut()
         return { error: 'Your account is not active. Please contact the HOD.' }
       }

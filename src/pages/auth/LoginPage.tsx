@@ -20,6 +20,8 @@ export function LoginPage({ mode }: LoginPageProps) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const [libraryMode, setLibraryMode] = useState(false)
+  const librarian = mode === 'faculty' && libraryMode
   const isStudent = mode === 'student'
 
   async function handleSubmit(e: FormEvent) {
@@ -28,7 +30,7 @@ export function LoginPage({ mode }: LoginPageProps) {
     setSubmitting(true)
 
     try {
-      const result = await signInWithIdentifier(identifier, password, mode)
+      const result = await signInWithIdentifier(identifier, password, librarian ? 'librarian' : mode)
       if (result.error) setError(result.error)
       else if (result.role) navigate(getDashboardPath(result.role), { replace: true })
       else setError('Your portal could not be opened. Contact the HOD.')
@@ -41,11 +43,12 @@ export function LoginPage({ mode }: LoginPageProps) {
 
   return (
     <AuthLayout
-      badgeText={isStudent ? 'Student Portal' : 'Faculty & HOD Portal'}
-      title={isStudent ? 'Student Login' : 'Faculty Login'}
+      badgeText={isStudent ? 'Student Portal' : 'Staff Portal'}
+      title={isStudent ? 'Student Login' : librarian ? 'Librarian Login' : 'Faculty Login'}
       subtitle={
         isStudent
-          ? 'Sign in using your Student ID (BMS000001), Email ID, or Mobile Number.'
+          ? 'Sign in using your Student ID, Email ID, or Mobile Number.'
+          : librarian ? 'Use the email and password set by the HOD.'
           : 'Sign in using your Username, Email ID, or Mobile Number.'
       }
     >
@@ -61,22 +64,23 @@ export function LoginPage({ mode }: LoginPageProps) {
             : 'Sign in to the BM SHAH ZILIYA Faculty and HOD Portal using your username, email, or mobile number.'
         }
       />
-      <ActionForm onClear={() => setError(null)} onSubmit={handleSubmit} className="space-y-4">
+      {!isStudent && <div className="book-buttons staff-switch">
+        <button type="button" aria-pressed={!librarian} onClick={()=>{setLibraryMode(false);setIdentifier('');setPassword('');setError(null)}}>Faculty / HOD</button>
+        <button type="button" aria-pressed={librarian} onClick={()=>{setLibraryMode(true);setIdentifier('');setPassword('');setError(null)}}>Librarian</button>
+      </div>}
+      <ActionForm key={librarian?'library':mode} onClear={() => setError(null)} onSubmit={handleSubmit} className="space-y-4">
 
         <div className="space-y-1.5">
           <label htmlFor="login-identifier" className="block text-sm font-medium text-[#202B27]">
-            {isStudent ? 'Student ID / Email / Mobile Number' : 'Username / Email / Mobile Number'}
+            {isStudent ? 'Student ID / Email / Mobile Number' : librarian ? 'Email ID' : 'Username / Email / Mobile Number'}
           </label>
           <input
             id="login-identifier"
-            type="text"
+            type={librarian ? 'email' : 'text'}
             autoComplete="username"
             required
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
-            placeholder={
-              isStudent ? 'e.g. BMS000001' : 'Enter username or ID'
-            }
             className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] bg-white px-3.5 py-2.5 text-base text-[#202B27] placeholder:text-[#52635D]/60 focus:outline-none focus:ring-2 focus:ring-[#145A43]/25 focus:border-[#145A43]"
           />
         </div>
@@ -101,7 +105,6 @@ export function LoginPage({ mode }: LoginPageProps) {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
               className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] bg-white pl-3.5 pr-12 py-2.5 text-base text-[#202B27] placeholder:text-[#52635D]/60 focus:outline-none focus:ring-2 focus:ring-[#145A43]/25 focus:border-[#145A43]"
             />
             <button
@@ -157,7 +160,7 @@ export function LoginPage({ mode }: LoginPageProps) {
       <div className="pt-2 text-center text-sm text-[#52635D]">
         {isStudent ? (
           <>
-            Are you a Faculty member or HOD?{' '}
+            Faculty, Librarian or HOD?{' '}
             <Link to="/login/faculty" className="font-semibold text-[#145A43] hover:underline">
               Faculty Login
             </Link>

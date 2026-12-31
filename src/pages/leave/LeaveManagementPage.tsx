@@ -249,7 +249,7 @@ export function LeaveManagementPage() {
               {editingId ? 'Edit Pending Leave' : 'Apply for Leave'}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-              <select
+              <label className="field-caption"><span>Leave type</span><select
                 value={leaveType}
                 onChange={(e) => setLeaveType(e.target.value as LeaveType)}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 bg-white"
@@ -257,32 +257,31 @@ export function LeaveManagementPage() {
                 {LEAVE_TYPES.map((t) => (
                   <option key={t} value={t}>{t}</option>
                 ))}
-              </select>
-              <input
+              </select></label>
+              <label className="field-caption"><span>From date *</span><input
                 type="date"
                 required
                 aria-label="From date" value={fromDate}
                 onChange={(e) => setFromDate(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
+              /></label>
               {leaveType === 'Multiple Days' && (
-                <input
+                <label className="field-caption"><span>To date *</span><input
                   type="date"
                   required
                   aria-label="To date" value={toDate}
                   onChange={(e) => setToDate(e.target.value)}
                   className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-                />
+                /></label>
               )}
             </div>
-            <textarea
+            <label className="field-caption"><span>Reason for leave *</span><textarea
               rows={3}
               required
-              placeholder="Reason for leave *"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               className="w-full rounded-xl border border-[#E5EAE7] p-3 text-base"
-            />
+            /></label>
             <label className="block text-xs space-y-1">
               <span>Supporting Document (Optional)</span>
               <input
@@ -448,15 +447,14 @@ export function LeaveManagementPage() {
 
                     {canApproveThis && (
                       <div className="flex flex-wrap items-center gap-2 pt-1">
-                        <input
+                        <label className="field-caption"><span>Rejection reason (optional)</span><input
                           type="text"
-                          placeholder="Rejection reason (optional)"
                           value={rejectReasonMap[l.id] || ''}
                           onChange={(e) =>
                             setRejectReasonMap((p) => ({ ...p, [l.id]: e.target.value }))
                           }
                           className="flex-1 min-w-[180px] min-h-[40px] rounded-xl border border-[#E5EAE7] px-3 text-xs"
-                        />
+                        /></label>
                         <button
                           type="button"
                           disabled={busy}

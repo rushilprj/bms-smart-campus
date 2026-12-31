@@ -351,7 +351,7 @@ export function TimetableManagePage() {
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm"
                 />
               </label>
-              <select
+              <label className="field-caption"><span>Subject *</span><select
                 required
                 aria-label="Subject" value={newEntry.subject_id}
                 onChange={(e) => setNewEntry((p) => ({ ...p, subject_id: e.target.value }))}
@@ -361,8 +361,8 @@ export function TimetableManagePage() {
                 {subjects.map((sub) => (
                   <option key={sub.id} value={sub.id}>{sub.name}</option>
                 ))}
-              </select>
-              <select
+              </select></label>
+              <label className="field-caption"><span>Faculty *</span><select
                 required
                 aria-label="Faculty" value={newEntry.faculty_id}
                 onChange={(e) => setNewEntry((p) => ({ ...p, faculty_id: e.target.value }))}
@@ -372,8 +372,8 @@ export function TimetableManagePage() {
                 {facultyList.map((f) => (
                   <option key={f.id} value={f.id}>{f.full_name}</option>
                 ))}
-              </select>
-              <select
+              </select></label>
+              <label className="field-caption"><span>Lecture type</span><select
                 value={newEntry.lecture_type}
                 onChange={(e) =>
                   setNewEntry((p) => ({
@@ -385,7 +385,7 @@ export function TimetableManagePage() {
               >
                 <option value="Theory">Theory</option>
                 <option value="Practical">Practical</option>
-              </select>
+              </select></label>
             </div>
             <ActionFeedback {...feedback('draft')} />
             <button

@@ -93,35 +93,33 @@ export function AcademicCalendarPage() {
           >
             <h2 className="font-bold text-base text-[#145A43]">Add Holiday / College Activity</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-              <input
+              <label className="field-caption"><span>Title *</span><input
                 required
-                placeholder="Title *"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
-              <select
+              /></label>
+              <label className="field-caption"><span>Entry type</span><select
                 value={entryType}
                 onChange={(e) => setEntryType(e.target.value as 'Holiday' | 'College Activity')}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 bg-white"
               >
                 <option value="Holiday">Holiday</option>
                 <option value="College Activity">College Activity</option>
-              </select>
-              <input
+              </select></label>
+              <label className="field-caption"><span>Date *</span><input
                 type="date"
                 aria-label="Date" required
                 value={entryDate}
                 onChange={(e) => setEntryDate(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3"
-              />
+              /></label>
             </div>
-            <input
-              placeholder="Description (Optional)"
+            <label className="field-caption"><span>Description (Optional)</span><input
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm"
-            />
+            /></label>
             <ActionFeedback {...feedback('calendar')} />
             <button
               type="submit"

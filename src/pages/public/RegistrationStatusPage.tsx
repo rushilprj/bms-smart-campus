@@ -155,22 +155,20 @@ export function RegistrationStatusPage() {
           )}
 
           <ActionForm onClear={() => setError(null)} onSubmit={handleCheck} className="space-y-3.5">
-            <input
+            <label className="field-caption"><span>Email ID or 10-digit Mobile Number</span><input
               type="text"
               required
-              placeholder="Email ID or 10-digit Mobile Number"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
-            />
-            <input
+            /></label>
+            <label className="field-caption"><span>Registration Password</span><input
               type="password"
               required
-              placeholder="Registration Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
-            />
+            /></label>
             <ActionFeedback message={!app ? error : null} />
             <button
               type="submit"

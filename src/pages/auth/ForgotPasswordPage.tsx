@@ -74,7 +74,6 @@ export function ForgotPasswordPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="name@example.com"
               className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] bg-white px-3.5 py-2.5 text-base text-[#202B27] focus:outline-none focus:ring-2 focus:ring-[#145A43]/25 focus:border-[#145A43]"
             />
           </div>

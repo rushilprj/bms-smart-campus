@@ -168,14 +168,13 @@ export function NoticesPortalPage() {
           >
             <h2 className="font-bold text-lg text-[#145A43]">Publish New Notice</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <input
+              <label className="field-caption"><span>Notice Title (English / Gujarati) *</span><input
                 required
-                placeholder="Notice Title (English / Gujarati) *"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 sm:col-span-2 text-base"
-              />
-              <select
+              /></label>
+              <label className="field-caption"><span>Category</span><select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as NoticeCategory)}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 bg-white"
@@ -183,8 +182,8 @@ export function NoticesPortalPage() {
                 {CATEGORIES.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
-              </select>
-              <select
+              </select></label>
+              <label className="field-caption"><span>Audience</span><select
                 value={audience}
                 onChange={(e) => setAudience(e.target.value as NoticeAudience)}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 bg-white"
@@ -192,7 +191,7 @@ export function NoticesPortalPage() {
                 {AUDIENCES.map((a) => (
                   <option key={a} value={a}>{a}</option>
                 ))}
-              </select>
+              </select></label>
 
               {category === 'Event' && (
                 <label className="text-xs space-y-1 sm:col-span-2">
@@ -229,21 +228,19 @@ export function NoticesPortalPage() {
                 </div>
               )}
 
-              <textarea
+              <label className="field-caption"><span>Description (English / Gujarati) *</span><textarea
                 required
                 rows={3}
-                placeholder="Description (English / Gujarati) *"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className="rounded-xl border border-[#E5EAE7] p-3 sm:col-span-2 text-base"
-              />
-              <input
+              /></label>
+              <label className="field-caption"><span>External Link (Optional)</span><input
                 type="url"
-                placeholder="External Link (Optional)"
                 value={externalLink}
                 onChange={(e) => setExternalLink(e.target.value)}
                 className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 sm:col-span-2 text-base"
-              />
+              /></label>
               <label className="text-xs space-y-1">
                 <span>PDF Attachment (Optional)</span>
                 <input

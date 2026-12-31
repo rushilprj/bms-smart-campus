@@ -1,3 +1,5 @@
+import { LibraryPage } from '@/pages/library/LibraryPage'
+import { LibrarianAccounts, LibraryProfile } from '@/pages/library/LibraryStaff'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { ProtectedRoute, PublicOnlyRoute } from '@/components/auth/ProtectedRoute'
@@ -224,6 +226,41 @@ export function App() {
             }
           />
 
+          <Route path="/library" element={
+            <ProtectedRoute allowedRoles={['hod', 'librarian']}>
+              <LibraryPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/library/issue" element={
+            <ProtectedRoute allowedRoles={['hod', 'librarian']}>
+              <LibraryPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/library/return" element={
+            <ProtectedRoute allowedRoles={['hod', 'librarian']}>
+              <LibraryPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/library/sales" element={
+            <ProtectedRoute allowedRoles={['hod', 'librarian']}>
+              <LibraryPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/library/history" element={
+            <ProtectedRoute allowedRoles={['hod', 'librarian']}>
+              <LibraryPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/hod/librarians" element={
+            <ProtectedRoute allowedRoles={['hod']}>
+              <LibrarianAccounts />
+            </ProtectedRoute>
+          } />
+          <Route path="/library/profile" element={
+            <ProtectedRoute allowedRoles={['librarian']}>
+              <LibraryProfile />
+            </ProtectedRoute>
+          } />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

@@ -1,3 +1,4 @@
+import { StaffDirectory } from '@/pages/library/LibraryStaff'
 import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
@@ -7,7 +8,6 @@ import { uploadPublicFile } from '@/lib/storage'
 import type { Database } from '@/types/database'
 
 type Banner = Database['public']['Tables']['cms_banners']['Row']
-type PublicFaculty = Database['public']['Tables']['cms_public_faculty']['Row']
 type Album = Database['public']['Tables']['cms_gallery_albums']['Row']
 type Photo = Database['public']['Tables']['cms_gallery_photos']['Row']
 type ContactInfo = Database['public']['Tables']['cms_contact_info']['Row']
@@ -17,7 +17,6 @@ type TabKey = 'banners' | 'faculty' | 'gallery' | 'contact'
 export function HodCmsPage() {
   const [tab, setTab] = useState<TabKey>('banners')
   const [banners, setBanners] = useState<Banner[]>([])
-  const [faculty, setFaculty] = useState<PublicFaculty[]>([])
   const [albums, setAlbums] = useState<Album[]>([])
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null)
   const [albumPhotos, setAlbumPhotos] = useState<Photo[]>([])
@@ -33,10 +32,6 @@ export function HodCmsPage() {
   const [bDesktopFile, setBDesktopFile] = useState<File | null>(null)
   const [bMobileFile, setBMobileFile] = useState<File | null>(null)
 
-  // Public Faculty form state
-  const [fName, setFName] = useState('')
-  const [fDesig, setFDesig] = useState('')
-  const [fPhotoFile, setFPhotoFile] = useState<File | null>(null)
 
   // Gallery Album form state
   const [aTitle, setATitle] = useState('')
@@ -50,14 +45,12 @@ export function HodCmsPage() {
   const [cMapUrl, setCMapUrl] = useState('')
 
   const loadAll = useCallback(async () => {
-    const [bRes, fRes, aRes, cRes] = await Promise.all([
+    const [bRes, aRes, cRes] = await Promise.all([
       supabase.from('cms_banners').select('*').order('display_order', { ascending: true }),
-      supabase.from('cms_public_faculty').select('*').order('display_order', { ascending: true }),
       supabase.from('cms_gallery_albums').select('*').order('event_date', { ascending: false }),
       supabase.from('cms_contact_info').select('*').limit(1).maybeSingle(),
     ])
     setBanners(bRes.data ?? [])
-    setFaculty(fRes.data ?? [])
     setAlbums(aRes.data ?? [])
     if (cRes.data) {
       setContact(cRes.data)
@@ -137,48 +130,6 @@ export function HodCmsPage() {
     void loadAll()
   }
 
-  async function handleAddFaculty(e: FormEvent) {
-    e.preventDefault()
-    if (!fName.trim() || !fDesig.trim()) return
-    setBusy(true)
-    clear()
-    let photoUrl: string | null = null
-    if (fPhotoFile) {
-      const up = await uploadPublicFile('cms-media', 'public-faculty', fPhotoFile)
-      if (up.error) {
-        report('staff', up.error)
-        setBusy(false)
-        return
-      }
-      photoUrl = up.url
-    }
-    const { error } = await supabase.from('cms_public_faculty').insert({
-      full_name: fName.trim(),
-      designation: fDesig.trim(),
-      photo_url: photoUrl,
-      display_order: faculty.length + 1,
-    })
-    setBusy(false)
-    if (error) {
-      report('staff', error.message)
-      return
-    }
-    setFName('')
-    setFDesig('')
-    setFPhotoFile(null)
-    report('staff', 'Public faculty profile added.', true)
-    void loadAll()
-  }
-
-  async function handleDeleteFaculty(id: string) {
-    const { error } = await supabase.from('cms_public_faculty').delete().eq('id', id)
-    if (error) {
-      report('staff', error.message)
-      return
-    }
-    report('staff', 'Public faculty profile deleted.', true)
-    void loadAll()
-  }
 
   async function handleCreateAlbum(e: FormEvent) {
     e.preventDefault()
@@ -315,7 +266,7 @@ export function HodCmsPage() {
 
   const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
     { key: 'banners', label: 'Banners', icon: <ImagePlus className="h-4 w-4" /> },
-    { key: 'faculty', label: 'Public Faculty', icon: <Users className="h-4 w-4" /> },
+    { key: 'faculty', label: 'Faculty & Staff', icon: <Users className="h-4 w-4" /> },
     { key: 'gallery', label: 'Gallery', icon: <Images className="h-4 w-4" /> },
     { key: 'contact', label: 'Contact Info', icon: <MapPin className="h-4 w-4" /> },
   ]
@@ -368,34 +319,30 @@ export function HodCmsPage() {
             >
               <h2 className="font-bold text-lg">Add Homepage Banner</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <input
+                <label className="field-caption"><span>Banner Title (English / Gujarati)</span><input
                   type="text"
-                  placeholder="Banner Title (English / Gujarati)"
                   value={bTitle}
                   onChange={(e) => setBTitle(e.target.value)}
                   className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
-                />
-                <input
+                /></label>
+                <label className="field-caption"><span>Button Text (optional)</span><input
                   type="text"
-                  placeholder="Button Text (optional)"
                   value={bBtnText}
                   onChange={(e) => setBBtnText(e.target.value)}
                   className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
-                />
-                <input
+                /></label>
+                <label className="field-caption"><span>Description (optional)</span><input
                   type="text"
-                  placeholder="Description (optional)"
                   value={bDesc}
                   onChange={(e) => setBDesc(e.target.value)}
                   className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base sm:col-span-2"
-                />
-                <input
+                /></label>
+                <label className="field-caption"><span>Button Link</span><input
                   type="text"
-                  placeholder="Button Link (e.g. /register)"
                   value={bBtnLink}
                   onChange={(e) => setBBtnLink(e.target.value)}
                   className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base sm:col-span-2"
-                />
+                /></label>
                 <label className="text-sm space-y-1">
                   <span className="font-medium block">Desktop Image (1920×800) *</span>
                   <input required
@@ -456,81 +403,9 @@ export function HodCmsPage() {
           </div>
         )}
 
-        {tab === 'faculty' && (
-          <div className="space-y-6">
-            <ActionForm onClear={clear}
-              onSubmit={handleAddFaculty}
-              className="flow-block space-y-4"
-            >
-              <h2 className="font-bold text-lg">Add Public Faculty Profile</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <input
-                  type="text"
-                  required
-                  placeholder="Full Name"
-                  value={fName}
-                  onChange={(e) => setFName(e.target.value)}
-                  className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
-                />
-                <input
-                  type="text"
-                  required
-                  placeholder="Designation"
-                  value={fDesig}
-                  onChange={(e) => setFDesig(e.target.value)}
-                  className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
-                />
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setFPhotoFile(e.target.files?.[0] ?? null)}
-                  className="text-sm self-center"
-                />
-              </div>
-              <ActionFeedback {...feedback('staff')} />
-              <button
-                type="submit"
-                disabled={busy}
-                className="min-h-[44px] px-5 rounded-xl bg-[#145A43] text-white font-semibold text-sm inline-flex items-center gap-2 cursor-pointer"
-              >
-                <Plus className="h-4 w-4" />
-                Add Profile
-              </button>
-            </ActionForm>
+        {tab === 'faculty' && <StaffDirectory />}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {faculty.map((f) => (
-                <div
-                  key={f.id}
-                  className="flow-block flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    {f.photo_url && (
-                      <img
-                        src={f.photo_url}
-                        alt={f.full_name}
-                        className="h-12 w-12 rounded-full object-cover shrink-0"
-                      />
-                    )}
-                    <div className="min-w-0">
-                      <p className="font-bold text-sm truncate">{f.full_name}</p>
-                      <p className="text-xs text-[#52635D] truncate">{f.designation}</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleDeleteFaculty(f.id)}
-                    className="min-h-[40px] min-w-[40px] rounded-lg text-red-600 hover:bg-red-50 flex items-center justify-center"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {tab === 'gallery' && (
+      {tab === 'gallery' && (
           <div className="space-y-6">
             <ActionForm onClear={clear}
               onSubmit={handleCreateAlbum}
@@ -538,26 +413,25 @@ export function HodCmsPage() {
             >
               <h2 className="font-bold text-lg">Create Photo Album (Photos Only)</h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <input
+                <label className="field-caption"><span>Album Title</span><input
                   type="text"
                   required
-                  placeholder="Album Title"
                   value={aTitle}
                   onChange={(e) => setATitle(e.target.value)}
                   className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
-                />
-                <input
+                /></label>
+                <label className="field-caption"><span>Event date</span><input
                   type="date"
                   value={aDate}
                   onChange={(e) => setADate(e.target.value)}
                   className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
-                />
-                <input
+                /></label>
+                <label className="field-caption"><span>Album cover</span><input
                   type="file"
                   accept="image/*"
                   onChange={(e) => setACoverFile(e.target.files?.[0] ?? null)}
                   className="text-sm self-center"
-                />
+                /></label>
               </div>
               <ActionFeedback {...feedback('album')} />
               <button
@@ -640,36 +514,32 @@ export function HodCmsPage() {
           >
             <h2 className="font-bold text-lg">College Contact Information</h2>
             <div className="space-y-3">
-              <textarea
+              <label className="field-caption"><span>College Address</span><textarea
                 rows={3}
-                placeholder="College Address"
                 value={cAddress}
                 onChange={(e) => setCAddress(e.target.value)}
                 className="w-full rounded-xl border border-[#E5EAE7] p-3.5 text-base"
-              />
+              /></label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <input
+                <label className="field-caption"><span>Phone Number</span><input
                   type="text"
-                  placeholder="Phone Number"
                   value={cPhone}
                   onChange={(e) => setCPhone(e.target.value)}
                   className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
-                />
-                <input
+                /></label>
+                <label className="field-caption"><span>Email ID</span><input
                   type="email"
-                  placeholder="Email ID"
                   value={cEmail}
                   onChange={(e) => setCEmail(e.target.value)}
                   className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
-                />
+                /></label>
               </div>
-              <input
+              <label className="field-caption"><span>Google Maps Embed URL</span><input
                 type="url"
-                placeholder="Google Maps Embed URL (https://www.google.com/maps/embed?...)"
                 value={cMapUrl}
                 onChange={(e) => setCMapUrl(e.target.value)}
                 className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3.5 text-base"
-              />
+              /></label>
             </div>
             <ActionFeedback {...feedback('contact')} />
             <button

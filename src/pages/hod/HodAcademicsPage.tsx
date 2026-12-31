@@ -158,14 +158,13 @@ export function HodAcademicsPage() {
             <Calendar className="h-5 w-5 text-[#145A43]" />
             Academic Years
           </h2>
-          <ActionForm onClear={clear} onSubmit={handleAddYear} className="flex flex-wrap gap-2">
-            <input
+          <ActionForm onClear={clear} onSubmit={handleAddYear} className="flex flex-wrap items-end gap-2">
+            <label className="field-caption"><span>Academic year *</span><input
               type="text"
-              placeholder="e.g. 2027-28"
               required aria-label="Academic year" value={newYear}
               onChange={(e) => setNewYear(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
-            />
+            /></label>
             <button
               type="submit"
               className="min-h-[44px] px-4 rounded-xl bg-[#145A43] text-white text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
@@ -197,18 +196,16 @@ export function HodAcademicsPage() {
         <section className="flow-block space-y-4">
           <h2 className="font-bold text-lg">Courses</h2>
           <ActionForm onClear={clear} onSubmit={handleAddCourse} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input
-              placeholder="Course Code (e.g. B.R.S.)"
+            <label className="field-caption"><span>Course Code</span><input
               required value={newCourseCode}
               onChange={(e) => setNewCourseCode(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
-            />
-            <input
-              placeholder="Course Full Name"
+            /></label>
+            <label className="field-caption"><span>Course Full Name</span><input
               required value={newCourseName}
               onChange={(e) => setNewCourseName(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
-            />
+            /></label>
             <button
               type="submit"
               className="min-h-[44px] px-4 rounded-xl bg-[#145A43] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
@@ -239,7 +236,7 @@ export function HodAcademicsPage() {
             Subjects (Semester 1–8)
           </h2>
           <ActionForm onClear={clear} onSubmit={handleAddSubject} className="grid grid-cols-1 sm:grid-cols-5 gap-3">
-            <select
+            <label className="field-caption"><span>Course *</span><select
               required aria-label="Course" value={subCourseId}
               onChange={(e) => setSubCourseId(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
@@ -247,8 +244,8 @@ export function HodAcademicsPage() {
               {courses.map((c) => (
                 <option key={c.id} value={c.id}>{c.code}</option>
               ))}
-            </select>
-            <select
+            </select></label>
+            <label className="field-caption"><span>Semester</span><select
               value={subSem}
               onChange={(e) => setSubSem(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
@@ -256,20 +253,18 @@ export function HodAcademicsPage() {
               {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                 <option key={s} value={String(s)}>Semester {s}</option>
               ))}
-            </select>
-            <input
+            </select></label>
+            <label className="field-caption"><span>Subject Name</span><input
               required
-              placeholder="Subject Name (e.g. Agriculture)"
               value={subName}
               onChange={(e) => setSubName(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
-            />
-            <input
-              placeholder="Subject Code (Optional)"
+            /></label>
+            <label className="field-caption"><span>Subject Code (Optional)</span><input
               value={subCode}
               onChange={(e) => setSubCode(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
-            />
+            /></label>
             <button
               type="submit"
               className="min-h-[44px] px-4 rounded-xl bg-[#145A43] text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"

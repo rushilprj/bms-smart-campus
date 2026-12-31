@@ -20,6 +20,7 @@ Disallow: /portal
 Disallow: /timetable
 Disallow: /attendance
 Disallow: /leave
+Disallow: /library
 Disallow: /reset-password
 
 Sitemap: https://bm-shah-ziliya.pages.dev/sitemap.xml

@@ -141,28 +141,25 @@ export function StudentProfilePage() {
 
         <ActionForm onClear={clear} onSubmit={handleSave} className="flow-block space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-            <input
+            <label className="field-caption"><span>Surname</span><input
               disabled={isGraduated}
               required value={form.surname}
               onChange={(e) => setForm((p) => ({ ...p, surname: e.target.value }))}
-              placeholder="Surname"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 disabled:bg-[#F7F9F8]"
-            />
-            <input
+            /></label>
+            <label className="field-caption"><span>Student Name</span><input
               disabled={isGraduated}
               required value={form.student_name}
               onChange={(e) => setForm((p) => ({ ...p, student_name: e.target.value }))}
-              placeholder="Student Name"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 disabled:bg-[#F7F9F8]"
-            />
-            <input
+            /></label>
+            <label className="field-caption"><span>Father's Name</span><input
               disabled={isGraduated}
               required value={form.father_name}
               onChange={(e) => setForm((p) => ({ ...p, father_name: e.target.value }))}
-              placeholder="Father's Name"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 disabled:bg-[#F7F9F8]"
-            />
-            <select
+            /></label>
+            <label className="field-caption"><span>Semester</span><select
               disabled={isGraduated}
               value={form.current_semester}
               onChange={(e) => setForm((p) => ({ ...p, current_semester: e.target.value }))}
@@ -171,60 +168,53 @@ export function StudentProfilePage() {
               {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                 <option key={s} value={String(s)}>Semester {s}</option>
               ))}
-            </select>
-            <input
+            </select></label>
+            <label className="field-caption"><span>Roll Number</span><input
               disabled={isGraduated}
               value={form.roll_number}
               onChange={(e) => setForm((p) => ({ ...p, roll_number: e.target.value }))}
-              placeholder="Roll Number"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 disabled:bg-[#F7F9F8]"
-            />
-            <input
+            /></label>
+            <label className="field-caption"><span>Mobile Number</span><input
               disabled={isGraduated}
               required pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={form.mobile_number}
               maxLength={10}
               onChange={(e) => setForm((p) => ({ ...p, mobile_number: e.target.value.replace(/\D/g, '') }))}
-              placeholder="Mobile Number"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 disabled:bg-[#F7F9F8]"
-            />
-            <input
+            /></label>
+            <label className="field-caption"><span>Email ID</span><input
               disabled={isGraduated}
               type="email"
               required value={form.email}
               onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
-              placeholder="Email ID"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 sm:col-span-2 disabled:bg-[#F7F9F8]"
-            />
-            <input
+            /></label>
+            <label className="field-caption"><span>Village / City</span><input
               disabled={isGraduated}
               required value={form.village_city}
               onChange={(e) => setForm((p) => ({ ...p, village_city: e.target.value }))}
-              placeholder="Village / City"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 disabled:bg-[#F7F9F8]"
-            />
-            <textarea
+            /></label>
+            <label className="field-caption"><span>Residential Address</span><textarea
               disabled={isGraduated}
               rows={2}
               required value={form.address}
               onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
-              placeholder="Residential Address"
               className="rounded-xl border border-[#E5EAE7] p-3 sm:col-span-3 disabled:bg-[#F7F9F8]"
-            />
-            <input
+            /></label>
+            <label className="field-caption"><span>Guardian Name</span><input
               disabled={isGraduated}
               required value={form.guardian_name}
               onChange={(e) => setForm((p) => ({ ...p, guardian_name: e.target.value }))}
-              placeholder="Guardian Name"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 sm:col-span-2 disabled:bg-[#F7F9F8]"
-            />
-            <input
+            /></label>
+            <label className="field-caption"><span>Guardian Mobile</span><input
               disabled={isGraduated}
               required pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={form.guardian_mobile}
               maxLength={10}
               onChange={(e) => setForm((p) => ({ ...p, guardian_mobile: e.target.value.replace(/\D/g, '') }))}
-              placeholder="Guardian Mobile"
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 disabled:bg-[#F7F9F8]"
-            />
+            /></label>
           </div>
 
           <ActionFeedback {...feedback('profile')} />
@@ -249,14 +239,13 @@ export function StudentProfilePage() {
             Change Password
           </h2>
           <div className="flex flex-wrap gap-2">
-            <input
+            <label className="field-caption"><span>New Password (min 8 chars)</span><input
               type="password"
               minLength={8}
-              placeholder="New Password (min 8 chars)"
               required value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               className="flex-1 min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
-            />
+            /></label>
             <ActionFeedback {...feedback('password')} />
             <button
               type="submit"

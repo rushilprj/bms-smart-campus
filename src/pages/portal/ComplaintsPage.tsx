@@ -109,21 +109,19 @@ export function ComplaintsPage() {
             className="flow-block space-y-3"
           >
             <h2 className="font-bold text-base text-[#145A43]">Send Complaint</h2>
-            <input
+            <label className="field-caption"><span>Subject *</span><input
               required
-              placeholder="Subject *"
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
-            />
-            <textarea
+            /></label>
+            <label className="field-caption"><span>Complaint *</span><textarea
               required
               rows={3}
-              placeholder="Describe your complaint *"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="w-full rounded-xl border border-[#E5EAE7] p-3 text-base"
-            />
+            /></label>
             <label className="block text-xs space-y-1">
               <span>Image / PDF Attachment (Optional)</span>
               <input

@@ -1,0 +1,163 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
+import { supabase, extractEdgeFunctionError } from '@/lib/supabase'
+import { uploadPublicFile } from '@/lib/storage'
+import { desk, useDesk, problem, type Person } from '@/lib/library'
+
+type Account = { id:string, full_name:string, email:string }
+
+export function LibrarianAccounts(){
+  const {data,error,reload}=useDesk<Account[]>('librarians')
+  const [busy,setBusy]=useState(false)
+  const {clear,report,feedback}=useActionFeedback()
+  return <section className="books library-page">
+    <div className="desk-title"><h1>Librarians</h1><Link className="book-link" to="/library">Library desk</Link></div>
+    <p>Sign in through Faculty Login → Librarian. A new account stays off the public website until you choose Show in Website CMS.</p>
+    <ActionForm className="desk-form" onClear={clear} onSubmit={async e=>{
+      if(busy)return
+      const form=e.currentTarget
+      const fields=new FormData(form)
+      const body={full_name:String(fields.get('full_name')).trim(),email:String(fields.get('email')).trim(),password:String(fields.get('password'))}
+      setBusy(true)
+      try{
+        const result=await supabase.functions.invoke('create-librarian',{body})
+        if(result.error||result.data?.error)throw new Error(await extractEdgeFunctionError(result.data,result.error,'Could not create this account. Check the create-librarian function.'))
+        form.reset()
+        report('account','Librarian account created for '+body.full_name+'.',true)
+        reload()
+      }catch(err){report('account',problem(err))}finally{setBusy(false)}
+    }}>
+      <div className="desk-fields">
+        <label>Full name *<input name="full_name" required maxLength={140}/></label>
+        <label>Email ID *<input name="email" type="email" required autoComplete="off"/></label>
+        <label>Password (8 or more characters) *<input name="password" required type="password" minLength={8} autoComplete="new-password"/></label>
+      </div>
+      <ActionFeedback {...feedback('account')}/>
+      <button type="submit" disabled={busy||!data||!!error} className="book-primary">Create librarian</button>
+    </ActionForm>
+    <h2>Active accounts</h2>
+    {error?<p role="alert">{error}</p>:!data?<p>Loading…</p>:data.length===0?<p>No librarian accounts yet.</p>:
+      <ul>{data.map(a=><li key={a.id} className="book-line"><strong>{a.full_name}</strong><p>{a.email}</p></li>)}</ul>}
+  </section>
+}
+
+function PersonForm({person,done,cancel}:{person?:Person,done:()=>void,cancel?:()=>void}){
+  const self=person?.kind==='librarian'
+  const [busy,setBusy]=useState(false)
+  const {clear,feedback,report}=useActionFeedback()
+  return <ActionForm className="desk-form" onClear={clear} onSubmit={async e=>{
+    if(busy)return
+    const form=e.currentTarget
+    const fields=new FormData(form)
+    const get=(key:string)=>String(fields.get(key)??'').trim()
+    const file=fields.get('photo')
+    setBusy(true)
+    try{
+      let photo_url=fields.has('remove')?null:person?.photo_url??null
+      if(file instanceof File && file.size){
+        if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Choose a JPG, PNG or WebP photo.')
+        const result=await uploadPublicFile(self?'faculty-photos':'cms-media',self?'librarians':'public-faculty',file)
+        if(result.error||!result.url)throw new Error(result.error||'Photo upload failed.')
+        photo_url=result.url
+      }
+      const details={photo_url,department:get('department')||null,qualification:get('qualification')||null}
+      if(self)await desk('save_profile',details)
+      else await desk('save_manual',{...details,id:person?.id??null,full_name:get('full_name'),designation:get('designation'),
+        is_visible:fields.has('visible'),display_order:Number(get('order'))})
+      if(self){
+        const input=form.querySelector<HTMLInputElement>('input[type=file]')
+        if(input)input.value=''
+        const remove=form.querySelector<HTMLInputElement>('input[name=remove]')
+        if(remove)remove.checked=false
+        report('person','Profile saved.',true)
+      }
+      done()
+    }catch(err){report('person',problem(err))}finally{setBusy(false)}
+  }}>
+    <h2>{self?person.full_name:person?'Edit website entry':'New staff details'}</h2>
+    <p>{self?'The HOD controls website visibility. Only upload a photo suitable for public display.':'This entry is for the public website only. It has no login.'}</p>
+    <div className="desk-fields">
+      {!self&&<>
+        <label>Full name *<input name="full_name" required defaultValue={person?.full_name}/></label>
+        <label>Designation *<input name="designation" required defaultValue={person?.designation}/></label>
+      </>}
+      <label>Department<input name="department" defaultValue={person?.department??''}/></label>
+      <label>Qualification<input name="qualification" defaultValue={person?.qualification??''}/></label>
+      <label>Photo<input name="photo" type="file" accept="image/jpeg,image/webp,image/png"/></label>
+      {!self&&<label>Display order<input name="order" required min="0" type="number" defaultValue={person?.display_order??0}/></label>}
+    </div>
+    {person?.photo_url&&<div className="book-buttons"><img src={person.photo_url} width="54" alt={person.full_name}/><label className="book-check"><input name="remove" type="checkbox"/>Remove photo</label></div>}
+    {!self&&<label className="book-check"><input type="checkbox" name="visible" defaultChecked={person?.is_visible??false}/>Show on website</label>}
+    <ActionFeedback {...feedback('person')}/>
+    <div className="book-buttons">
+      <button className="book-primary" disabled={busy} type="submit">{self?'Save profile':'Save website entry'}</button>
+      {cancel&&<button className="book-link" disabled={busy} type="button" onClick={cancel}>Cancel</button>}
+    </div>
+  </ActionForm>
+}
+export function LibraryProfile(){
+  const {data,error,reload}=useDesk<Person>('profile')
+  return <div className="books library-page">
+    <h1>My profile</h1>
+    {error?<p role="alert">{error}</p>:data?<PersonForm person={data} done={reload}/>:<p>Loading…</p>}
+  </div>
+}
+
+function StaffItem({person,reload,edit}:{person:Person,reload:()=>void,edit:()=>void}){
+  const [order,setOrder]=useState(String(person.display_order))
+  const [busy,setBusy]=useState(false)
+  const [error,setError]=useState('')
+  useEffect(()=>setOrder(String(person.display_order)),[person.display_order])
+  const manual=person.kind==='manual'
+  async function change(remove=false,visible=!person.is_visible){
+    if(busy)return
+    if(!remove&&(!/^\d+$/.test(order)||Number(order)>2147483647))return setError('Enter a valid display order.')
+    if(remove&&!window.confirm('Remove '+person.full_name+' from website entries?'))return
+    setBusy(true)
+    setError('')
+    try{
+      await desk(remove?'remove_manual':'visibility',{id:person.id,kind:person.kind,is_visible:visible,display_order:Number(order)})
+      reload()
+    }catch(e){setError(problem(e))}finally{setBusy(false)}
+  }
+  return <li className="book-line staff-item">
+    <div>
+      <strong>{person.full_name}</strong>
+      <p>{person.designation} · {manual?'Website only':'Linked account'} · {person.is_visible?'Visible':'Hidden'}</p>
+      {person.department&&<p>{person.department}</p>}
+    </div>
+    <div>
+      <div className="book-buttons">
+        {(manual||person.is_visible)&&<label className="staff-order">Order<input min="0" type="number" value={order} onChange={e=>setOrder(e.target.value)}/></label>}
+        {order!==String(person.display_order)&&(manual||person.is_visible)&&<button className="book-link" disabled={busy} onClick={()=>void change(false,person.is_visible)}>Save order</button>}
+        <button className="book-secondary" disabled={busy} onClick={()=>void change()}>{person.is_visible?'Hide':'Show'}</button>
+        {manual&&<>
+          <button className="book-link" disabled={busy} onClick={edit}>Edit</button>
+          <button className="book-link" disabled={busy} onClick={()=>void change(true)}>Remove</button>
+        </>}
+      </div>
+      {error&&<p role="alert">{error}</p>}
+    </div>
+  </li>
+}
+export function StaffDirectory(){
+  const {data,error,reload}=useDesk<Person[]>('directory')
+  const [edit,setEdit]=useState<Person|'new'|null>(null)
+  const [saved,setSaved]=useState(false)
+  const [q,setQ]=useState('')
+  const rows=data?.filter(p=>[p.full_name,p.designation,p.department].join(' ').toLowerCase().includes(q.trim().toLowerCase()))
+  return <section className="books library-page">
+    <div className="desk-title"><h2>Faculty &amp; Staff</h2>
+      {!edit&&<button className="book-primary" disabled={!data} onClick={()=>{setSaved(false);setEdit('new')}}>Add website entry</button>}
+    </div>
+    {edit?<PersonForm person={edit==='new'?undefined:edit} cancel={()=>setEdit(null)} done={()=>{setEdit(null);setSaved(true);setQ('');reload()}}/>:
+      <>
+        <p>Show or hide linked faculty and librarians without changing their login. Linked entries follow the staff profile. Lower numbers appear first.</p>
+        {saved&&<p role="status">Website entry saved.</p>}
+        <label>Find staff<input type="search" value={q} onChange={e=>setQ(e.target.value)}/></label>
+        {error?<p role="alert">{error}</p>:!rows?<p>Loading…</p>:!rows.length?<p>No matching staff.</p>:
+          <ul>{rows.map(person=><StaffItem key={person.kind+person.id} person={person} reload={reload} edit={()=>{setSaved(false);setEdit(person)}}/>)}</ul>}
+      </>}
+  </section>
+}

@@ -99,7 +99,7 @@ export function PhotoCropModal({ file, onCancel, onCropped }: PhotoCropModalProp
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <ZoomOut className="h-4 w-4 text-[#52635D]" />
-            <input
+            <label className="field-caption"><span>Zoom</span><input
               type="range"
               min="1"
               max="2.5"
@@ -107,7 +107,7 @@ export function PhotoCropModal({ file, onCancel, onCropped }: PhotoCropModalProp
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
               className="flex-1 accent-[#145A43]"
-            />
+            /></label>
             <ZoomIn className="h-4 w-4 text-[#52635D]" />
           </div>
 

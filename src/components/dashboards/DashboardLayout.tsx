@@ -43,6 +43,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   const role: UserRole = profile?.role ?? 'student'
 
   const portalTitle =
+    role === 'librarian' ? 'Library | BMS Smart Campus' :
     role === 'hod'
       ? 'HOD Portal — BMS Smart Campus | BM SHAH ZILIYA'
       : role === 'faculty'
@@ -50,6 +51,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
         : 'Student Portal — BMS Smart Campus | BM SHAH ZILIYA'
 
   const displayName =
+    role === 'librarian' ? profile?.full_name || 'Librarian' :
     role === 'hod'
       ? profile?.full_name || 'HOD'
       : role === 'faculty'
@@ -64,6 +66,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
         : null
 
   const roleSubtitle =
+    role === 'librarian' ? 'Librarian' :
     role === 'hod'
       ? 'Head of Department'
       : role === 'faculty'
@@ -99,6 +102,8 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
     { label: 'Calendar', to: '/portal/calendar', icon: <Calendar className="h-4 w-4" /> },
     { label: 'Complaints', to: '/portal/complaints', icon: <MessageSquareWarning className="h-4 w-4" /> },
     { label: 'Academics', to: '/hod/academics', icon: <BookOpen className="h-4 w-4" /> },
+    { label: 'Library', to: '/library', icon: <BookOpen className="h-4 w-4" /> },
+    { label: 'Librarians', to: '/hod/librarians', icon: <Users className="h-4 w-4" /> },
     { label: 'Website CMS', to: '/hod/cms', icon: <Globe className="h-4 w-4" /> },
     { label: 'Activity Logs', to: '/hod/logs', icon: <Activity className="h-4 w-4" /> },
   ]
@@ -138,10 +143,21 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
     { label: 'My Profile', to: '/student/profile', icon: <GraduationCap className="h-4 w-4" /> },
   ]
 
+  const libraryLinks: NavLinkItem[] = [
+    { label: 'Library', to: '/library', icon: <Home size={17}/> },
+    { label: 'Issue books', to: '/library/issue', icon: <BookOpen size={17}/> },
+    { label: 'Returns', to: '/library/return', icon: <CalendarCheck size={17}/> },
+    { label: 'Book sale', to: '/library/sales', icon: <FileText size={17}/> },
+    { label: 'History', to: '/library/history', icon: <Activity size={17}/> },
+    { label: 'My Profile', to: '/library/profile', icon: <UserCheck size={17}/> },
+  ]
+
   const sidebarLinks =
+    role === 'librarian' ? libraryLinks :
     role === 'hod' ? hodAllLinks : role === 'faculty' ? facultyAllLinks : studentAllLinks
 
   const bottomNavPrimary: NavLinkItem[] =
+    role === 'librarian' ? libraryLinks.slice(0, 4) :
     role === 'hod'
       ? [
           { label: 'Home', to: '/hod', icon: <Home className="h-5 w-5" /> },
@@ -163,7 +179,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
             { label: 'Leave', to: '/leave', icon: <FileText className="h-5 w-5" /> },
           ]
 
-  const onHome = location.pathname === '/' + role
+  const onHome = location.pathname === (role === 'librarian' ? '/library' : '/' + role)
   const sheet = useRef<HTMLDialogElement>(null)
   const isActive = (to: string) => to.includes('?')
     ? location.pathname + location.search === to

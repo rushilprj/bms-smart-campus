@@ -441,15 +441,14 @@ export function HodStudentsPage() {
         <div className="flow-block field-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="relative">
             <Search className="h-4 w-4 text-[#52635D] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
+            <label className="field-caption"><span>Find by ID, name, enrollment or mobile</span><input
               type="text"
-              placeholder="Search ID, Name, Enrollment, Mobile"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] pl-9 pr-3 text-sm"
-            />
+            /></label>
           </div>
-          <select
+          <label className="field-caption"><span>Course</span><select
             value={courseFilter}
             onChange={(e) => setCourseFilter(e.target.value)}
             className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
@@ -458,8 +457,8 @@ export function HodStudentsPage() {
             {courses.map((c) => (
               <option key={c.id} value={c.id}>{c.code}</option>
             ))}
-          </select>
-          <select
+          </select></label>
+          <label className="field-caption"><span>Semester</span><select
             value={semFilter}
             onChange={(e) => setSemFilter(e.target.value)}
             className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
@@ -468,8 +467,8 @@ export function HodStudentsPage() {
             {[1, 2, 3, 4, 5, 6, 7, 8].map((sem) => (
               <option key={sem} value={String(sem)}>Semester {sem}</option>
             ))}
-          </select>
-          <select
+          </select></label>
+          <label className="field-caption"><span>Status</span><select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
@@ -480,7 +479,7 @@ export function HodStudentsPage() {
             <option value="correction_required">Correction Required</option>
             <option value="rejected">Rejected</option>
             <option value="graduated">Graduated</option>
-          </select>
+          </select></label>
         </div>
 
         {/* List */}
@@ -668,13 +667,12 @@ export function HodStudentsPage() {
             {modalMode === 'reject' && (
               <ActionForm onClear={() => setActionMsg(null)} className="space-y-3 text-sm" onSubmit={() => void handleReject()}>
                 <p className="font-semibold">Reject Application</p>
-                <textarea required aria-label="Rejection reason"
+                <label className="field-caption"><span>Rejection reason *</span><textarea required aria-label="Rejection reason"
                   rows={3}
-                  placeholder="Enter rejection reason (required)..."
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   className="w-full rounded-xl border border-[#E5EAE7] p-3 text-base"
-                />
+                /></label>
                 <ActionFeedback message={actionMsg} />
                 <div className="flex gap-2">
                   <button
@@ -717,13 +715,12 @@ export function HodStudentsPage() {
                     </label>
                   ))}
                 </div>
-                <textarea
+                <label className="field-caption"><span>Note for student (optional)</span><textarea
                   rows={2}
-                  placeholder="Optional note for student..."
                   value={corrNote}
                   onChange={(e) => setCorrNote(e.target.value)}
                   className="w-full rounded-xl border border-[#E5EAE7] p-3 text-base"
-                />
+                /></label>
                 <ActionFeedback message={actionMsg} />
                 <div className="flex gap-2">
                   <button
@@ -748,65 +745,57 @@ export function HodStudentsPage() {
             {modalMode === 'edit' && (
               <ActionForm onClear={() => setActionMsg(null)} className="space-y-3 text-sm" onSubmit={() => void handleSaveEdit()}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input required
+                  <label className="field-caption"><span>Surname</span><input required
                     type="text"
-                    placeholder="Surname"
                     value={editForm.surname || ''}
                     onChange={(e) => setEditForm((p) => ({ ...p, surname: e.target.value }))}
                     className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-                  />
-                  <input required
+                  /></label>
+                  <label className="field-caption"><span>Student Name</span><input required
                     type="text"
-                    placeholder="Student Name"
                     value={editForm.student_name || ''}
                     onChange={(e) => setEditForm((p) => ({ ...p, student_name: e.target.value }))}
                     className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-                  />
-                  <input required
+                  /></label>
+                  <label className="field-caption"><span>Father's Name</span><input required
                     type="text"
-                    placeholder="Father's Name"
                     value={editForm.father_name || ''}
                     onChange={(e) => setEditForm((p) => ({ ...p, father_name: e.target.value }))}
                     className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-                  />
-                  <input
+                  /></label>
+                  <label className="field-caption"><span>Student ID</span><input
                     type="text"
-                    placeholder="Student ID (e.g. BMS000001)"
                     value={editForm.student_id || ''}
                     onChange={(e) => setEditForm((p) => ({ ...p, student_id: e.target.value }))}
                     className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-                  />
-                  <input
+                  /></label>
+                  <label className="field-caption"><span>Enrollment Number</span><input
                     type="text"
-                    placeholder="Enrollment Number"
                     value={editForm.enrollment_number || ''}
                     onChange={(e) => setEditForm((p) => ({ ...p, enrollment_number: e.target.value }))}
                     className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-                  />
-                  <input
+                  /></label>
+                  <label className="field-caption"><span>Roll Number</span><input
                     type="text"
-                    placeholder="Roll Number"
                     value={editForm.roll_number || ''}
                     onChange={(e) => setEditForm((p) => ({ ...p, roll_number: e.target.value }))}
                     className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-                  />
-                  <input
+                  /></label>
+                  <label className="field-caption"><span>Email</span><input
                     type="email"
                     required
-                    placeholder="Email"
                     value={editForm.email || ''}
                     onChange={(e) => setEditForm((p) => ({ ...p, email: e.target.value }))}
                     className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-                  />
-                  <input
+                  /></label>
+                  <label className="field-caption"><span>Mobile Number (10 digits)</span><input
                     type="tel"
                     required
-                    placeholder="Mobile Number (10 digits)"
                     pattern="[0-9]{10}" title="Enter a 10-digit mobile number."  value={editForm.mobile_number || ''}
                     onChange={(e) => setEditForm((p) => ({ ...p, mobile_number: e.target.value }))}
                     className="min-h-[42px] rounded-xl border border-[#E5EAE7] px-3"
-                  />
-                  <select
+                  /></label>
+                  <label className="field-caption"><span>Semester</span><select
                     value={String(editForm.current_semester || 1)}
                     onChange={(e) =>
                       setEditForm((p) => ({ ...p, current_semester: Number(e.target.value) }))
@@ -816,7 +805,7 @@ export function HodStudentsPage() {
                     {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                       <option key={s} value={String(s)}>Semester {s}</option>
                     ))}
-                  </select>
+                  </select></label>
                 </div>
                 <ActionFeedback message={actionMsg} />
                 <div className="flex gap-2">
@@ -842,13 +831,12 @@ export function HodStudentsPage() {
             {modalMode === 'password' && (
               <ActionForm onClear={() => setActionMsg(null)} className="space-y-3 text-sm" onSubmit={() => void handleResetPassword()}>
                 <p className="font-semibold">Set New Password Directly (No Temporary Password)</p>
-                <input required minLength={8} aria-label="New password"
+                <label className="field-caption"><span>New password (8 or more characters) *</span><input required minLength={8} aria-label="New password"
                   type="password"
-                  placeholder="Enter new password (min 8 chars)"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   className="w-full min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-base"
-                />
+                /></label>
                 <ActionFeedback message={actionMsg} />
                 <div className="flex gap-2">
                   <button

@@ -191,7 +191,7 @@ export function AttendanceMarkPage() {
         </div>
 
         <div className="flow-block field-grid grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <select
+          <label className="field-caption"><span>Course</span><select
             value={courseId}
             onChange={(e) => setCourseId(e.target.value)}
             className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
@@ -199,8 +199,8 @@ export function AttendanceMarkPage() {
             {courses.map((c) => (
               <option key={c.id} value={c.id}>{c.code}</option>
             ))}
-          </select>
-          <select
+          </select></label>
+          <label className="field-caption"><span>Semester</span><select
             value={String(semester)}
             onChange={(e) => setSemester(Number(e.target.value))}
             className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm bg-white"
@@ -208,14 +208,14 @@ export function AttendanceMarkPage() {
             {allowedSemesters.map((s) => (
               <option key={s} value={String(s)}>Semester {s}</option>
             ))}
-          </select>
-          <input
+          </select></label>
+          <label className="field-caption"><span>Attendance date</span><input
             type="date"
             value={date}
             max={getTodayIST()}
             onChange={(e) => setDate(e.target.value)}
             className="min-h-[44px] rounded-xl border border-[#E5EAE7] px-3 text-sm"
-          />
+          /></label>
         </div>
 
         {holidayTitle && (

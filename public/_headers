@@ -43,3 +43,9 @@
 
 /reset-password
   X-Robots-Tag: noindex, nofollow
+
+/library
+  X-Robots-Tag: noindex, nofollow
+
+/library/*
+  X-Robots-Tag: noindex, nofollow

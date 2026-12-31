@@ -77,12 +77,12 @@ export function StudentAttendancePage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="text-2xl font-bold text-[#145A43]">My Attendance</h1>
           <div className="flex items-center gap-2">
-            <input
+            <label className="field-caption"><span>Month</span><input
               type="month"
               value={month}
               onChange={(e) => setMonth(e.target.value)}
               className="min-h-[44px] rounded-xl border border-[#E5EAE7] bg-white px-3 text-sm"
-            />
+            /></label>
             <button
               type="button"
               onClick={() => setView('list')}

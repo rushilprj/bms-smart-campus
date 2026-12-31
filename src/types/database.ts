@@ -382,6 +382,9 @@ export type Database = {
       }
       cms_public_faculty: {
         Row: {
+          department: string | null
+          qualification: string | null
+          is_visible: boolean
           created_at: string
           designation: string
           display_order: number
@@ -392,6 +395,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          department?: string | null
+          qualification?: string | null
+          is_visible?: boolean
           created_at?: string
           designation: string
           display_order?: number
@@ -401,6 +407,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          department?: string | null
+          qualification?: string | null
+          is_visible?: boolean
           created_at?: string
           designation?: string
           display_order?: number
@@ -1238,6 +1247,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      bms_desk: { Args: {action:string; payload?:Json}; Returns:Json }
+      bms_public_staff: { Args: Record<PropertyKey, never>; Returns:Json }
       check_student_uniqueness: {
         Args: { p_email: string; p_enrollment?: string; p_mobile: string }
         Returns: Json
@@ -1308,7 +1319,7 @@ export type Database = {
         | "rejected"
         | "active"
         | "graduated"
-      user_role: "hod" | "faculty" | "student"
+      user_role: "hod" | "faculty" | "student" | "librarian"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1485,7 +1496,7 @@ export const Constants = {
         "active",
         "graduated",
       ],
-      user_role: ["hod", "faculty", "student"],
+      user_role: ["hod", "faculty", "student", "librarian"],
     },
   },
 } as const
