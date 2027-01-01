@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useState,
+  useRef,
   type ReactNode,
 } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
@@ -37,7 +38,7 @@ interface AuthContextValue {
     password: string,
     loginType: 'faculty' | 'student' | 'librarian'
   ) => Promise<{ error: string | null; role?: UserRole }>
-  signOut: () => Promise<void>
+  signOut: () => Promise<boolean>
   refreshProfile: () => Promise<void>
 }
 
@@ -64,8 +65,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [student, setStudent] = useState<StudentRow | null>(null)
   const [semesterTeacherSemesters, setSemesterTeacherSemesters] = useState<number[]>([])
   const [loading, setLoading] = useState(true)
+  const manualLogin = useRef(false)
+  const requestNumber = useRef(0)
 
   const clearRoleState = useCallback(() => {
+    requestNumber.current++
     setProfile(null)
     setFaculty(null)
     setStudent(null)
@@ -73,7 +77,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const loadRoleData = useCallback(
-    async (authUser: User | null): Promise<ProfileRow | null> => {
+    async (authUser: User | null, loginType?: 'student' | 'faculty' | 'librarian'): Promise<ProfileRow | null> => {
+      const request = ++requestNumber.current
       if (!authUser) {
         clearRoleState()
         return null
@@ -85,12 +90,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .eq('id', authUser.id)
         .maybeSingle()
 
+      if (request !== requestNumber.current) return null
       if (profileErr || !profileData) {
         clearRoleState()
         return null
       }
 
-      setProfile(profileData)
+      // Let the login form report a mismatch before exposing any account UI.
+      if (loginType && (!profileData.is_active ||
+          (profileData.role !== loginType && !(loginType === 'faculty' && profileData.role === 'hod')))) {
+        return profileData
+      }
 
       if (profileData.role === 'faculty') {
         const { data: facultyData } = await supabase
@@ -99,6 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .eq('user_id', authUser.id)
           .maybeSingle()
 
+        if (request !== requestNumber.current) return null
         setFaculty(facultyData ?? null)
         setStudent(null)
 
@@ -108,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .select('semester_number')
             .eq('faculty_id', facultyData.id)
 
+          if (request !== requestNumber.current) return null
           setSemesterTeacherSemesters(
             (semRows ?? []).map((r) => r.semester_number).sort((a, b) => a - b)
           )
@@ -121,6 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .eq('user_id', authUser.id)
           .maybeSingle()
 
+        if (request !== requestNumber.current) return null
         setStudent(studentData ?? null)
         setFaculty(null)
         setSemesterTeacherSemesters([])
@@ -130,6 +143,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSemesterTeacherSemesters([])
       }
 
+      setProfile(profileData)
       return profileData
     },
     [clearRoleState]
@@ -152,6 +166,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!mounted) return
       setSession(nextSession)
       setUser(nextSession?.user ?? null)
+      // The sign-in handler loads the same profile and validates the chosen portal.
+      if (manualLogin.current && nextSession?.user) return
       void loadRoleData(nextSession?.user ?? null).finally(() => {
         if (mounted) setLoading(false)
       })
@@ -196,49 +212,56 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email = resolved.auth_email
       }
 
-      const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      })
+      manualLogin.current = true
+      try {
+        const { data: authData, error: authErr } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        })
 
-      if (authErr || !authData.user) {
-        return { error: authErr?.status === 400
-          ? 'Please check your login details and try again.'
-          : 'Sign-in is unavailable right now. Please try again later.' }
-      }
-
-      const loadedProfile = await loadRoleData(authData.user)
-      const matchingRole = loadedProfile?.role === loginType || (loginType === 'faculty' && loadedProfile?.role === 'hod')
-      if (!matchingRole || !loadedProfile?.is_active) {
-        await supabase.auth.signOut()
-        if (loginType === 'librarian' && loadedProfile?.is_active && !matchingRole) {
-          return {
-            error:
-              loadedProfile.role === 'student'
-                ? 'This account is not a Librarian account. Please use Student Login.'
-                : 'This account is not a Librarian account. Please use Faculty / HOD Login.',
-          }
+        if (authErr || !authData.user) {
+          return { error: authErr?.status === 400
+            ? 'Please check your login details and try again.'
+            : 'Sign-in is unavailable right now. Please try again later.' }
         }
-        return { error: 'Your account is not active. Please contact the HOD.' }
+
+        const loadedProfile = await loadRoleData(authData.user, loginType)
+        const matchingRole = loadedProfile?.role === loginType || (loginType === 'faculty' && loadedProfile?.role === 'hod')
+        if (!matchingRole || !loadedProfile?.is_active) {
+          await supabase.auth.signOut()
+          if (loginType === 'librarian' && loadedProfile?.is_active && !matchingRole) {
+            return {
+              error:
+                loadedProfile.role === 'student'
+                  ? 'This account is not a Librarian account. Please use Student Login.'
+                  : 'This account is not a Librarian account. Please use Faculty / HOD Login.',
+            }
+          }
+          return { error: 'Your account is not active. Please contact the HOD.' }
+        }
+
+        void supabase.from('activity_logs').insert({
+          actor_id: authData.user.id,
+          actor_role: loadedProfile.role,
+          action: 'user_login',
+          entity_type: 'auth',
+          entity_id: authData.user.id,
+          details: { login_type: loginType },
+        })
+
+        return { error: null, role: loadedProfile.role }
+      } finally {
+        manualLogin.current = false
       }
-
-      void supabase.from('activity_logs').insert({
-        actor_id: authData.user.id,
-        actor_role: loadedProfile.role,
-        action: 'user_login',
-        entity_type: 'auth',
-        entity_id: authData.user.id,
-        details: { login_type: loginType },
-      })
-
-      return { error: null, role: loadedProfile.role }
     },
     [loadRoleData]
   )
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut()
+    const { error } = await supabase.auth.signOut()
+    if (error) return false
     clearRoleState()
+    return true
   }, [clearRoleState])
 
   return (

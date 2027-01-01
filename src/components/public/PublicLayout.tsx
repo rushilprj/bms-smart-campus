@@ -4,6 +4,8 @@ import {
   ChevronDown,
   GraduationCap,
   LogIn,
+  LayoutDashboard,
+  LogOut,
   Mail,
   MapPin,
   Menu,
@@ -11,6 +13,8 @@ import {
   UserCheck,
   X,
 } from 'lucide-react'
+import { getDashboardPath, useAuth, type UserRole } from '@/contexts/AuthContext'
+import { useDesk, type Person } from '@/lib/library'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
 import { LogoLoader } from '@/components/public/LogoLoader'
@@ -71,8 +75,63 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Contact Us', to: '/contact' },
 ]
 
+const roleNames: Record<UserRole, string> = {
+  hod: 'HOD', faculty: 'Faculty', student: 'Student', librarian: 'Librarian',
+}
+
+const profileRoutes: Partial<Record<UserRole, string>> = {
+  student: '/student/profile', faculty: '/faculty/profile', librarian: '/library/profile',
+}
+
+function AccountPhoto({ name, url }: { name: string, url?: string | null }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
+  return (
+    <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#145A43] text-sm font-semibold text-white">
+      {url && url !== failedUrl
+        ? <img alt="" src={url} width={36} height={36} onError={() => setFailedUrl(url)} className="w-full h-full object-cover" />
+        : initials}
+    </span>
+  )
+}
+
+// Only a signed-in librarian needs this private lookup.
+function LibrarianPhoto({ name, fallback }: { name: string, fallback?: string }) {
+  const { data } = useDesk<Person>('profile')
+  return <AccountPhoto name={name} url={data?.photo_url || fallback} />
+}
+
 export function PublicLayout({ children }: { children: ReactNode }) {
   const location = useLocation()
+  const { user, profile, student, faculty, loading, signOut } = useAuth()
+  const account = user && profile?.is_active && profile.id === user.id ? profile : null
+  const role = account?.role
+  const member = role === 'student' ? student : role === 'faculty' ? faculty : null
+  const details = member && member.user_id === user?.id ? member : null
+  const displayName = details?.full_name?.trim() || account?.full_name?.trim() || (role ? roleNames[role] : '')
+  const storedAvatar = user?.user_metadata?.avatar_url
+  const avatar = typeof storedAvatar === 'string' && storedAvatar.startsWith('https://') ? storedAvatar : undefined
+  const profilePath = role && profileRoutes[role]
+  const [leaving, setLeaving] = useState(false)
+  const [logoutError, setLogoutError] = useState(false)
+  const accountItem = 'flex min-h-[44px] w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[#204237] hover:bg-[#F1F7F4] focus-visible:bg-[#F1F7F4]'
+
+  async function logout() {
+    if (leaving) return
+    setLeaving(true)
+    setLogoutError(false)
+    try {
+      if (await signOut() === false) {
+        setLogoutError(true)
+        return
+      }
+      setLoginMenuOpen(false)
+    } catch {
+      setLogoutError(true)
+    } finally {
+      setLeaving(false)
+    }
+  }
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [loginMenuOpen, setLoginMenuOpen] = useState(false)
   const [openDesktopDropdown, setOpenDesktopDropdown] = useState<string | null>(null)
@@ -88,13 +147,22 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   }, [location.pathname, location.search, location.hash])
 
   useEffect(() => {
-    function handleOutsideClick(e: MouseEvent) {
+    setLoginMenuOpen(false)
+    setLogoutError(false)
+  }, [account?.id])
+
+  useEffect(() => {
+    function handleOutsideClick(e: Event) {
       if (loginDropdownRef.current && !loginDropdownRef.current.contains(e.target as Node)) {
         setLoginMenuOpen(false)
       }
     }
-    document.addEventListener('mousedown', handleOutsideClick)
-    return () => document.removeEventListener('mousedown', handleOutsideClick)
+    document.addEventListener('pointerdown', handleOutsideClick)
+    document.addEventListener('focusin', handleOutsideClick)
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideClick)
+      document.removeEventListener('focusin', handleOutsideClick)
+    }
   }, [])
 
   useEffect(() => {
@@ -189,34 +257,80 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
           {/* Right Actions: Login Dropdown + Mobile Hamburger */}
           <div className="flex items-center gap-2">
-            <div className="relative" ref={loginDropdownRef}>
-              <button
-                type="button"
-                aria-expanded={loginMenuOpen} onClick={() => {setMobileMenuOpen(false);setLoginMenuOpen(!loginMenuOpen)}}
-                className="min-h-[44px] px-3.5 sm:px-4 rounded-xl bg-[#145A43] hover:bg-[#083D30] text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <LogIn className="h-4 w-4" />
-                <span>Login</span>
-                <ChevronDown className="h-3.5 w-3.5" />
-              </button>
+            <div className="relative" ref={loginDropdownRef}
+              onKeyDown={event => {
+                if (event.key === 'Escape' && loginMenuOpen) {
+                  setLoginMenuOpen(false)
+                  loginDropdownRef.current?.querySelector('button')?.focus()
+                }
+              }}>
+              {loading ? (
+                <div className="h-11 w-11" aria-label="Checking account" />
+              ) : account && role ? (
+                <>
+                  <button type="button" aria-label={'Account for ' + displayName}
+                    aria-expanded={loginMenuOpen} aria-controls={loginMenuOpen ? 'account-panel' : undefined}
+                    className="profile-trigger inline-flex min-h-[44px] items-center gap-1 rounded-full border border-[#D5E3DC] bg-white p-1 pr-2 text-[#145A43] hover:border-[#145A43] focus-visible:outline-2"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      setOpenDesktopDropdown(null)
+                      setLoginMenuOpen(open => !open)
+                    }}>
+                    {role === 'librarian'
+                      ? <LibrarianPhoto key={account.id} name={displayName} fallback={avatar} />
+                      : <AccountPhoto name={displayName} url={details?.profile_photo_url || avatar} />}
+                    <ChevronDown size={16} aria-hidden="true" />
+                  </button>
+                  {loginMenuOpen && (
+                    <div id="account-panel" className="account-panel absolute right-0 top-full z-50 mt-2 w-60 max-w-[72vw] rounded-xl border border-[#DFEAE4] bg-white p-1.5 text-left shadow-lg">
+                      <div className="mb-1 border-b border-[#E5EAE7] px-3 py-2.5">
+                        <p className="text-sm font-bold text-[#183F31] [overflow-wrap:anywhere]">{displayName}</p>
+                        <p className="text-xs text-[#53695D]">{roleNames[role]}</p>
+                      </div>
+                      <Link className={accountItem} to={getDashboardPath(role)}>
+                        <LayoutDashboard size={17} /> Dashboard
+                      </Link>
+                      {profilePath && (
+                        <Link className={accountItem} to={profilePath}><UserCheck size={17} /> My Profile</Link>
+                      )}
+                      <button type="button" className={accountItem} onClick={() => void logout()} disabled={leaving}>
+                        <span><LogOut size={17} /></span> {leaving ? 'Signing out…' : 'Logout'}
+                      </button>
+                      {logoutError && <p role="alert" className="px-3 py-2 text-sm text-red-800">Unable to sign out. Please try again.</p>}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={loginMenuOpen} onClick={() => {setMobileMenuOpen(false);setLoginMenuOpen(!loginMenuOpen)}}
+                    className="min-h-[44px] px-3.5 sm:px-4 rounded-xl bg-[#145A43] hover:bg-[#083D30] text-white text-sm font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <LogIn className="h-4 w-4" />
+                    <span>Login</span>
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
 
-              {loginMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-xl border border-[#E5EAE7] shadow-lg py-1.5 z-50">
-                  <Link
-                    to="/login/faculty"
-                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-[#202B27] hover:bg-[#F7F9F8] hover:text-[#145A43]"
-                  >
-                    <UserCheck className="h-4 w-4 text-[#145A43]" />
-                    Faculty Login
-                  </Link>
-                  <Link
-                    to="/login/student"
-                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-[#202B27] hover:bg-[#F7F9F8] hover:text-[#145A43]"
-                  >
-                    <GraduationCap className="h-4 w-4 text-[#C8A45D]" />
-                    Student Login
-                  </Link>
-                </div>
+                  {loginMenuOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-xl border border-[#E5EAE7] shadow-lg py-1.5 z-50">
+                      <Link
+                        to="/login/faculty"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-[#202B27] hover:bg-[#F7F9F8] hover:text-[#145A43]"
+                      >
+                        <UserCheck className="h-4 w-4 text-[#145A43]" />
+                        Faculty Login
+                      </Link>
+                      <Link
+                        to="/login/student"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-medium text-[#202B27] hover:bg-[#F7F9F8] hover:text-[#145A43]"
+                      >
+                        <GraduationCap className="h-4 w-4 text-[#C8A45D]" />
+                        Student Login
+                      </Link>
+                    </div>
+                  )}
+                </>
               )}
             </div>
 

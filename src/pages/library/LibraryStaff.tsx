@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Loader2, UserPlus, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ActionForm, ActionFeedback, useActionFeedback } from '@/components/ActionForm'
 import { supabase, extractEdgeFunctionError } from '@/lib/supabase'
@@ -9,6 +10,7 @@ type LibrarianRow = { id:string, full_name:string, email:string, is_active:boole
 
 export function LibrarianAccounts(){
   const {data,error,reload}=useDesk<LibrarianRow[]>('librarians')
+  const [showAdd,setShowAdd]=useState(false)
   const [busy,setBusy]=useState(false)
   const {clear,report,feedback}=useActionFeedback()
 
@@ -27,30 +29,30 @@ export function LibrarianAccounts(){
   }
 
   return <section className="books library-page">
-    <div className="desk-title"><h1>Librarians</h1><Link className="book-link" to="/library">Library desk</Link></div>
-    <p>Sign in through Faculty Login → Librarian. A new account stays off the public website until you choose Show in Website CMS.</p>
-    <ActionForm className="desk-form" onClear={clear} onSubmit={async e=>{
-      if(busy)return
-      const form=e.currentTarget
-      const fields=new FormData(form)
-      const body={full_name:String(fields.get('full_name')).trim(),email:String(fields.get('email')).trim(),password:String(fields.get('password'))}
-      setBusy(true)
-      try{
-        const result=await supabase.functions.invoke('create-librarian',{body})
-        if(result.error||result.data?.error)throw new Error(await extractEdgeFunctionError(result.data,result.error,'Could not create this account. Check the create-librarian function.'))
-        form.reset()
-        report('account','Librarian account created for '+body.full_name+'.',true)
-        reload()
-      }catch(err){report('account',problem(err))}finally{setBusy(false)}
-    }}>
-      <div className="desk-fields">
-        <label>Full name *<input name="full_name" required maxLength={140}/></label>
-        <label>Email ID *<input name="email" type="email" required autoComplete="off"/></label>
-        <label>Password (8 or more characters) *<input name="password" required type="password" minLength={8} autoComplete="new-password"/></label>
+    <div className="desk-title">
+      <h1>Librarians</h1>
+      <div className="book-buttons">
+        <Link className="book-link" to="/library">Library desk</Link>
+        <button type="button" aria-haspopup="dialog" disabled={busy||!data||!!error}
+          onClick={()=>{clear();setShowAdd(true)}}
+          className="min-h-[44px] px-4 rounded-xl bg-[#145A43] hover:bg-[#083D30] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
+          <UserPlus className="h-4 w-4" /> Add Librarian
+        </button>
       </div>
-      <ActionFeedback {...feedback('account')}/>
-      <button type="submit" disabled={busy||!data||!!error} className="book-primary">Create librarian</button>
-    </ActionForm>
+    </div>
+    <p>Sign in through Faculty Login → Librarian. A new account stays off the public website until you choose Show in Website CMS.</p>
+    {showAdd && <dialog ref={node=>{if(node&&!node.open)node.showModal()}} aria-labelledby="add-librarian-title"
+      className="m-auto w-[94vw] max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl border border-[#E5EAE7] bg-white p-4 sm:p-6 shadow-xl backdrop:bg-black/60"
+      onCancel={event=>{if(busy)event.preventDefault()}}
+      onClose={()=>setShowAdd(false)}>
+      <NewLibrarianForm busy={busy} setBusy={setBusy}
+        close={()=>setShowAdd(false)}
+        done={name=>{
+          setShowAdd(false)
+          report('manage','Librarian account created for '+name+'.',true)
+          reload()
+        }}/>
+    </dialog>}
     <h2>Librarian accounts</h2>
     <ActionFeedback {...feedback('manage')}/>
     {error?<p role="alert">{error}</p>:!data?<p>Loading…</p>:data.length===0?<p>No librarian accounts yet.</p>:
@@ -70,6 +72,58 @@ export function LibrarianAccounts(){
         </div>
       </li>)}</ul>}
   </section>
+}
+
+function NewLibrarianForm({busy,setBusy,close,done}:{
+  busy:boolean, setBusy:(state:boolean)=>void, close:()=>void, done:(name:string)=>void
+}){
+  const {clear,report,feedback}=useActionFeedback()
+  return <ActionForm className="space-y-4" onClear={clear} onSubmit={async e=>{
+    if(busy)return
+    const fields=new FormData(e.currentTarget)
+    const body={
+      full_name:String(fields.get('full_name')).trim(),
+      email:String(fields.get('email')).trim(),
+      password:String(fields.get('password'))
+    }
+    setBusy(true)
+    try {
+      const result=await supabase.functions.invoke('create-librarian',{body})
+      if(result.error||result.data?.error||!result.data?.ok){
+        throw new Error(await extractEdgeFunctionError(result.data,result.error,'Could not create this account. Check the create-librarian function.'))
+      }
+      done(body.full_name)
+    }catch(err){report('account',problem(err))}finally{setBusy(false)}
+  }}>
+    <div className="flex items-center justify-between gap-3">
+      <h2 id="add-librarian-title" className="text-lg font-bold text-[#145A43]">Add Librarian Account</h2>
+      <button type="button" disabled={busy} aria-label="Close" onClick={close}
+        className="h-10 w-10 rounded-lg hover:bg-[#F7F9F8] flex items-center justify-center">
+        <X size={20}/>
+      </button>
+    </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+      <label className="field-caption sm:col-span-2"><span>Full Name *</span>
+        <input name="full_name" required maxLength={140} autoComplete="off" disabled={busy}/>
+      </label>
+      <label className="field-caption"><span>Email ID *</span>
+        <input name="email" type="email" required autoComplete="off" disabled={busy}/>
+      </label>
+      <label className="field-caption"><span>Password (min 8 chars) *</span>
+        <input name="password" type="password" required minLength={8} autoComplete="new-password" disabled={busy}/>
+      </label>
+    </div>
+    <ActionFeedback {...feedback('account')}/>
+    <div className="flex justify-end flex-wrap gap-2 pt-2">
+      <button type="button" disabled={busy} onClick={close}
+        className="min-h-[44px] px-4 rounded-xl border border-[#E5EAE7] text-sm font-semibold">Cancel</button>
+      <button type="submit" disabled={busy}
+        className="min-h-[44px] px-5 rounded-xl bg-[#145A43] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer">
+        {busy&&<Loader2 className="h-4 w-4 animate-spin"/>}
+        Create Librarian
+      </button>
+    </div>
+  </ActionForm>
 }
 
 function PersonForm({person,done,cancel}:{person?:Person,done:()=>void,cancel?:()=>void}){
